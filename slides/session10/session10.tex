@@ -213,10 +213,9 @@
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Sesi Dicabut Seketika}}
-  \vspace{2pt}
-  {\small Empat perintah berurutan ke demo di
-  \texttt{127.0.0.1:8070}: masuk, baca pesanan, keluar, lalu baca lagi
-  dengan \textit{cookie} yang sama.}
+  \vspace{8pt}
+  {\small Masuk, baca pesanan, keluar, lalu baca lagi dengan
+  \textit{cookie} yang sama.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 curl -s -X POST -D - \
@@ -412,7 +411,7 @@ curl -s -X POST \
   menghapusnya, dan tidak pernah melihat kata sandi penggunanya.}
 \end{frame}
 
-\begin{frame}{{\Large Resource Server Memeriksanya Bagaimana}}
+\begin{frame}{{\Large Cara Resource Server Memeriksa}}
   \vspace{8pt}
   \begin{itemize}
     \item \textbf{Memeriksa sendiri.} Tokennya bertanda tangan, dan
@@ -427,9 +426,9 @@ curl -s -X POST \
           menunggu kedaluwarsa. Cara kedua menambah satu perjalanan, tetapi
           pencabutannya langsung terbaca.
   \end{itemize}
-  \vspace{6pt}
-  {\small Demo bab ini memakai cara pertama, dan penerbit sekaligus
-  pemeriksanya satu aplikasi yang sama.}
+  \vspace{4pt}
+  {\small Demo bab ini memakai cara pertama: penerbit dan pemeriksanya
+  satu aplikasi.}
 \end{frame}
 
 \begin{frame}{{\Large OAuth lawan OIDC}}
@@ -471,10 +470,10 @@ curl -s -X POST \
           berlaku, dan penggunanya tetap tidak perlu memasukkan kata sandi
           lagi tiap kali umur itu habis.
   \end{itemize}
-  \vspace{8pt}
+  \vspace{6pt}
   {\small Tanpa \textit{refresh token}, umur lima detik pada demo ini
   berarti masuk ulang tiap lima detik. Dengan \textit{refresh token},
-  aplikasinya menukar sendiri, dan kata sandi tidak ikut terkirim lagi.}
+  aplikasinya menukar sendiri tanpa mengirim kata sandi lagi.}
 \end{frame}
 
 \begin{frame}{{\Large Umur Lima Detik, Diukur}}
@@ -564,7 +563,7 @@ curl -s -X POST \
   \Huge{\textbf{RBAC dan ABAC}}
 \end{frame}
 
-\begin{frame}{{\Large Data Demonya: Empat Pengguna, Tiga Pesanan}}
+\begin{frame}{{\Large Data Demo: Pengguna dan Pesanan}}
   \vspace{6pt}
   \centering
   {\footnotesize
@@ -639,10 +638,10 @@ curl -s -X POST \
   sehingga menambah peran baru tidak menuntut perubahan di tiap
   pemeriksaan.
 
-  \vspace{10pt}
+  \vspace{4pt}
   Dua contoh:
   \begin{enumerate}
-    \itemsep=6pt
+    \itemsep=4pt
     \item Peran admin membawa izin \texttt{baca\_laporan},
           sedangkan peran staf dan peran pembeli tidak.
     \item Di kampus, peran dosen boleh membuka daftar nilai satu kelas,
@@ -1038,7 +1037,7 @@ python3 ukur-akses.py
           \texttt{ukur-akses.py}, jalankan ulang, lalu catat matriksnya.
     \item Catat berapa file yang harus disunting untuk kedua penambahan itu.
   \end{enumerate}
-  \vspace{8pt}
+  \vspace{4pt}
   {\small Pertanyaan: apakah jumlah file yang berubah menandakan aturannya
   terpusat, dan apa yang perlu diubah bila aturannya berganti dari peran
   menjadi izin per pengguna?}
