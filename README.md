@@ -282,6 +282,48 @@ Diurutkan dari yang paling mudah dieksekusi sampai yang paling menuntut.
 
 ---
 
+## PDF di Google Drive
+
+PDF buku dan slide dibagikan lewat folder Google Drive
+[IF140303_Pengembangan_Aplikasi_Web_2026-2027/resources](https://drive.google.com/drive/folders/1eRsfJzecGbnQT_TgbDecwquGVBPJe5id).
+Aswaya menautkan folder ini sebagai "Semua RPS, File, Slides, dll", sedangkan modul "Slides" tiap pertemuan menautkan langsung ke ID file-nya. Karena itu file ditimpa, bukan dihapus lalu diunggah ulang, sehingga ID dan tautannya tetap. Folder lama `IF140303 - Pengembangan Aplikasi Web` berisi bahan 2025/2026 dan tidak dipakai lagi.
+
+| File lokal | Nama di Drive |
+| --- | --- |
+| `module/advanced-web-engineering.pdf` | `advanced-web-engineering.pdf` |
+| `slides/sessionNN/sessionNN.pdf` | `sessionNN.pdf` |
+
+Buku dibangun dengan `latexmk -xelatex advanced-web-engineering.tex` di `module/`, dan slide dengan `latexmk -xelatex sessionNN.tex` di `slides/sessionNN/`. Penimpaan memakai rclone dengan remote `gdrive`, dijalankan dari akar repositori:
+
+```bash
+FOLDER=1eRsfJzecGbnQT_TgbDecwquGVBPJe5id
+rclone copyto module/advanced-web-engineering.pdf gdrive:advanced-web-engineering.pdf \
+  --drive-root-folder-id $FOLDER
+rclone copyto slides/session10/session10.pdf gdrive:session10.pdf \
+  --drive-root-folder-id $FOLDER
+```
+
+## Video Pembelajaran
+
+Video tiap pertemuan dibuat dari PDF slide dengan [slides_narrator](https://github.com/alfa-yohannis/slides_narrator) ke `videos/sessionNN/`, yang tidak ikut dilacak git. Metadata YouTube-nya ditulis ke `videos/sessionNN/youtube.txt`, lengkap dengan bab video (*chapters*), subtitle, dan cover dari slide judul. Nilai bawaan untuk semua pertemuan, yaitu playlist, bahasa, kategori, lisensi, visibilitas, dan akhiran judul, diambil dari `youtube_defaults.txt` di akar repositori ini.
+
+```bash
+python3 ../slides_narrator/slides_narrator/build.py \
+  --pdf slides/session10/session10.pdf --target videos/session10 \
+  --final-name session10 --claude-effort max --concurrency 4
+```
+
+Unggahannya memakai [shorts_automated_uploader](https://github.com/alfa-yohannis/shorts_automated_uploader), yang membaca seluruh metadata dari `youtube.txt`. Perintah ini dijalankan dari direktori uploader tersebut:
+
+```bash
+./venv/bin/python upload_youtube.py \
+  ../advanced-web-engineering/videos/session10/youtube.txt --chrome --post
+```
+
+Video masuk ke playlist "Advanced Web Engineering (Rekayasa Web Lanjut)". Tautannya lalu dipasang di Aswaya sebagai modul "Video Pembelajaran" pada section pertemuan yang sama.
+
+---
+
 ## Daftar Singkatan
 
 | Singkatan | Kepanjangan |
