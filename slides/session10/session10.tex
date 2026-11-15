@@ -603,17 +603,47 @@ curl -s -X POST \
   pembeli.}
 \end{frame}
 
+\begin{frame}{{\Large Izin yang Dibawa Tiap Peran}}
+  \vspace{8pt}
+  \centering
+  {\footnotesize
+  \begin{tabularx}{\textwidth}{lY}
+    \hline
+    \textbf{Peran} & \textbf{Izin yang dibawanya} \\
+    \hline
+    admin & \texttt{baca\_pesanan}, \texttt{baca\_semua\_pesanan},
+    \texttt{baca\_laporan} \\
+    \hline
+    staf & \texttt{baca\_pesanan}, \texttt{baca\_semua\_pesanan} \\
+    \hline
+    pembeli & \texttt{baca\_pesanan} \\
+    \hline
+  \end{tabularx}}
+
+  \vspace{8pt}
+  \raggedright
+  {\footnotesize Daftar inilah yang menjelaskan tiap angka nanti. Dedi
+  berperan staf, jadi membawa \texttt{baca\_semua\_pesanan} untuk
+  \textit{tenant}-nya sendiri, yaitu kampus-b. Karena pesanan nomor 3 milik
+  kampus-b, permintaannya dijawab 200, sedangkan pesanan nomor 1 milik
+  kampus-a dijawab 404.}
+\end{frame}
+
 \begin{frame}{{\Large RBAC Itu Apa}}
   \vspace{12pt}
-  \textbf{Role-Based Access Control (RBAC)} memutuskan dari peran. Tiap
-  peran membawa daftar izin, dan yang diperiksa adalah izinnya, bukan nama
-  perannya.
+  \textbf{Role-Based Access Control (RBAC)} memberikan izin lewat peran,
+  bukan satu per satu ke tiap pengguna. Pengguna diberi peran, peran
+  membawa daftar izin, dan keputusannya menanyakan apakah peran pemohon
+  membawa izin yang diminta. Namanya \textit{role based} karena peranlah
+  yang memegang izin itu. Di kode, yang disebut adalah nama izinnya,
+  sehingga menambah peran baru tidak menuntut perubahan di tiap
+  pemeriksaan.
 
   \vspace{10pt}
   Dua contoh:
   \begin{enumerate}
     \itemsep=6pt
-    \item Pada demo ini, peran admin membawa izin \texttt{baca\_laporan},
+    \item Peran admin membawa izin \texttt{baca\_laporan},
           sedangkan peran staf dan peran pembeli tidak.
     \item Di kampus, peran dosen boleh membuka daftar nilai satu kelas,
           sedangkan peran mahasiswa tidak, kelas mana pun itu.
@@ -622,7 +652,7 @@ curl -s -X POST \
 
 \begin{frame}{{\Large ABAC Itu Apa}}
   \vspace{10pt}
-  \textbf{Attribute-Based Access Control (ABAC)} memutuskan dari sifat
+  \textbf{Attribute-Based Access Control (ABAC)} menentukan hasilnya dari sifat
   permintaan: siapa pemohonnya, siapa pemilik datanya, dan dari
   \textit{tenant} mana keduanya.
 
@@ -630,7 +660,7 @@ curl -s -X POST \
   Dua contoh:
   \begin{enumerate}
     \itemsep=6pt
-    \item Pada demo ini, satu pesanan hanya boleh dibaca pemiliknya,
+    \item Satu pesanan hanya boleh dibaca pemiliknya,
           walaupun pemohon lain berperan sama dengannya.
     \item Di kampus, mahasiswa boleh membuka transkripnya sendiri dan tidak
           boleh membuka transkrip temannya, padahal perannya sama.
@@ -659,7 +689,7 @@ curl -s -X POST \
 \begin{frame}[fragile]{{\Large Tiga Sifat Diperiksa Berurutan}}
   \vspace{2pt}
   {\small Fungsi ini dipanggil pada tiap permintaan baca pesanan, dan
-  memutuskan boleh atau tidaknya dari tiga sifat tadi: \textit{tenant}
+  menentukan boleh atau tidaknya dari tiga sifat tadi: \textit{tenant}
   pemohon, \textit{tenant} pesanan, lalu pemiliknya.}
   \vspace{4pt}
 \begin{lstlisting}[style=PythonStyle]
@@ -802,7 +832,7 @@ def boleh_baca_pesanan(identitas, pesanan):
   Dua contoh:
   \begin{enumerate}
     \itemsep=6pt
-    \item Pada demo ini, tidak ada alamat yang melayani permintaan tanpa
+    \item Tidak ada alamat yang melayani permintaan tanpa
           token, dan hak aksesnya diperiksa di tiap alamat, bukan sekali di
           pintu masuk.
     \item Di jaringan kampus, permintaan dari laptop di ruang dosen

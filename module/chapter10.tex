@@ -392,14 +392,38 @@ beserta pemiliknya.
 
 Peran menentukan izin yang dibawa penggunanya, \textit{tenant} menentukan
 batas datanya, dan pemilik menentukan pesanan mana yang boleh dibaca seorang
-pembeli. Ketiganya yang menjelaskan tiap keputusan di seksi ini,
-misalnya dedi yang dijawab 200 pada pesanan nomor 3 karena pesanan itu milik
-\textit{tenant}-nya, dan 404 pada pesanan nomor 1 karena pesanan itu milik
-\textit{tenant} lain.
+pembeli. Izin tiap peran sendiri ada di Tabel \ref{tab:izin-peran}.
 
-Role-Based Access Control (RBAC) memutuskan dari peran. Tiap peran membawa
-daftar izin, dan yang diperiksa adalah izinnya, bukan nama perannya. Dua
-contoh:
+\begin{table}[!htb]
+  \centering
+  \caption{Izin yang dibawa tiap peran pada demo Bab 10}
+  \label{tab:izin-peran}
+  \begin{tabularx}{\textwidth}{lX}
+    \hline
+    \textbf{Peran} & \textbf{Izin yang dibawanya} \\
+    \hline
+    admin & \texttt{baca\_pesanan}, \texttt{baca\_semua\_pesanan},
+    \texttt{baca\_laporan} \\
+    \hline
+    staf & \texttt{baca\_pesanan}, \texttt{baca\_semua\_pesanan} \\
+    \hline
+    pembeli & \texttt{baca\_pesanan} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Kedua tabel itu yang menjelaskan tiap keputusan di seksi ini. Dedi,
+misalnya, berperan staf, jadi membawa \texttt{baca\_semua\_pesanan} untuk
+\textit{tenant}-nya sendiri, yaitu kampus-b. Karena pesanan nomor 3 milik
+kampus-b, permintaannya dijawab 200, sedangkan pesanan nomor 1 milik
+kampus-a dijawab 404.
+
+Role-Based Access Control (RBAC) memberikan izin lewat peran, bukan satu per
+satu ke tiap pengguna. Pengguna diberi peran, peran membawa daftar izin, dan
+keputusannya menanyakan apakah peran pemohon membawa izin yang diminta.
+Namanya \textit{role based} karena peranlah yang memegang izin tersebut. Di
+kode, yang disebut adalah nama izinnya, sehingga menambah peran baru tidak
+menuntut perubahan di tiap pemeriksaan. Dua contoh:
 
 \begin{enumerate}
   \item Pada demo bab ini, peran admin membawa izin
@@ -409,7 +433,8 @@ contoh:
         sedangkan peran mahasiswa tidak, kelas mana pun itu.
 \end{enumerate}
 
-Attribute-Based Access Control (ABAC) memutuskan dari sifat permintaan:
+Attribute-Based Access Control (ABAC) menentukan hasilnya dari sifat
+permintaan:
 siapa pemohonnya, siapa pemilik datanya, dan dari \textit{tenant} mana
 keduanya. Dua contoh:
 

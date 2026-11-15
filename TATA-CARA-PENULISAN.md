@@ -98,56 +98,64 @@ hal-hal yang baru ketahuan saat naskah dibaca ulang kalimat demi kalimat.
     menerbitkan" ditulis menjadi "juga dapat membuat token baru atas nama
     siapa pun".
 31. Kalimat penutup yang hanya mengulang isi butir di atasnya dihapus.
+32. Kalimat yang diambil dari komentar kode atau dari naskah lain
+    dipendekkan dengan hati-hati. Anak kalimat yang memuat alasannya ikut
+    dibawa, atau kalimatnya disusun ulang dari awal. Memotong alasannya
+    membuat dua pernyataan yang tersisa terbaca saling bertentangan.
+33. Kata bermakna ganda dihindari pada kalimat definisi, misalnya
+    "memutuskan" yang dapat dibaca sebagai mengambil keputusan atau
+    memotong. Dipilih kata yang hanya punya satu arti di konteks itu,
+    misalnya "menentukan".
 
 ## 8. Kutipan spesifikasi
 
-32. Rumusan dari spesifikasi dikutip dalam bahasa aslinya, bukan
+34. Rumusan dari spesifikasi dikutip dalam bahasa aslinya, bukan
     diparafrasekan, ketika rumusan itu menjadi alasan sebuah keputusan
     rancangan.
-33. Kutipan diambil dari dokumen resminya dan diperiksa langsung, bukan
+35. Kutipan diambil dari dokumen resminya dan diperiksa langsung, bukan
     dari ingatan atau dari blog. Nomor RFC dan judulnya ikut diverifikasi.
-34. Sumbernya ditambahkan ke `module/references.bib` dan disitasi di
+36. Sumbernya ditambahkan ke `module/references.bib` dan disitasi di
     kalimat yang memakainya. Slide menulis nomor spesifikasinya tanpa
     `\cite`.
 
 ## 9. Gambar dan diagram urutan
 
-35. Alur yang melibatkan tiga pihak atau lebih digambar sebagai diagram
+37. Alur yang melibatkan tiga pihak atau lebih digambar sebagai diagram
     urutan PlantUML, bukan TikZ, karena tata letaknya dihitung sendiri.
-36. Tiap panah diberi nomor urut (1), (2), dan seterusnya, dan nomornya
+38. Tiap panah diberi nomor urut (1), (2), dan seterusnya, dan nomornya
     dipakai ulang di teks penjelasnya.
-37. Label panah ditulis sebagai kata kerja dari sisi pengirimnya, dan
+39. Label panah ditulis sebagai kata kerja dari sisi pengirimnya, dan
     seluruh panah pada satu gambar memakai bentuk yang sama.
-38. Gambar dipasang selebar teks, dan paragraf di bawahnya dibuat rata kiri
+40. Gambar dipasang selebar teks, dan paragraf di bawahnya dibuat rata kiri
     walaupun gambarnya di tengah.
-39. Peran pada gambar diberi keterangan kecil berisi istilah bakunya,
+41. Peran pada gambar diberi keterangan kecil berisi istilah bakunya,
     sehingga istilah Inggrisnya tetap terbaca tanpa mengganggu judul.
 
 ## 10. Tata letak slide
 
-40. Paragraf penjelas memakai ukuran huruf normal. Ukuran kecil hanya untuk
+42. Paragraf penjelas memakai ukuran huruf normal. Ukuran kecil hanya untuk
     keterangan di bawah tabel atau gambar.
-41. Slide yang isinya terlalu sedikit diisi dengan memperbesar daftarnya dan
+43. Slide yang isinya terlalu sedikit diisi dengan memperbesar daftarnya dan
     menambah jarak antarbutir, bukan dengan menambah spasi kosong.
-42. Slide yang isinya terlalu panjang dipecah menjadi dua slide. Potongan
+44. Slide yang isinya terlalu panjang dipecah menjadi dua slide. Potongan
     kode yang panjang boleh dipersingkat, dan keterangannya dipindah ke
     kalimat pengantar.
-43. Kata kunci pada daftar tujuan pembelajaran dicetak tebal.
-44. Nomor slide pada permintaan perbaikan selalu dicocokkan dengan PDF hasil
+45. Kata kunci pada daftar tujuan pembelajaran dicetak tebal.
+46. Nomor slide pada permintaan perbaikan selalu dicocokkan dengan PDF hasil
     build terakhir, karena menambah atau menghapus satu slide menggeser
     seluruh nomor sesudahnya.
 
 ## 11. Pemeriksaan sesudah menyunting
 
-45. Setiap perubahan diikuti build ulang, tanpa menunggu kumpulan
+47. Setiap perubahan diikuti build ulang, tanpa menunggu kumpulan
     perubahan.
-46. Hasil build diperiksa tiga hal: jumlah halaman, galat LaTeX, dan
+48. Hasil build diperiksa tiga hal: jumlah halaman, galat LaTeX, dan
     rujukan atau sitasi yang kosong.
-47. Deck diperiksa luber dengan membaca kotak tiap kata dari
+49. Deck diperiksa luber dengan membaca kotak tiap kata dari
     `pdftotext -bbox`, karena beamer tidak selalu melaporkan isi yang
     melewati tepi bawah.
-48. Slide yang baru ditambah atau diubah tata letaknya diperiksa dengan
+50. Slide yang baru ditambah atau diubah tata letaknya diperiksa dengan
     melihat hasil rendernya, bukan hanya lognya.
-49. Label dan rujukan diperiksa setelah penggantian istilah masal, karena
+51. Label dan rujukan diperiksa setelah penggantian istilah masal, karena
     penggantian dapat mengenai isi `\ref{}` dan `\label{}` dan membuat build
     gagal.
