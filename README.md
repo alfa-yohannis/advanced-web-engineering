@@ -284,9 +284,7 @@ Diurutkan dari yang paling mudah dieksekusi sampai yang paling menuntut.
 
 ## PDF di Google Drive
 
-PDF buku dan slide dibagikan lewat folder Google Drive
-[IF140303_Pengembangan_Aplikasi_Web_2026-2027/resources](https://drive.google.com/drive/folders/1eRsfJzecGbnQT_TgbDecwquGVBPJe5id).
-Aswaya menautkan folder ini sebagai "Semua RPS, File, Slides, dll", sedangkan modul "Slides" tiap pertemuan menautkan langsung ke ID file-nya. Karena itu file ditimpa, bukan dihapus lalu diunggah ulang, sehingga ID dan tautannya tetap. Folder lama `IF140303 - Pengembangan Aplikasi Web` berisi bahan 2025/2026 dan tidak dipakai lagi.
+PDF buku dan slide dibagikan lewat folder Google Drive `IF140303_Pengembangan_Aplikasi_Web_2026-2027/resources` milik akun Pradita. Tautannya ada di Aswaya, pada modul "Semua RPS, File, Slides, dll" di section Profil Mata Kuliah. Tautan itu sengaja tidak ditulis di sini, sebab repositori ini publik sedangkan folder tersebut juga berisi data mahasiswa. Modul "Slides" tiap pertemuan menautkan langsung ke ID file-nya. Karena itu file ditimpa, bukan dihapus lalu diunggah ulang, sehingga ID dan tautannya tetap. Folder lama `IF140303 - Pengembangan Aplikasi Web` berisi bahan 2025/2026 dan tidak dipakai lagi.
 
 | File lokal | Nama di Drive |
 | --- | --- |
@@ -296,11 +294,9 @@ Aswaya menautkan folder ini sebagai "Semua RPS, File, Slides, dll", sedangkan mo
 Buku dibangun dengan `latexmk -xelatex advanced-web-engineering.tex` di `module/`, dan slide dengan `latexmk -xelatex sessionNN.tex` di `slides/sessionNN/`. Penimpaan memakai rclone dengan remote `gdrive`, dijalankan dari akar repositori:
 
 ```bash
-FOLDER=1eRsfJzecGbnQT_TgbDecwquGVBPJe5id
-rclone copyto module/advanced-web-engineering.pdf gdrive:advanced-web-engineering.pdf \
-  --drive-root-folder-id $FOLDER
-rclone copyto slides/session10/session10.pdf gdrive:session10.pdf \
-  --drive-root-folder-id $FOLDER
+DRIVE="gdrive:IF140303_Pengembangan_Aplikasi_Web_2026-2027/resources"
+rclone copyto module/advanced-web-engineering.pdf "$DRIVE/advanced-web-engineering.pdf"
+rclone copyto slides/session10/session10.pdf "$DRIVE/session10.pdf"
 ```
 
 ## Video Pembelajaran
