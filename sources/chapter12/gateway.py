@@ -4,8 +4,9 @@ Gateway tidak tahu isi bisnis aplikasinya. Tugasnya tiga: membatasi laju
 permintaan tiap klien, menempelkan penanda permintaan agar dapat dilacak,
 lalu meneruskan sisanya ke aplikasi di belakangnya.
 
-Rate limiting-nya memakai token bucket: tiap klien punya ember berisi token,
-satu permintaan memakai satu token, dan embernya terisi ulang dengan laju
+Rate limiting-nya memakai token bucket: tiap klien punya bucket berisi
+token, satu permintaan memakai satu token, dan bucket-nya terisi ulang
+dengan laju
 tetap. Dengan begitu lonjakan pendek masih dilayani, sedangkan laju rata-rata
 tetap terbatas.
 
@@ -26,14 +27,14 @@ HOST_APLIKASI = "127.0.0.1"
 PORT_APLIKASI = 8090
 BATAS_WAKTU_DETIK = 5
 JENIS_ISI_MASALAH = "application/problem+json"
-# Isi ember dan laju pengisiannya. Angkanya sengaja kecil agar batasnya
+# Isi bucket dan laju pengisiannya. Angkanya sengaja kecil agar batasnya
 # terlihat dalam satu latihan, tanpa menunggu lama.
-KAPASITAS_EMBER = 20
+KAPASITAS_BUCKET = 20
 PENGISIAN_PER_DETIK = 5.0
 BATAS_ISI_BYTE = 4096
 
-# Satu ember per klien, dikenali dari header X-Klien atau dari alamatnya.
-EMBER = {}
+# Satu bucket per klien, dikenali dari header X-Klien atau dari alamatnya.
+BUCKET = {}
 NOMOR_PERMINTAAN = count(1)
 
 
@@ -44,13 +45,13 @@ def ambil_token(nama_klien, sekarang):
   menunggu sampai satu token berikutnya tersedia, dan dipakai sebagai nilai
   header Retry-After.
   """
-  token, waktu_terakhir = EMBER.get(nama_klien, (KAPASITAS_EMBER, sekarang))
-  token = min(KAPASITAS_EMBER,
+  token, waktu_terakhir = BUCKET.get(nama_klien, (KAPASITAS_BUCKET, sekarang))
+  token = min(KAPASITAS_BUCKET,
               token + (sekarang - waktu_terakhir) * PENGISIAN_PER_DETIK)
   if token < 1:
-    EMBER[nama_klien] = (token, sekarang)
+    BUCKET[nama_klien] = (token, sekarang)
     return False, (1 - token) / PENGISIAN_PER_DETIK
-  EMBER[nama_klien] = (token - 1, sekarang)
+  BUCKET[nama_klien] = (token - 1, sekarang)
   return True, 0.0
 
 
@@ -132,7 +133,7 @@ def main():
   """Menyalakan gateway sampai dihentikan dengan Ctrl+C."""
   server = ThreadingHTTPServer((HOST, PORT), PenanganGateway)
   print(f"Gateway di http://{HOST}:{PORT}/  (Ctrl+C untuk berhenti)")
-  print(f"Ember {KAPASITAS_EMBER} token per klien, diisi "
+  print(f"Bucket {KAPASITAS_BUCKET} token per klien, diisi "
         f"{PENGISIAN_PER_DETIK:.0f} token per detik")
   server.serve_forever()
 

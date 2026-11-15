@@ -49,7 +49,7 @@ Container yang baru menyala sempat
 menjalankan server sementara yang hanya mendengar lewat soket lokal, sehingga
 \texttt{psql} yang dijalankan terlalu cepat ditolak.
 
-DSN pada Listing \ref{lst:c3-siapkan} tidak mencantumkan port, sedangkan DSN
+Data Source Name (DSN) pada Listing \ref{lst:c3-siapkan} tidak mencantumkan port, sedangkan DSN
 di skrip Python memakai port 5433. Perintah \texttt{psql} pada listing itu
 berjalan di dalam container lewat \texttt{docker compose exec}. Tanpa nomor
 port, koneksinya menuju port bawaan PostgreSQL, yaitu 5432
@@ -264,7 +264,7 @@ tersendiri, terpisah dari lama tiap \textit{query}-nya.
         mengembalikan data yang sama persis. Perbaikan yang mengubah hasil bukan
         perbaikan.
   \item Hitung ulang kedua angka waktu tersebut untuk penempatan produksi
-        dengan RTT 1 milidetik antara aplikasi dan basis data, yaitu dengan
+        dengan Round-Trip Time (RTT) 1 milidetik antara aplikasi dan basis data, yaitu dengan
         menambahkan satu milidetik untuk tiap \textit{query}. Bandingkan hasilnya.
   \item Jawab dua pertanyaan berikut. Pertama, berapa kali lipat selisihnya pada
         pengukuran lokal, dan berapa kali lipat setelah RTT diperhitungkan?

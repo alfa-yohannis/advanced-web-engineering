@@ -99,7 +99,7 @@ def buat_klien(paths):
   """Menyusun satu interface klien dari seluruh operasi di kontrak.
 
   Yang di-generate adalah bentuk panggilannya, bukan isinya. Isi panggilan
-  tetap ditulis manusia, tetapi tanda tangannya tidak dapat menyimpang dari
+  tetap ditulis manusia, tetapi signature-nya tidak dapat menyimpang dari
   kontrak tanpa membuat compiler mengeluh.
   """
   baris = ["export interface KlienKatalog {"]

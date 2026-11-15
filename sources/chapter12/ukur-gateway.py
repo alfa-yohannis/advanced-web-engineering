@@ -1,7 +1,7 @@
 """Mengukur perilaku rate limiting di gateway, termasuk pengisian ulangnya.
 
 Tiga hal diukur. Pertama, satu lonjakan permintaan: berapa yang dilayani
-sampai ember token habis. Kedua, isi header Retry-After saat ditolak.
+sampai bucket token habis. Kedua, isi header Retry-After saat ditolak.
 Ketiga, keadaan sesudah menunggu: berapa token yang sudah terisi kembali.
 
 Pengukuran ini bersifat mengamati dan hanya diarahkan ke gateway sendiri di
@@ -67,7 +67,7 @@ def main():
         f"{kedua['diterima']:>5} {kedua['ditolak']:>5} "
         f"{kedua['retry_after']:>12} {kedua['lama_detik']:>11.2f}")
   lain = lonjakan("klien-lain", JUMLAH_LONJAKAN)
-  print(f"  {'klien lain, ember sendiri':<{LEBAR_TAHAP}} "
+  print(f"  {'klien lain, bucket sendiri':<{LEBAR_TAHAP}} "
         f"{lain['diterima']:>5} {lain['ditolak']:>5} "
         f"{lain['retry_after']:>12} {lain['lama_detik']:>11.2f}")
 

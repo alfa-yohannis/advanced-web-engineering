@@ -114,41 +114,43 @@
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Siapa yang meminta,\\dan apa yang boleh dilakukannya?}}
+  \Huge{\textbf{Siapa yang boleh atau tidak boleh\\mengakses atau melakukan apa?}}
 \end{frame}
 
 \section{Tujuan dan Kerangka Bahasan}
 
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Tujuan dan Kerangka Bahasan}}
-\end{frame}
-
 \begin{frame}{{\Large Tujuan Pembelajaran}}
-  \vspace{10pt}
+  \vspace{14pt}
   \begin{itemize}
-    \item Membedakan sesi yang disimpan server dari token bertanda tangan,
-          lalu menyebut akibatnya pada pencabutan.
-    \item Merancang pasangan \textit{access token} dan \textit{refresh
-          token} beserta rotasinya, lalu membuktikan pemakaian ulang penanda
-          lama tertangkap.
-    \item Menegakkan hak akses dengan Role-Based Access Control (RBAC) dan Attribute-Based Access Control (ABAC) sekaligus, lalu
-          mengukurnya sebagai matriks pengguna lawan alamat.
+    \itemsep=10pt
+    \item Membedakan \textbf{sesi} yang disimpan server dari
+          \textbf{\textit{signed token}}, lalu menyebut akibatnya pada
+          \textbf{pencabutan}.
+    \item Merancang pasangan \textbf{\textit{access token}} dan
+          \textbf{\textit{refresh token}} beserta \textbf{rotasinya}, lalu
+          membuktikan \textbf{pemakaian ulang} \textit{refresh token} lama
+          tertangkap.
+    \item Menegakkan hak akses dengan \textbf{Role-Based Access Control
+          (RBAC)} dan \textbf{Attribute-Based Access Control (ABAC)}
+          sekaligus, lalu mengukurnya sebagai \textbf{matriks pengguna lawan
+          \textit{endpoint}}.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{{\Large Dua Pertanyaan yang Sering Disatukan}}
-  \vspace{12pt}
+  \vspace{14pt}
   \begin{itemize}
+    \itemsep=10pt
     \item \textbf{\textit{Authentication}} menjawab siapa, dan jawabannya
           satu kali di awal.
     \item \textbf{\textit{Authorization}} menjawab boleh atau tidak, dan
           jawabannya diulang pada tiap permintaan.
   \end{itemize}
-  \vspace{10pt}
-  {\small Kesalahan paling mahal biasanya di pertanyaan kedua: aplikasi
-  mengenali penggunanya dengan benar, lalu lupa memeriksa apa yang boleh
-  dilihatnya.}
+  \vspace{14pt}
+
+  Kesalahan paling mahal biasanya di pertanyaan kedua: aplikasi mengenali
+  penggunanya dengan benar, tetapi lupa memeriksa apa yang boleh
+  dilihatnya.
 \end{frame}
 
 \section{Cookie dan Session}
@@ -158,7 +160,63 @@
   \Huge{\textbf{Cookie dan Session}}
 \end{frame}
 
+\begin{frame}{{\Large Sesi dan Token Itu Apa}}
+  \vspace{12pt}
+  \begin{itemize}
+    \itemsep=10pt
+    \item \textbf{Sesi} adalah catatan di server tentang satu pengguna yang
+          sedang masuk. Klien hanya membawa penunjuk ke catatan itu, yaitu
+          \textit{session id} di dalam \textit{cookie}.
+    \item \textbf{Token} adalah keterangan tentang penggunanya yang dibawa
+          klien sendiri pada tiap permintaan. Server memeriksanya tanpa
+          menyimpan catatan apa pun.
+  \end{itemize}
+  \vspace{10pt}
+  {\small Keduanya menjawab pertanyaan yang sama, yaitu siapa pengirim
+  permintaan ini, dengan harga yang berbeda.}
+\end{frame}
+
+\begin{frame}{{\Large Sesi Itu untuk Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item Tiap permintaan HyperText Transfer Protocol (HTTP) berdiri
+          sendiri. Server tidak mengingat permintaan sebelumnya, sehingga
+          orang yang sama terlihat sebagai orang baru pada tiap permintaan.
+    \item \textbf{Sesi} menutup lupa itu. Klien membawa satu \textit{session id}
+          acak di dalam \textit{cookie}, dan \textit{session id} itulah yang menyatakan pemohon
+          berikutnya masih orang yang tadi.
+    \item Artinya disimpan server, sehingga server tahu siapa pemegang
+          \textit{session id} itu, dan mencabutnya cukup menghapus satu
+          baris.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Analoginya kartu tamu bernomor. Petugasnya tidak mengingat wajah,
+  tetapi mengenali nomor kartunya, dan ketika nomor itu dicoret, pemegangnya
+  kembali menjadi orang asing.}
+\end{frame}
+
+\begin{frame}{{\Large Tiga Atribut Cookie-nya}}
+  \vspace{12pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\texttt{HttpOnly}} menutup \textit{cookie} itu dari
+          JavaScript, sehingga skrip yang menyusup tidak dapat membacanya.
+    \item \textbf{\texttt{SameSite=Lax}} menahan \textit{cookie} pada
+          permintaan dari situs lain, kecuali saat penggunanya mengklik
+          tautan menuju situs ini.
+    \item \textbf{\texttt{Path=/}} membuatnya ikut terkirim ke seluruh
+          alamat aplikasi, bukan ke satu cabang alamat saja.
+  \end{itemize}
+  \vspace{10pt}
+  {\small Ketiganya terlihat pada header \texttt{Set-Cookie} di slide
+  berikutnya.}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Sesi Dicabut Seketika}}
+  \vspace{2pt}
+  {\small Empat perintah berurutan ke demo di
+  \texttt{127.0.0.1:8070}: masuk, baca pesanan, keluar, lalu baca lagi
+  dengan \textit{cookie} yang sama.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 curl -s -X POST -D - \
@@ -174,8 +232,8 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
 # {"pesan": "sesi tidak dikenal atau sudah dicabut"}
 \end{lstlisting}
   \vspace{2pt}
-  {\small Analoginya nomor antrean: kertasnya tidak memuat apa-apa selain
-  nomor, dan seluruh keterangan ada di buku petugas.}
+  {\small Permintaan keempat ditolak, karena barisnya sudah dihapus di
+  server. Penanda yang masih dipegang klien tidak berarti apa-apa lagi.}
 \end{frame}
 
 \section{JSON Web Token}
@@ -185,17 +243,94 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
   \Huge{\textbf{JSON Web Token}}
 \end{frame}
 
+\begin{frame}{{\Large JSON Web Token Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item JSON Web Token (JWT) adalah token yang membawa keterangan tentang
+          penggunanya di dalam dirinya sendiri, ditulis sebagai JavaScript
+          Object Notation (JSON): nama pengguna, perannya, dan batas
+          berlakunya.
+    \item Bentuknya tiga bagian yang disambung dengan karakter titik:
+          \textbf{header} menyebut algoritmanya, \textbf{isi} memuat
+          keterangannya, dan \textbf{\textit{signature}} membuktikan
+          keduanya tidak berubah.
+    \item Ketiganya dikodekan \textit{base64url}, yaitu penulisan ulang byte
+          memakai 64 huruf yang aman di dalam alamat, bukan
+          di-\textit{encrypt}.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Pemegangnya adalah browser penggunanya, aplikasi kliennya, dan
+  pihak lain yang sempat menyalinnya. Karena itu token tidak diisi data
+  rahasia.}
+\end{frame}
+
+\begin{frame}[fragile]{{\Large Isi Token Itu Apa Saja}}
+  \vspace{2pt}
+  {\small Satu token dari demo ini, dibuka bagian per bagian.}
+  \vspace{2pt}
+\begin{lstlisting}[language=bash]
+curl -s -X POST \
+  "http://127.0.0.1:8070/masuk?cara=token&nama=budi&sandi=budi123"
+
+# Keluarannya, sesudah didekode base64url:
+# panjang token: 169
+# header: {"alg":"HS256","typ":"JWT"}
+# isi:    {"sub":"budi","peran":"staf","tenant":"kampus-a",
+#          "exp":1794721599}
+\end{lstlisting}
+  \vspace{2pt}
+  {\small \texttt{sub} menyebut penggunanya, \texttt{peran} dipakai RBAC,
+  \texttt{tenant} membatasi data yang boleh dibacanya, dan \texttt{exp}
+  batas berlakunya dalam detik sejak 1 Januari 1970.}
+\end{frame}
+
+\begin{frame}{{\Large Bearer Token: Siapa Pegang, Dia Dilayani}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item Token ini \textit{bearer token}. Server memeriksa tokennya, bukan
+          siapa yang mengirimnya, sehingga pemegang mana pun dilayani sama.
+    \item Satu token karena itu dapat dipegang dua pihak atau lebih
+          sekaligus, dan server tidak punya cara membedakan pemilik aslinya
+          dari pihak yang menyalinnya.
+    \item Kata \texttt{Bearer} pada header \texttt{Authorization: Bearer
+          \dots} menyatakan sifat itu.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{{\Large Signature: Satu Kunci atau Sepasang}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{\textit{Symmetric}}, misalnya \texttt{HS256}: satu kunci
+          rahasia dipakai untuk membuat sekaligus memeriksa
+          \textit{signature}, memakai Hash-based Message Authentication Code
+          (HMAC). Demo bab ini memakai cara itu.
+    \item \textbf{\textit{Asymmetric}}, misalnya \texttt{RS256} dan
+          \texttt{ES256}: kunci privat membuat \textit{signature}, dan kunci
+          publik memeriksanya.
+    \item Bedanya pada siapa yang boleh menerbitkan token. Dengan satu
+          kunci, tiap pemeriksa dapat memakai kunci yang sama untuk membuat
+          token baru atas nama siapa pun. Dengan sepasang kunci, pemeriksa
+          hanya memegang kunci publik, jadi hanya dapat memeriksa.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Karena itu \textit{identity provider} yang melayani banyak layanan
+  memakai sepasang kunci: kunci publiknya dibagikan, kunci privatnya tidak.}
+\end{frame}
+
 \begin{frame}{{\Large Sesi lawan Token, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Keduanya diukur pada demo yang sama. Aplikasinya menerima dua cara
+  masuk, sesi atau token, lalu keduanya dipakai, dicabut, dan dipakai lagi.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yll}
     \hline
     \textbf{Hal} & \textbf{Sesi} & \textbf{Token} \\
     \hline
-    Yang dibawa klien & penanda 32 huruf & token 169 byte \\
+    Yang dibawa klien & \textit{session id} 32 huruf & token 169 byte \\
     \hline
-    Yang disimpan server & arti tiap penanda & tidak ada \\
+    Yang disimpan server & arti tiap \textit{session id} & tidak ada \\
     \hline
     Dicabut saat keluar & seketika & menunggu kedaluwarsa \\
     \hline
@@ -211,6 +346,23 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
   data rahasia.}
 \end{frame}
 
+\begin{frame}{{\Large Arti Tiap Nilainya}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{32 huruf lawan 169 byte}: \textit{session id} hanya nomor acak,
+          sedangkan token memuat header, isi, dan \textit{signature}
+          sekaligus, sehingga sekitar lima kali lebih panjang.
+    \item \textbf{Yang disimpan server}: sesi menyimpan arti tiap \textit{session id},
+          dan token tidak menyimpan apa pun, karena isinya dibawa klien.
+    \item \textbf{Dicabut saat keluar}: menghapus satu baris di server
+          berlaku seketika, sedangkan token tetap sah sampai kedaluwarsa,
+          karena tidak ada daftar yang memuatnya.
+    \item \textbf{Hilang saat proses berhenti}: sesi demo ini disimpan di
+          memori, sehingga ikut hilang. Token selamat, karena pemeriksanya
+          hanya butuh kuncinya.
+  \end{itemize}
+\end{frame}
+
 \section{OAuth 2.x dan OpenID Connect}
 
 \begin{frame}{\hfill}
@@ -221,26 +373,80 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
 \begin{frame}{{\Large Empat Peran pada OAuth}}
   \vspace{10pt}
   \centering
-  \begin{tikzpicture}[
-    font=\scriptsize,
-    kotak/.style={draw, rounded corners, minimum height=0.9cm,
-                  minimum width=2.5cm, align=center, font=\scriptsize\bfseries},
-    panah/.style={-{Stealth[length=2mm]}, thick}
-  ]
-    \node[kotak, fill=blue!8] (pengguna) at (0,0) {Pengguna\\{\tiny\mdseries resource owner}};
-    \node[kotak, fill=orange!12] (klien) at (4.0,0) {Aplikasi\\{\tiny\mdseries client}};
-    \node[kotak, fill=praditagreen!15] (otoritas) at (8.4,0.9) {Server otorisasi\\{\tiny\mdseries menerbitkan token}};
-    \node[kotak, fill=green!10] (sumber) at (8.4,-0.9) {Server sumber\\{\tiny\mdseries memeriksa token}};
+  \includegraphics[width=\textwidth]{urutan-oauth}
 
-    \draw[panah] (pengguna) -- node[font=\tiny, above] {izin} (klien);
-    \draw[panah] (klien.east) -- ++(0.4,0) |- (otoritas.west);
-    \draw[panah] (klien.east) -- ++(0.4,0) |- (sumber.west);
-  \end{tikzpicture}
+  \vspace{8pt}
+  \raggedright
+  {\footnotesize Langkah (1) memberi izin tanpa menyerahkan kata sandi,
+  (2) dan (3) menukar izin itu dengan \textit{access token}, lalu (4) dan
+  (5) memakai token itu di \textit{resource server}.}
+\end{frame}
 
+\begin{frame}{{\Large Keempat Peran Itu Siapa Saja}}
+  \vspace{6pt}
+  \centering
+  {\footnotesize
+  \begin{tabularx}{\textwidth}{lYY}
+    \hline
+    \textbf{Peran} & \textbf{Contohnya} & \textbf{Yang dikerjakannya} \\
+    \hline
+    Pengguna & dosen pemilik akun Google & memberi izin, kata sandinya
+    tidak pernah keluar dari Google \\
+    \hline
+    Aplikasi & aplikasi penjadwalan rapat & meminta izin membaca kalender,
+    lalu memakai tokennya \\
+    \hline
+    Server otorisasi & server akun Google & menerbitkan \textit{access
+    token} yang hanya berisi izin baca kalender \\
+    \hline
+    \textit{Resource server} & Google Calendar API & menyerahkan datanya
+    sesudah token itu diperiksa \\
+    \hline
+  \end{tabularx}}
+
+  \vspace{6pt}
+  \raggedright
+  {\footnotesize Datanya dalam contoh ini daftar acara pada kalender dosen
+  tersebut, yaitu judul, waktu mulai, dan waktu selesai. Aplikasi
+  penjadwalan hanya dapat membaca acara itu, tidak dapat mengubah atau
+  menghapusnya, dan tidak pernah melihat kata sandi penggunanya.}
+\end{frame}
+
+\begin{frame}{{\Large Resource Server Memeriksanya Bagaimana}}
+  \vspace{8pt}
+  \begin{itemize}
+    \item \textbf{Memeriksa sendiri.} Tokennya bertanda tangan, dan
+          \textit{resource server} memeriksa \textit{signature}-nya dengan
+          kunci publik server otorisasi. Kunci itu diambil sekali dari
+          alamat JSON Web Key (JWK) milik server otorisasi, lalu disimpan,
+          sehingga tiap permintaan tidak menambah perjalanan jaringan.
+    \item \textbf{Bertanya, \textit{token introspection}.}
+          \textit{Resource server} mengirim tokennya ke server otorisasi,
+          dan jawabannya memuat \texttt{active} bernilai benar atau salah.
+    \item Bedanya pada pencabutan. Cara pertama cepat, tetapi pencabutan
+          menunggu kedaluwarsa. Cara kedua menambah satu perjalanan, tetapi
+          pencabutannya langsung terbaca.
+  \end{itemize}
+  \vspace{6pt}
+  {\small Demo bab ini memakai cara pertama, dan penerbit sekaligus
+  pemeriksanya satu aplikasi yang sama.}
+\end{frame}
+
+\begin{frame}{{\Large OAuth lawan OIDC}}
   \vspace{10pt}
-  {\small OAuth menjawab apa yang boleh diakses, OIDC menjawab siapa yang
-  sedang masuk. Memakai \textit{access token} untuk menyimpulkan identitas
-  adalah kesalahan yang sering terjadi.}
+  \begin{itemize}
+    \item \textbf{Open Authorization (OAuth)} menjawab apa yang boleh
+          diakses, misalnya token yang hanya berisi izin membaca kalender.
+          Tokennya menyatakan pemegangnya boleh mengakses sesuatu, tanpa
+          menyebut siapa pemegangnya.
+    \item \textbf{OpenID Connect (OIDC)} menambahkan satu lapis di atasnya,
+          yaitu \textit{id token} yang berisi identitas penggunanya,
+          misalnya pada Sign in with Google dan Sign in with ORCID.
+    \item Memakai \textit{access token} untuk menyimpulkan identitas adalah
+          kesalahan yang sering terjadi, misalnya aplikasi yang menganggap
+          pemegang token kalender pasti pemilik kalender itu. Request for
+          Comments (RFC) 9700 menyebutnya secara khusus.
+  \end{itemize}
 \end{frame}
 
 \section{Access Token dan Rotasi}
@@ -250,8 +456,33 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
   \Huge{\textbf{Access Token, Refresh Token,\\dan Rotasinya}}
 \end{frame}
 
+\begin{frame}{{\Large Access Token dan Refresh Token Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{\textit{Access token}} adalah token yang dibawa pada tiap
+          permintaan sebagai bukti izin. \textit{Resource server}
+          memeriksanya, lalu menyerahkan datanya atau menolak
+          permintaannya.
+    \item \textbf{\textit{Refresh token}} tidak pernah dipakai untuk
+          mengambil data. Gunanya satu: menukar \textit{access token} yang
+          umurnya habis dengan yang baru, di satu alamat khusus.
+    \item Tujuan pasangan itu menahan dua hal sekaligus. Umur
+          \textit{access token} dibuat pendek agar yang bocor cepat tidak
+          berlaku, dan penggunanya tetap tidak perlu memasukkan kata sandi
+          lagi tiap kali umur itu habis.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Tanpa \textit{refresh token}, umur lima detik pada demo ini
+  berarti masuk ulang tiap lima detik. Dengan \textit{refresh token},
+  aplikasinya menukar sendiri, dan kata sandi tidak ikut terkirim lagi.}
+\end{frame}
+
 \begin{frame}{{\Large Umur Lima Detik, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Empat keadaan satu \textit{access token} diukur berurutan: dua
+  kali dipakai selagi masih berumur, sekali sesudah umurnya lewat, dan
+  sekali sesudah satu hurufnya diubah.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yll}
@@ -264,14 +495,44 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
     \hline
     Sesudah 6 detik & 401 & token kedaluwarsa \\
     \hline
-    Diubah satu huruf & 401 & tanda tangan tidak cocok \\
+    Diubah satu huruf & 401 & signature tidak cocok \\
     \hline
   \end{tabularx}}
 
   \vspace{8pt}
-  {\small \textit{Access token} ikut terkirim pada tiap permintaan, sehingga
-  umurnya pendek. \textit{Refresh token} hanya dikirim ke satu alamat,
-  sehingga umurnya boleh panjang.}
+  {\small Detik kedua masih dijawab 200, dan detik keenam sudah 401. Token
+  yang diubah satu huruf ditolak lebih awal lagi, tanpa menunggu umurnya
+  lewat, karena \textit{signature}-nya tidak cocok.}
+\end{frame}
+
+\begin{frame}{{\Large Status 401 Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{401} menurut RFC 9110: \textit{``the request has not been
+          applied because it lacks valid authentication credentials for the
+          target resource''}.
+    \item Jadi 401 dipakai ketika kredensialnya tidak ada, sudah
+          kedaluwarsa, atau tidak sah. Kedua baris 401 pada tabel tadi
+          termasuk di situ.
+    \item Server yang menjawab 401 wajib mengirim header
+          \texttt{WWW-Authenticate} berisi cara yang diterimanya, misalnya
+          \texttt{Bearer}.
+    \item Bedanya dengan \textbf{403}: di sana kredensialnya sah, tetapi
+          haknya tidak cukup.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{{\Large Rotasi dan Token Family}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{Rotasi}: tiap penyegaran menerbitkan \textit{refresh
+          token} baru dan menandai yang lama terpakai.
+    \item \textbf{\textit{Family}}: seluruh \textit{refresh token} yang lahir dari satu
+          kali masuk dicatat dengan nomor \textit{family} yang sama.
+    \item Penanda lama yang dipakai lagi hanya mungkin terjadi karena ada
+          dua pihak yang memegangnya, dan jawabannya mencabut seluruh
+          \textit{family} itu sekaligus.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{{\Large Rotasi Menangkap Pemakaian Ulang}}
@@ -282,17 +543,17 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
     \hline
     \textbf{Langkah} & \textbf{Status} & \textbf{Hasil} \\
     \hline
-    Menyegarkan dengan penanda yang sah & 200 & terbit pasangan baru \\
+    Menyegarkan dengan \textit{refresh token} sah & 200 & terbit pasangan baru \\
     \hline
-    Memakai ulang penanda lama & 401 & dipakai ulang, 2 penanda dicabut \\
+    Memakai ulang yang lama & 401 & dipakai ulang, 2 token dicabut \\
     \hline
-    Memakai penanda baru sesudah pencabutan & 401 & penanda tidak dikenal \\
+    Memakai yang baru sesudah pencabutan & 401 & token tidak dikenal \\
     \hline
   \end{tabularx}}
 
   \vspace{8pt}
-  {\small Penanda baru ikut tidak berlaku karena seluruh keluarganya dicabut. Harga
-  itu disengaja: ketika satu penanda terbukti bocor, tidak ada cara
+  {\small Penanda baru ikut tidak berlaku karena seluruh \textit{family}-nya dicabut. Harga
+  itu disengaja: ketika satu \textit{refresh token} terbukti bocor, tidak ada cara
   membedakan pemilik aslinya dari pemegang lainnya.}
 \end{frame}
 
@@ -303,16 +564,106 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
   \Huge{\textbf{RBAC dan ABAC}}
 \end{frame}
 
+\begin{frame}{{\Large Data Demonya: Empat Pengguna, Tiga Pesanan}}
+  \vspace{6pt}
+  \centering
+  {\footnotesize
+  \begin{tabularx}{\textwidth}{Yll}
+    \hline
+    \textbf{Pengguna} & \textbf{Peran} & \textbf{Tenant} \\
+    \hline
+    ani & admin & kampus-a \\
+    \hline
+    budi & staf & kampus-a \\
+    \hline
+    cita & pembeli & kampus-a \\
+    \hline
+    dedi & staf & kampus-b \\
+    \hline
+  \end{tabularx}
+
+  \vspace{6pt}
+
+  \begin{tabularx}{\textwidth}{Yll}
+    \hline
+    \textbf{Pesanan} & \textbf{Tenant} & \textbf{Pemilik} \\
+    \hline
+    1 & kampus-a & cita \\
+    \hline
+    2 & kampus-a & budi \\
+    \hline
+    3 & kampus-b & dedi \\
+    \hline
+  \end{tabularx}}
+
+  \vspace{6pt}
+  \raggedright
+  {\footnotesize Peran menentukan izinnya, \textit{tenant} menentukan batas
+  datanya, dan pemilik menentukan pesanan mana yang boleh dibaca seorang
+  pembeli.}
+\end{frame}
+
+\begin{frame}{{\Large RBAC Itu Apa}}
+  \vspace{12pt}
+  \textbf{Role-Based Access Control (RBAC)} memutuskan dari peran. Tiap
+  peran membawa daftar izin, dan yang diperiksa adalah izinnya, bukan nama
+  perannya.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Pada demo ini, peran admin membawa izin \texttt{baca\_laporan},
+          sedangkan peran staf dan peran pembeli tidak.
+    \item Di kampus, peran dosen boleh membuka daftar nilai satu kelas,
+          sedangkan peran mahasiswa tidak, kelas mana pun itu.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{{\Large ABAC Itu Apa}}
+  \vspace{10pt}
+  \textbf{Attribute-Based Access Control (ABAC)} memutuskan dari sifat
+  permintaan: siapa pemohonnya, siapa pemilik datanya, dan dari
+  \textit{tenant} mana keduanya.
+
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Pada demo ini, satu pesanan hanya boleh dibaca pemiliknya,
+          walaupun pemohon lain berperan sama dengannya.
+    \item Di kampus, mahasiswa boleh membuka transkripnya sendiri dan tidak
+          boleh membuka transkrip temannya, padahal perannya sama.
+  \end{enumerate}
+
+  \vspace{8pt}
+  {\small Keduanya dipakai bersama dalam satu fungsi: \textit{tenant}
+  diperiksa lebih dahulu, baru izin perannya, lalu kepemilikan datanya.}
+\end{frame}
+
+\begin{frame}{{\Large Bedanya pada Dua Pengukuran}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{RBAC}: \texttt{/laporan} dijawab 200 bagi ani, dan 403
+          bagi budi maupun cita. Datanya satu dan sama, dan yang membedakan
+          hanya perannya.
+    \item \textbf{ABAC}: cita dijawab 200 pada pesanan 1 yang miliknya, lalu
+          403 pada pesanan 2 milik budi. Pemohonnya sama, alamatnya
+          sebentuk, dan yang membedakan hanya pemilik datanya.
+    \item Peran tetap ikut menentukan. Budi dijawab 200 pada kedua pesanan
+          itu, karena peran staf membawa izin
+          \texttt{baca\_semua\_pesanan} untuk \textit{tenant}-nya sendiri.
+  \end{itemize}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Tiga Sifat Diperiksa Berurutan}}
   \vspace{2pt}
+  {\small Fungsi ini dipanggil pada tiap permintaan baca pesanan, dan
+  memutuskan boleh atau tidaknya dari tiga sifat tadi: \textit{tenant}
+  pemohon, \textit{tenant} pesanan, lalu pemiliknya.}
+  \vspace{4pt}
 \begin{lstlisting}[style=PythonStyle]
 def boleh_baca_pesanan(identitas, pesanan):
-  """Memutuskan satu pesanan boleh dibaca atau tidak, secara ABAC.
-
-  Tiga sifat ikut dibaca: tenant pemohon, tenant pesanan, dan pemiliknya.
-  Mengembalikan pasangan (boleh, alasan), sehingga alasan penolakan dapat
-  ikut diuji dan ikut dicatat.
-  """
   if identitas["tenant"] != pesanan["tenant"]:
     return False, "tenant berbeda"
   if punya_izin(identitas["peran"], "baca_semua_pesanan"):
@@ -322,8 +673,9 @@ def boleh_baca_pesanan(identitas, pesanan):
   return False, "bukan pemilik dan perannya tidak mencakup"
 \end{lstlisting}
   \vspace{2pt}
-  {\small Urutannya penting: pemeriksaan \textit{tenant} paling depan,
-  sehingga peran setinggi apa pun tidak menembus batas itu.}
+  {\small Urutannya penting. Karena \textit{tenant} diperiksa paling depan,
+  peran yang izinnya mencakup \texttt{baca\_semua\_pesanan} sekalipun tetap
+  ditolak ketika pesanan itu milik \textit{tenant} lain.}
 \end{frame}
 
 \section{Multi-Tenancy}
@@ -333,8 +685,28 @@ def boleh_baca_pesanan(identitas, pesanan):
   \Huge{\textbf{Multi-Tenancy\\dan Isolasi Data}}
 \end{frame}
 
+\begin{frame}{{\Large Multi-Tenancy dan Tenant}}
+  \vspace{10pt}
+  \begin{itemize}
+    \item \textbf{\textit{Multi-tenancy}} berarti satu aplikasi melayani
+          beberapa \textit{tenant} sekaligus, dan tiap \textit{tenant}
+          hanya boleh melihat datanya sendiri.
+    \item \textbf{\textit{Tenant}} adalah satu organisasi yang memakai
+          aplikasi itu. Pada demo ini ada dua, yaitu kampus-a dan kampus-b,
+          dan tiap pesanan membawa nama \textit{tenant}-nya.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Empat pengguna diukur terhadap empat \textit{endpoint}:
+  \texttt{/api/pesanan} mengembalikan daftar, \texttt{/pesanan/1} dan
+  \texttt{/pesanan/3} masing-masing satu pesanan milik \textit{tenant} yang
+  berbeda, dan \texttt{/laporan} hanya untuk yang berizin.}
+\end{frame}
+
 \begin{frame}{{\Large Satu Tabel, Tiga Pelajaran}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\footnotesize Keempat pengguna tadi diukur terhadap empat
+  \textit{endpoint}, memakai data pesanan di slide sebelumnya.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
@@ -352,22 +724,45 @@ def boleh_baca_pesanan(identitas, pesanan):
   \end{tabularx}}
 
   \vspace{6pt}
-  {\footnotesize Kolom terakhir murni RBAC. Kolom pertama murni ABAC: cita
-  hanya melihat pesanan miliknya. Dua kolom tengah memuat isolasi
-  \textit{tenant}.}
+  {\footnotesize Enam belas sel, diukur sekali jalan dengan
+  \texttt{ukur-akses.py}. Ketiga pelajarannya dibaca per kolom di slide
+  berikutnya.}
+\end{frame}
+
+\begin{frame}{{\Large Membaca Tiap Kolomnya}}
+  \vspace{8pt}
+  \begin{itemize}
+    \item \textbf{\texttt{/laporan}, murni RBAC.} Hanya ani yang punya izin
+          \texttt{baca\_laporan}, sehingga tiga lainnya ditolak 403,
+          termasuk budi yang satu \textit{tenant} dengannya. Yang
+          membedakan perannya, bukan alamat yang diminta.
+    \item \textbf{\texttt{/api/pesanan}, murni ABAC.} Alamatnya sama untuk
+          keempatnya, tetapi isinya berbeda: ani dan budi mendapat dua baris
+          milik kampus-a, cita satu baris miliknya sendiri, dan dedi satu
+          baris milik kampus-b.
+    \item \textbf{\texttt{/pesanan/1} dan \texttt{/pesanan/3}, isolasi
+          \textit{tenant}.} Pesanan 1 milik kampus-a dijawab 200 bagi
+          ketiga penggunanya dan 404 bagi dedi, sedangkan pesanan 3 milik
+          kampus-b berlaku sebaliknya.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{{\Large Mengapa 404 dan Bukan 403}}
-  \vspace{14pt}
+  \vspace{10pt}
   \begin{itemize}
-    \item \textit{Response} 403 berarti "ada, tetapi Anda tidak boleh", dan \textit{response} itu
-          sendiri sudah membocorkan keberadaan datanya.
-    \item Permintaan lintas \textit{tenant} karena itu dijawab 404.
-    \item Penolakan di dalam satu \textit{tenant} tetap 403, karena di sana
+    \item \textbf{403} menurut RFC 9110: \textit{``the server understood the
+          request but refuses to fulfill it''}. Penolakan itu sendiri sudah
+          menyatakan datanya ada.
+    \item \textbf{404} menurut RFC 9110: \textit{``the origin server did not
+          find a current representation for the target resource or is not
+          willing to disclose that one exists''}. Anak kalimat terakhir itu
+          yang dipakai di sini.
+    \item Permintaan lintas \textit{tenant} karena itu dijawab 404, dan
+          penolakan di dalam satu \textit{tenant} tetap 403, karena di sana
           keberadaan pesanan memang bukan rahasia.
   \end{itemize}
-  \vspace{10pt}
-  {\small Dalam sistem yang melayani banyak penyewa, keberadaan data pun
+  \vspace{8pt}
+  {\small Dalam sistem yang melayani banyak \textit{tenant}, keberadaan data pun
   termasuk yang dijaga.}
 \end{frame}
 
@@ -376,6 +771,43 @@ def boleh_baca_pesanan(identitas, pesanan):
 \begin{frame}{\hfill}
   \centering
   \Huge{\textbf{Identity Provider\\dan Zero Trust}}
+\end{frame}
+
+\begin{frame}{{\Large Identity Provider Itu Apa}}
+  \vspace{12pt}
+  \textbf{\textit{Identity provider}} adalah satu tempat yang memegang
+  identitas pengguna untuk banyak aplikasi sekaligus. Kata sandi hanya
+  diketahui satu sistem, dan aplikasi lain cukup mempercayai token yang
+  diterbitkannya.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Satu akun kampus dipakai masuk ke sistem perkuliahan, email, dan
+          keuangan. Ketiganya memeriksa token dari akun yang sama.
+    \item Sign in with Google pada aplikasi pihak ketiga. Aplikasinya tidak
+          pernah melihat kata sandi penggunanya.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{{\Large Zero Trust Itu Apa}}
+  \vspace{12pt}
+  \textbf{\textit{Zero trust}} adalah cara memandang jaringan: tidak ada
+  permintaan yang dipercaya hanya karena datang dari dalam. Setiap
+  permintaan membawa identitasnya sendiri dan diperiksa ulang di tempat
+  tujuannya.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Pada demo ini, tidak ada alamat yang melayani permintaan tanpa
+          token, dan hak aksesnya diperiksa di tiap alamat, bukan sekali di
+          pintu masuk.
+    \item Di jaringan kampus, permintaan dari laptop di ruang dosen
+          diperiksa sama ketatnya dengan permintaan dari luar.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Dua Cara Pandang}}
@@ -392,14 +824,34 @@ def boleh_baca_pesanan(identitas, pesanan):
     \hline
     Permintaan dari dalam & Dipercaya & Diperiksa sama ketatnya \\
     \hline
-    Akibat satu titik jebol & Seluruh jaringan terbuka & Terbatas pada hak penanda itu \\
+    Akibat satu titik jebol & Seluruh jaringan terbuka & Terbatas pada hak token itu \\
     \hline
   \end{tabularx}}
+\end{frame}
 
+\section{Ringkasan}
+
+\begin{frame}{\hfill}
+  \centering
+  \Huge{\textbf{Ringkasan}}
+\end{frame}
+
+\begin{frame}{{\Large Ringkasan}}
   \vspace{8pt}
-  {\small Demo pertemuan ini mengikuti cara kedua: tidak ada alamat yang
-  melayani permintaan tanpa penanda, dan hak aksesnya diperiksa di tiap
-  alamat.}
+  \begin{itemize}
+    \item Sesi menyimpan artinya di server, sehingga pencabutannya seketika.
+          Token membawa isinya sendiri, 169 byte, tetapi menunggu
+          kedaluwarsa.
+    \item Umur pendek menutup sebagian kelemahan itu: sah pada detik kedua,
+          ditolak pada detik keenam.
+    \item Rotasi menutup sisanya. Pemakaian ulang \textit{refresh token} lama
+          mencabut seluruh \textit{family}-nya, dua token sekaligus.
+    \item RBAC menjawab dari izin yang dibawa peran, ABAC dari sifat
+          permintaan. Satu dari empat pengguna boleh membuka laporan,
+          pembeli hanya melihat pesanan miliknya.
+    \item Batas \textit{tenant} diperiksa paling depan, dan dilanggarnya
+          dijawab 404, karena 403 pun sudah membocorkan keberadaan data.
+  \end{itemize}
 \end{frame}
 
 \section{Persiapan Latihan}
@@ -420,7 +872,7 @@ KUNCI_TOKEN=kunci-latihan python3 aplikasi.py &
 \end{lstlisting}
   \vspace{4pt}
   {\small Tanpa Docker dan tanpa basis data. Kata sandi di
-  \texttt{pengguna.json} hanya untuk latihan, dan kunci tandanya dibaca dari
+  \texttt{pengguna.json} hanya untuk latihan, dan kunci \textit{signature}-nya dibaca dari
   \textit{environment}.}
 \end{frame}
 
@@ -444,7 +896,7 @@ curl -s -X POST \
 
 # Keluarannya:
 # Set-Cookie: sesi=4b2f8d7e...; HttpOnly; SameSite=Lax; Path=/
-# {"cara": "sesi", "panjang_penanda": 32}
+# {"cara": "sesi", "panjang_session_id": 32}
 # {"cara": "token", "access_token": "eyJhbGciOi...", "panjang_access": 169}
 \end{lstlisting}
   \vspace{2pt}
@@ -462,6 +914,10 @@ curl -s -X POST \
 
 \begin{frame}[fragile]{{\Large Rotasi dan Pemakaian Ulang}}
   \vspace{2pt}
+  {\footnotesize Tiga perintah berurutan: menyegarkan dengan
+  \textit{refresh token} yang sah, memakai ulang yang lama, lalu memakai
+  yang baru sesudah pencabutan.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_LAMA"
 curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_LAMA"
@@ -473,7 +929,7 @@ curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_BARU"
 # {"pesan": "refresh token tidak dikenal"}
 \end{lstlisting}
   \vspace{4pt}
-  {\footnotesize Pertanyaan: mengapa penanda baru ikut tidak berlaku, dan apa yang
+  {\footnotesize Pertanyaan: mengapa \textit{refresh token} baru ikut tidak berlaku, dan apa yang
   terjadi bila rotasi dipakai tanpa penangkapan pemakaian ulang?}
 \end{frame}
 
@@ -485,6 +941,9 @@ curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_BARU"
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Menjalankan Matriksnya}}
+  \vspace{2pt}
+  {\footnotesize Satu skrip mengukur seluruh persilangan empat pengguna
+  dengan empat \textit{endpoint} sekali jalan.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 ukur-akses.py
@@ -540,8 +999,9 @@ python3 ukur-akses.py
   \begin{enumerate}
     \item Tambahkan satu \textit{tenant} ketiga beserta satu penggunanya dan
           satu pesanannya ke \texttt{pengguna.json}. Kata sandinya ditulis
-          sebagai \textit{salt} dan \textit{hash} dari
-          \texttt{buat\_catatan\_sandi}.
+          sebagai \textit{salt}, yaitu angka acak pendampingnya, beserta
+          \textit{hash}-nya, yaitu hasil pengacakan yang tidak dapat
+          dibalik, memakai \texttt{buat\_catatan\_sandi}.
     \item Tambahkan peran auditor yang boleh membaca laporan tetapi tidak
           boleh membaca pesanan, ke \texttt{kebijakan.py}.
     \item Tambahkan kedua pengguna baru ke daftar pada
@@ -552,31 +1012,6 @@ python3 ukur-akses.py
   {\small Pertanyaan: apakah jumlah file yang berubah menandakan aturannya
   terpusat, dan apa yang perlu diubah bila aturannya berganti dari peran
   menjadi izin per pengguna?}
-\end{frame}
-
-\section{Ringkasan}
-
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Ringkasan}}
-\end{frame}
-
-\begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
-  \begin{itemize}
-    \item Sesi menyimpan artinya di server, sehingga pencabutannya seketika.
-          Token membawa isinya sendiri, 169 byte, tetapi menunggu
-          kedaluwarsa.
-    \item Umur pendek menutup sebagian kelemahan itu: sah pada detik kedua,
-          ditolak pada detik keenam.
-    \item Rotasi menutup sisanya. Pemakaian ulang penanda lama mencabut
-          seluruh keluarganya, dua penanda sekaligus.
-    \item RBAC menjawab dari izin yang dibawa peran, ABAC dari sifat
-          permintaan. Satu dari empat pengguna boleh membuka laporan,
-          pembeli hanya melihat pesanan miliknya.
-    \item Batas \textit{tenant} diperiksa paling depan, dan dilanggarnya
-          dijawab 404, karena 403 pun sudah membocorkan keberadaan data.
-  \end{itemize}
 \end{frame}
 
 \end{document}

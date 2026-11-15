@@ -2,7 +2,7 @@
 
 Tiap komponen adalah satu fungsi yang mengembalikan potongan HTML, dan
 komponen besar disusun dari komponen kecil. Dengan begitu batas tiap bagian
-terlihat dari tanda tangan fungsinya, bukan dari kebiasaan penulisnya.
+terlihat dari signature fungsinya, bukan dari kebiasaan penulisnya.
 
 Seluruh nilai tampilan, yaitu warna dan jarak, ditulis sekali di TOKEN lalu
 dipakai ulang. Itulah bentuk paling sederhana sebuah design system: satu

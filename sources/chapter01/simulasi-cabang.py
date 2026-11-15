@@ -11,7 +11,7 @@ cabang tiga hari adalah awal dari cabang tujuh hari. Yang berbeda hanya kapan
 cabangnya digabung. Benih acaknya tetap, sehingga hasilnya sama pada tiap
 komputer dengan versi Git yang sama.
 
-Pengaturan Git milik pengguna tidak ikut dipakai, agar tanda tangan commit
+Pengaturan Git milik pengguna tidak ikut dipakai, agar signature commit
 atau hook pribadi tidak mengubah hasil. Seluruhnya terjadi di direktori
 sementara yang dihapus sesudahnya.
 

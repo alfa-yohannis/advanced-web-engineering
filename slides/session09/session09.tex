@@ -270,6 +270,66 @@
   cacat semacam ini hanya ketahuan setelah dijalankan.}
 \end{frame}
 
+\begin{frame}{{\Large Mengapa Loopback Tidak Terjawab}}
+  \vspace{6pt}
+  \centering
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    kotak/.style={draw, rounded corners, minimum height=0.8cm,
+                  minimum width=2.4cm, align=center,
+                  font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[draw, densely dashed, rounded corners, fill=gray!35,
+          minimum width=4.6cm, minimum height=2.9cm,
+          label={[font=\tiny]above:namespace jaringan container}]
+          (ruang) at (6.2,-0.35) {};
+    \node[kotak, fill=praditagreen!15, minimum height=1.0cm] (host) at (0,0)
+      {Host\\{\tiny\mdseries \texttt{-p 8060:8060}}};
+    \node[kotak, fill=blue!8] (eth) at (6.2,0.5)
+      {eth0\\{\tiny\mdseries \texttt{172.17.0.2}}};
+    \node[kotak, fill=orange!12] (lo) at (6.2,-1.1)
+      {lo\\{\tiny\mdseries \texttt{127.0.0.1}}};
+
+    \draw[panah] (host.east) -- node[font=\tiny, above, align=center]
+      {permintaan\\tiba di sini} (eth.west);
+    \node[font=\tiny, align=center, fill=red!22, rounded corners, inner sep=2pt]
+      at (6.2,-0.3) {server mengikat lo,\\jadi eth0 tak terjawab};
+    \node[font=\tiny, gray, anchor=north, align=center] at (6.2,-2.0)
+      {\texttt{docker exec} menguji lewat lo, sehingga selalu lolos};
+  \end{tikzpicture}
+
+  \vspace{8pt}
+  {\footnotesize Tiap namespace jaringan punya \textit{loopback} sendiri,
+  sehingga \texttt{127.0.0.1} di dalam \textit{container} menunjuk
+  \textit{container} itu. Dua pemeriksaan yang paling sering dipakai justru
+  lolos: jalan langsung di komputer sendiri, dan \texttt{docker exec} dari
+  dalam.}
+\end{frame}
+
+\begin{frame}{{\Large Apakah 0.0.0.0 Selalu Lebih Baik}}
+  \vspace{6pt}
+  \centering
+  {\footnotesize
+  \begin{tabularx}{\textwidth}{lYl}
+    \hline
+    \textbf{Tempat jalan} & \textbf{Alasannya} & \textbf{Alamat ikat} \\
+    \hline
+    Di dalam \textit{container} & Permintaan tiba lewat eth0, bukan lewat lo & \texttt{0.0.0.0} \\
+    \hline
+    Laptop atau server bersama & Hanya proses di mesin itu yang boleh menyambung & \texttt{127.0.0.1} \\
+    \hline
+    Di belakang proxy satu mesin & Proxy yang mengikat alamat publik & \texttt{127.0.0.1} \\
+    \hline
+  \end{tabularx}}
+
+  \vspace{8pt}
+  {\footnotesize Variabelnya tetap satu, yaitu alamat ikat. Nilai bawaannya
+  \texttt{127.0.0.1}, dan lingkungan yang menjalankannya yang menaikkannya
+  menjadi \texttt{0.0.0.0}. Keduanya dapat dipakai sekaligus dengan
+  \texttt{-p 127.0.0.1:8060:8060}.}
+\end{frame}
+
 \begin{frame}{{\Large Angka Image dan Containernya}}
   \vspace{6pt}
   \centering
@@ -527,7 +587,7 @@ def pilih_tujuan(rilis, nomor_permintaan):
 
   \vspace{8pt}
   {\small Sebaran waktu disimpan sebagai histogram: hemat, tetapi persentilnya
-  selalu jatuh pada salah satu batas ember.}
+  selalu jatuh pada salah satu batas \textit{bucket}.}
 \end{frame}
 
 \begin{frame}{{\Large Dashboard Sesudah 500 Permintaan}}
@@ -561,8 +621,8 @@ def pilih_tujuan(rilis, nomor_permintaan):
           p95 tidak menunjukkan keadaan umumnya.
   \end{itemize}
   \vspace{8pt}
-  {\small Angka 10 dan 25 jatuh tepat di batas ember histogram, karena
-  persentilnya dihitung dari ember, bukan dari tiap nilai.}
+  {\small Angka 10 dan 25 jatuh tepat di batas \textit{bucket} histogram, karena
+  persentilnya dihitung dari \textit{bucket}, bukan dari tiap nilai.}
 \end{frame}
 
 \begin{frame}{{\Large Trace, Trace Id, dan traceparent}}

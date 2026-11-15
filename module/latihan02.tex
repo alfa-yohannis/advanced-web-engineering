@@ -32,17 +32,17 @@ dapat dianggap serangan.
 \begin{enumerate}
   \item Buka \texttt{https://www.pradita.ac.id} pada jendela penyamaran, agar
         ekstensi dan \textit{cache} lama tidak memengaruhi hasil.
-  \item Buka DevTools, aktifkan Slow 4G dan \textit{throttling} CPU 4 kali lebih lambat,
+  \item Buka DevTools, aktifkan Slow 4G dan \textit{throttling} Central Processing Unit (CPU) 4 kali lebih lambat,
         lalu muat ulang halaman dengan \textit{cache} dikosongkan.
   \item Catat rincian waktu pada panel Network untuk lima permintaan terlambat,
         beserta pembagian tahapnya.
   \item Rekam panel Performance selama pemuatan halaman, lalu catat seluruh
         \textit{long task} beserta durasinya.
-  \item Jalankan Lighthouse pada mode Mobile, lalu catat LCP, INP, dan CLS.
-  \item Ukur TTFB memakai \berkas{sources/chapter02/ukur-koneksi.sh}
+  \item Jalankan Lighthouse pada mode Mobile, lalu catat Largest Contentful Paint (LCP), Interaction to Next Paint (INP), dan Cumulative Layout Shift (CLS).
+  \item Ukur Time To First Byte (TTFB) memakai \berkas{sources/chapter02/ukur-koneksi.sh}
         dengan jumlah ulangan 20. Skrip itu memberi jeda satu detik
         antarpermintaan. TTFB tiap baris adalah jumlah empat kolom
-        pertamanya, dari DNS sampai TungguServer, sama dengan nilai
+        pertamanya, dari Domain Name System (DNS) sampai TungguServer, sama dengan nilai
         \texttt{ttfb} pada Listing \ref{lst:curl}. Hitung nilai p50 dan p95
         dari kedua puluh nilai itu.
   \item Ulangi langkah 2 sampai 6 pada satu halaman dalam, yaitu
@@ -184,10 +184,10 @@ cd sources/chapter02
 \end{table}
 
 Contoh pada Tabel \ref{tab:lat1-contoh} sengaja diambil apa adanya, termasuk
-kejanggalannya. Domain yang paling jauh memang paling lambat, tetapi tahap TCP
-ketiganya justru mirip. Penyebabnya, ketiga situs berada di belakang CDN,
+kejanggalannya. Domain yang paling jauh memang paling lambat, tetapi tahap Transmission Control Protocol (TCP)
+ketiganya justru mirip. Penyebabnya, ketiga situs berada di belakang Content Delivery Network (CDN),
 sehingga koneksi berhenti di \textit{edge server} terdekat, sedangkan sisa
-perjalanan menuju \textit{origin} baru terasa pada tahap TLS dan tunggu server.
+perjalanan menuju \textit{origin} baru terasa pada tahap Transport Layer Security (TLS) dan tunggu server.
 Angka pada tabel tersebut juga bergantung pada lokasi pengukur, sehingga hasil
 tiap mahasiswa akan berbeda.
 

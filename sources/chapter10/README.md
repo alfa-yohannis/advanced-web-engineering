@@ -6,7 +6,7 @@ basis data, tanpa container, dan tanpa pustaka tambahan.
 
 | File | Kegunaan |
 | --- | --- |
-| `token_sederhana.py` | Pembuat dan pemeriksa token bertanda tangan HMAC-SHA256, bentuknya seperti JWT |
+| `token_sederhana.py` | Pembuat dan pemeriksa signed token HMAC-SHA256, bentuknya seperti JWT |
 | `kebijakan.py` | Aturan hak akses: izin per peran untuk RBAC, dan aturan pemilik serta *tenant* untuk ABAC |
 | `aplikasi.py` | Aplikasi di port 8070: masuk lewat sesi atau token, daftar pesanan, rincian, laporan, penyegaran token, dan keluar |
 | `pengguna.json` | Empat pengguna pada dua *tenant* beserta pesanannya, kata sandinya disimpan sebagai *salt* dan *hash* scrypt |

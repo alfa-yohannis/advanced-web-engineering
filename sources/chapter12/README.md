@@ -10,7 +10,7 @@ kedua kontrak. Aplikasinya memakai Python pustaka standar ditambah
 | --- | --- |
 | `kontrak.json` | Kontrak OpenAPI 3.1 versi 1: dua jalur, lima skema, *error* bentuk Problem Details |
 | `kontrak-v2.json` | Kontrak versi 2, dengan satu perubahan aman dan tiga perubahan yang merusak klien lama |
-| `buat_tipe.py` | Meng-*generate* tipe TypeScript dan tanda tangan klien dari kontrak |
+| `buat_tipe.py` | Meng-*generate* tipe TypeScript dan signature klien dari kontrak |
 | `tipe-katalog.ts` | Hasil *generate* dari `kontrak.json`, jangan diubah tangan |
 | `tipe-katalog-v2.ts` | Hasil *generate* dari `kontrak-v2.json` |
 | `pakai-tipe.ts` | Contoh pemakaian tipe hasil *generate*, lolos `tsc --strict` |

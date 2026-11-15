@@ -19,7 +19,7 @@ Seluruh pemeriksaan pada bab ini bersifat mengamati dan dijalankan terhadap
 aplikasi sendiri di komputer sendiri. Referensi utamanya adalah daftar risiko
 Open Worldwide Application Security Project (OWASP) Top 10
 \cite{owasp-top10} untuk memilih apa yang dijaga, Content
-Security Policy Level 3 \cite{w3c-csp3} untuk header, RFC 6265
+Security Policy Level 3 \cite{w3c-csp3} untuk header, Request for Comments (RFC) 6265
 \cite{rfc6265} untuk cookie, dan Fetch Standard \cite{whatwg-fetch} untuk
 aturan lintas origin.
 
@@ -125,7 +125,7 @@ tidak dapat lupa memasangnya.
 
 \section{Cookie yang Aman}
 
-Cookie sesi adalah penanda yang membuat server mengenali pengunjung yang sama
+Cookie sesi adalah \textit{session id} yang membuat server mengenali pengunjung yang sama
 pada permintaan berikutnya. Karena isinya cukup untuk mewakili seseorang,
 cookie diberi atribut pembatas, bukan dikirim polos \cite{rfc6265}.
 
@@ -267,7 +267,7 @@ di layar.
 \section{Manajemen Secret}
 
 Secret adalah nilai yang kekuatannya habis begitu diketahui orang lain,
-misalnya kunci penanda sesi, kata sandi basis data, dan token layanan luar.
+misalnya kunci \textit{session id}, kata sandi basis data, dan token layanan luar.
 Aturannya satu kalimat: secret tidak pernah ditulis di dalam kode, karena
 kode masuk repositori dan dibaca siapa pun yang punya aksesnya.
 
@@ -275,7 +275,7 @@ Listing \ref{lst:secret} memperlihatkan cara aplikasi bab ini membacanya.
 
 \begin{lstlisting}[style=PythonStyle, caption={Secret dibaca dari environment, bukan dari kode, tersedia di \berkas{sources/chapter07/aplikasi.py}}, label={lst:secret}]
 def ambil_secret_sesi():
-  """Mengambil secret penanda sesi dari environment.
+  """Mengambil secret session id dari environment.
 
   Secret tidak pernah ditulis di kode, karena kode masuk repositori dan
   dibaca siapa saja yang punya aksesnya. Bila environment-nya kosong,
@@ -421,7 +421,7 @@ semacam itu perlu dipasangkan dengan syarat positifnya.
 
 Analisis statis melengkapi \textit{gate} tersebut dari sisi kode. Pengaturan
 \texttt{ruff} pada bab ini menyalakan aturan keamanan dari bandit, misalnya
-peringatan untuk SQL yang disambung dari potongan teks dan untuk nilai yang
+peringatan untuk Structured Query Language (SQL) yang disambung dari potongan teks dan untuk nilai yang
 tampak seperti kata sandi tertulis di kode. Pada seluruh file sumber Bab 7,
 pemeriksaan itu melaporkan nol temuan.
 

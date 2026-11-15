@@ -1,11 +1,11 @@
-"""Pembuat dan pemeriksa token bertanda tangan, bentuknya seperti JWT.
+"""Pembuat dan pemeriksa signed token, bentuknya seperti JWT.
 
 Token ditulis sendiri dengan pustaka standar agar isinya terlihat utuh:
-bagian header, bagian isi, dan tanda tangan, masing-masing dikodekan
-base64url lalu disambung dengan titik. Pustaka sungguhan dipakai di sistem
+bagian header, bagian isi, dan signature, masing-masing dikodekan
+base64url lalu disambung dengan karakter titik. Pustaka sungguhan dipakai di sistem
 produksi, tetapi yang perlu dipahami lebih dahulu adalah bentuknya.
 
-Tanda tangan memakai HMAC-SHA256, sehingga siapa pun dapat membaca isi
+Signature memakai HMAC-SHA256, sehingga siapa pun dapat membaca isi
 token, tetapi hanya pemegang kunci yang dapat membuat token baru. Karena
 itu token tidak pernah diisi data rahasia.
 
@@ -42,14 +42,15 @@ def dekode_base64url(teks):
   return base64.urlsafe_b64decode(teks)
 
 
-def tanda_tangani(bagian_awal):
-  """Menandatangani dua bagian pertama token dengan HMAC-SHA256."""
-  tanda = hmac.new(KUNCI, bagian_awal.encode(), hashlib.sha256).digest()
-  return kode_base64url(tanda)
+def buat_signature(bagian_awal):
+  """Membuat signature dua bagian pertama token dengan HMAC-SHA256."""
+  signature = hmac.new(KUNCI, bagian_awal.encode(),
+                       hashlib.sha256).digest()
+  return kode_base64url(signature)
 
 
 def buat(isi, umur_detik):
-  """Membuat satu token bertanda tangan yang berlaku selama umur tertentu.
+  """Membuat satu signed token yang berlaku selama umur tertentu.
 
   Waktu kedaluwarsa ikut masuk ke dalam isinya, sehingga pemeriksa tidak
   perlu menyimpan apa pun untuk tahu token sudah lewat atau belum.
@@ -60,11 +61,11 @@ def buat(isi, umur_detik):
   bagian_header = kode_base64url(json.dumps(header, separators=(",", ":")).encode())
   bagian_isi = kode_base64url(json.dumps(isi_lengkap, separators=(",", ":")).encode())
   bagian_awal = f"{bagian_header}.{bagian_isi}"
-  return f"{bagian_awal}.{tanda_tangani(bagian_awal)}"
+  return f"{bagian_awal}.{buat_signature(bagian_awal)}"
 
 
 def periksa(token):
-  """Memeriksa tanda tangan dan masa berlaku, lalu mengembalikan isinya.
+  """Memeriksa signature dan masa berlaku, lalu mengembalikan isinya.
 
   Mengembalikan pasangan (isi, alasan). Isi bernilai None bila tokennya
   ditolak, dan alasannya menyebut penyebabnya, sehingga latihan dapat
@@ -76,8 +77,8 @@ def periksa(token):
   bagian_awal = f"{bagian[0]}.{bagian[1]}"
   # compare_digest dipakai agar lama pembandingan tidak bergantung pada
   # seberapa banyak huruf yang cocok.
-  if not hmac.compare_digest(tanda_tangani(bagian_awal), bagian[2]):
-    return None, "tanda tangan tidak cocok"
+  if not hmac.compare_digest(buat_signature(bagian_awal), bagian[2]):
+    return None, "signature tidak cocok"
   isi = json.loads(dekode_base64url(bagian[1]))
   if isi.get("exp", 0) < time.time():
     return None, "token kedaluwarsa"

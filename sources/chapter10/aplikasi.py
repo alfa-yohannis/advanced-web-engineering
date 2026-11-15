@@ -1,11 +1,12 @@
 """Aplikasi pesanan dengan dua cara mengenali pengguna, dipakai di Bab 10.
 
 Dua cara itu berjalan berdampingan agar dapat dibandingkan:
-    sesi   server menyimpan keadaannya, klien hanya membawa penanda acak
-    token  server tidak menyimpan apa pun, klien membawa isi bertanda tangan
+    sesi   server menyimpan keadaannya, klien hanya membawa session id acak
+    token  server tidak menyimpan apa pun, klien membawa isi beserta signature-nya
 
 Alamat yang dilayani:
-    POST /masuk?cara=sesi|token   menukar nama dan kata sandi dengan penanda
+    POST /masuk?cara=sesi|token   menukar nama dan kata sandi dengan
+                                  session id atau token
     GET  /api/pesanan             daftar pesanan, disaring menurut hak akses
     GET  /api/pesanan/<id>        satu pesanan, diperiksa secara ABAC
     GET  /api/laporan             hanya untuk peran yang punya izin laporan
@@ -43,7 +44,7 @@ JENIS_ISI_JSON = "application/json"
 # hari untuk refresh token.
 UMUR_ACCESS_DETIK = 5
 UMUR_REFRESH_DETIK = 120
-PANJANG_PENANDA_BYTE = 16
+PANJANG_TOKEN_BYTE = 16
 # Pengaturan scrypt untuk kata sandi. Biayanya sengaja kecil agar latihan
 # tetap cepat, sedangkan sistem sungguhan memakai biaya yang lebih besar.
 BIAYA_SCRYPT = 2 ** 14
@@ -112,40 +113,40 @@ def cari_pengguna(data, nama, kata_sandi):
 
 
 def buat_identitas(pengguna):
-  """Menyusun identitas yang dibawa penanda, tanpa data rahasia di dalamnya."""
+  """Menyusun identitas yang dibawa token, tanpa data rahasia di dalamnya."""
   return {"sub": pengguna["nama"], "peran": pengguna["peran"],
           "tenant": pengguna["tenant"]}
 
 
-def terbitkan_pasangan_token(identitas, keluarga=None):
+def terbitkan_pasangan_token(identitas, family=None):
   """Menerbitkan access token baru beserta refresh token penggantinya.
 
-  Tiap refresh token dicatat beserta keluarganya. Ketika satu refresh token
+  Tiap refresh token dicatat beserta family-nya. Ketika satu refresh token
   dipakai, penggantinya terbit dan yang lama ditandai terpakai, sehingga
   pemakaian ulang dapat dikenali.
   """
   access = token_sederhana.buat(identitas, UMUR_ACCESS_DETIK)
-  refresh = secrets.token_hex(PANJANG_PENANDA_BYTE)
+  refresh = secrets.token_hex(PANJANG_TOKEN_BYTE)
   REFRESH[refresh] = {
       "identitas": identitas,
-      "keluarga": keluarga or secrets.token_hex(PANJANG_PENANDA_BYTE),
+      "family": family or secrets.token_hex(PANJANG_TOKEN_BYTE),
       "kedaluwarsa": time.time() + UMUR_REFRESH_DETIK,
       "terpakai": False,
   }
   return access, refresh
 
 
-def cabut_keluarga(keluarga):
-  """Mencabut seluruh refresh token satu keluarga sekaligus.
+def cabut_family(family):
+  """Mencabut seluruh refresh token satu family sekaligus.
 
   Dipanggil ketika ada refresh token lama yang dipakai ulang. Keadaan itu
-  menandakan penanda tersebut sudah berada di tangan lain, dan cara teraman
+  menandakan refresh token tersebut sudah berada di tangan lain, dan cara teraman
   adalah menghentikan seluruh rantainya.
   """
   jumlah = 0
-  for penanda, catatan in list(REFRESH.items()):
-    if catatan["keluarga"] == keluarga:
-      del REFRESH[penanda]
+  for refresh_token, catatan in list(REFRESH.items()):
+    if catatan["family"] == family:
+      del REFRESH[refresh_token]
       jumlah += 1
   return jumlah
 
@@ -155,17 +156,17 @@ def identitas_dari_permintaan(header_otorisasi, header_cookie):
 
   Mengembalikan pasangan (identitas, alasan). Identitas bernilai None bila
   pemohon tidak dikenali, dan alasannya ikut dikembalikan agar latihan dapat
-  membedakan penanda kedaluwarsa dari penanda yang sudah dicabut.
+  membedakan refresh token kedaluwarsa dari yang sudah dicabut.
   """
   if header_otorisasi and header_otorisasi.startswith("Bearer "):
     return token_sederhana.periksa(header_otorisasi[len("Bearer "):])
   if header_cookie and "sesi=" in header_cookie:
-    penanda = header_cookie.split("sesi=")[1].split(";")[0]
-    catatan = SESI.get(penanda)
+    session_id = header_cookie.split("sesi=")[1].split(";")[0]
+    catatan = SESI.get(session_id)
     if catatan is None:
       return None, "sesi tidak dikenal atau sudah dicabut"
     return catatan, "sah"
-  return None, "tanpa penanda"
+  return None, "tanpa token"
 
 
 class PenanganIdentitas(BaseHTTPRequestHandler):
@@ -204,7 +205,7 @@ class PenanganIdentitas(BaseHTTPRequestHandler):
     self.kirim(404, {"pesan": "alamat tidak dikenal"}, [])
 
   def layani_masuk(self, parameter):
-    """Menukar nama dan kata sandi dengan penanda, sesuai cara yang diminta."""
+    """Menukar nama dan kata sandi dengan session id atau token."""
     data = baca_data()
     nama = parameter.get("nama", [""])[0]
     kata_sandi = parameter.get("sandi", [""])[0]
@@ -214,10 +215,11 @@ class PenanganIdentitas(BaseHTTPRequestHandler):
       return
     identitas = buat_identitas(pengguna)
     if parameter.get("cara", ["token"])[0] == "sesi":
-      penanda = secrets.token_hex(PANJANG_PENANDA_BYTE)
-      SESI[penanda] = identitas
-      cookie = f"sesi={penanda}; HttpOnly; SameSite=Lax; Path=/"
-      self.kirim(200, {"cara": "sesi", "panjang_penanda": len(penanda)},
+      session_id = secrets.token_hex(PANJANG_TOKEN_BYTE)
+      SESI[session_id] = identitas
+      cookie = f"sesi={session_id}; HttpOnly; SameSite=Lax; Path=/"
+      self.kirim(200, {"cara": "sesi",
+                       "panjang_session_id": len(session_id)},
                  [("Set-Cookie", cookie)])
       return
     access, refresh = terbitkan_pasangan_token(identitas)
@@ -230,15 +232,15 @@ class PenanganIdentitas(BaseHTTPRequestHandler):
     """Menukar refresh token dengan pasangan baru, sambil merotasinya.
 
     Refresh token yang sudah terpakai dianggap bocor bila dipakai lagi,
-    sehingga seluruh keluarganya dicabut dan pemohon harus masuk ulang.
+    sehingga seluruh family-nya dicabut dan pemohon harus masuk ulang.
     """
-    penanda = parameter.get("refresh", [""])[0]
-    catatan = REFRESH.get(penanda)
+    refresh_token = parameter.get("refresh", [""])[0]
+    catatan = REFRESH.get(refresh_token)
     if catatan is None:
       self.kirim(401, {"pesan": "refresh token tidak dikenal"}, [])
       return
     if catatan["terpakai"]:
-      jumlah = cabut_keluarga(catatan["keluarga"])
+      jumlah = cabut_family(catatan["family"])
       self.kirim(401, {"pesan": "refresh token dipakai ulang",
                        "dicabut": jumlah}, [])
       return
@@ -247,7 +249,7 @@ class PenanganIdentitas(BaseHTTPRequestHandler):
       return
     catatan["terpakai"] = True
     access, refresh = terbitkan_pasangan_token(catatan["identitas"],
-                                               catatan["keluarga"])
+                                               catatan["family"])
     self.kirim(200, {"access_token": access, "refresh_token": refresh}, [])
 
   def layani_keluar(self):
@@ -256,8 +258,8 @@ class PenanganIdentitas(BaseHTTPRequestHandler):
     if "sesi=" not in cookie:
       self.kirim(400, {"pesan": "hanya berlaku pada cara sesi"}, [])
       return
-    penanda = cookie.split("sesi=")[1].split(";")[0]
-    ada = SESI.pop(penanda, None) is not None
+    session_id = cookie.split("sesi=")[1].split(";")[0]
+    ada = SESI.pop(session_id, None) is not None
     self.kirim(200, {"dicabut": ada}, [])
 
   def kenali_atau_tolak(self):

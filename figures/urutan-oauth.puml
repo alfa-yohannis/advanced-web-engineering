@@ -1,0 +1,38 @@
+' Diagram urutan OAuth 2.0 Bab 10: empat peran beserta urutan langkahnya,
+' dari pemberian izin sampai data diserahkan. Nomor langkahnya dipakai di
+' naskah dan di slide.
+'
+' Dibuat ulang dengan:
+'   plantuml -tsvg figures/urutan-oauth.puml
+'   rsvg-convert -f pdf -o figures/urutan-oauth.pdf figures/urutan-oauth.svg
+@startuml
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Sans
+skinparam defaultFontSize 22
+skinparam sequence {
+  ArrowColor #333333
+  ArrowFontSize 20
+  LifeLineBorderColor #999999
+  ParticipantBorderColor #333333
+  ParticipantFontStyle bold
+  ParticipantPadding 30
+}
+skinparam note {
+  BorderColor #6B86A3
+  FontSize 19
+}
+
+autonumber "(0)"
+
+participant "Pengguna\n<size:17><i>resource owner" as P #E6EEF7
+participant "Aplikasi\n<size:17><i>client" as A #FFF4E0
+participant "Server otorisasi\n<size:17><i>authorization server" as O #DEE9E3
+participant "Resource server\n<size:17>pemegang datanya" as S #E4F3E4
+
+P -> A : memberi izin, tanpa menyerahkan kata sandinya
+A -> O : menukar izin itu dengan token
+O --> A : menerbitkan access token berumur pendek
+A -> S : meminta data dengan access token itu
+S --> A : menyerahkan data sesudah tokennya diperiksa
+@enduml

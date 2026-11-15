@@ -14,7 +14,7 @@ Bab ini menjawabnya dengan pengukuran. Replika ditambah sampai satu
 komponen bersama penuh. Panggilan fungsi dibandingkan dengan panggilan
 lewat jaringan. Dua cara membagi data diadu, lalu seluruh angkanya disusun
 menjadi satu rencana kapasitas. Bagian akhir membahas teknologi yang sedang
-tumbuh, yaitu PWA, WebAssembly, \textit{serverless}, dan LLM, karena
+tumbuh, yaitu Progressive Web App (PWA), WebAssembly, \textit{serverless}, dan Large Language Model (LLM), karena
 masing-masing memindahkan tempat \textit{latency}, biaya, privasi, dan keamanan
 ditentukan.
 
@@ -42,7 +42,7 @@ dapurnya penuh, kasir tambahan hanya memindahkan antrean ke depan dapur.
 
 Penskalaan horizontal punya satu syarat: replika tidak boleh menyimpan
 \textit{state} di dalam prosesnya. Sesi pengguna disimpan di luar proses
-atau diganti token bertanda tangan seperti pada Bab 10, dan \textit{cache}
+atau diganti \textit{signed token} seperti pada Bab 10, dan \textit{cache}
 di Redis seperti pada Bab 4, sehingga
 permintaan mana pun boleh dilayani replika mana pun \cite{twelve-factor}.
 Gambar \ref{fig:skala14} memperlihatkan susunan demo bab ini.

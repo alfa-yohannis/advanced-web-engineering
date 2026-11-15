@@ -3,7 +3,7 @@
 
 \section{Pendahuluan}
 
-API biasanya tidak dirancang, melainkan tumbuh. Satu alamat ditambahkan,
+Application Programming Interface (API) biasanya tidak dirancang, melainkan tumbuh. Satu alamat ditambahkan,
 satu field disisipkan, dan satu nama diubah karena nama lamanya terasa
 kurang tepat. Selama yang memakai API itu hanya penulisnya sendiri, caranya
 bekerja. Begitu ada klien lain, tiap perubahan menjadi taruhan.
@@ -18,7 +18,7 @@ bentuk \textit{error}, \textit{pagination}, idempotensi, dan \textit{rate limiti
 Demonya satu API katalog berisi 48 buku, dilayani dalam dua versi sekaligus,
 dengan satu \textit{gateway} di depannya. Referensi utamanya adalah OpenAPI
 3.1 untuk bentuk kontraknya \cite{openapi-31}, JavaScript Object Notation (JSON) Schema 2020-12 untuk
-skemanya \cite{jsonschema-2020}, RFC 9457 untuk bentuk \textit{error}
+skemanya \cite{jsonschema-2020}, Request for Comments (RFC) 9457 untuk bentuk \textit{error}
 \cite{rfc9457}, RFC 9110 untuk arti metode yang idempoten \cite{rfc9110},
 dan disertasi Fielding untuk \textit{constraint} REST (Representational
 State Transfer) \cite{fielding2000rest}.
@@ -385,14 +385,14 @@ hal-hal yang berlaku bagi semua permintaan: membatasi laju, menempelkan
 penanda permintaan, memeriksa penanda identitas, lalu meneruskan sisanya.
 Dengan begitu aturan itu ditulis sekali, bukan di tiap layanan.
 
-\textit{Rate limiting}-nya memakai \textit{token bucket}. Tiap klien punya ember
-berisi token, satu permintaan memakai satu token, dan embernya terisi ulang
+\textit{Rate limiting}-nya memakai \textit{token bucket}. Tiap klien punya \textit{bucket}
+berisi token, satu permintaan memakai satu token, dan \textit{bucket}-nya terisi ulang
 dengan laju tetap. Analoginya seperti kupon fotokopi gratis di sekretariat:
 jatahnya diisi berkala, boleh dipakai sekaligus atau sedikit-sedikit, dan
 begitu habis harus menunggu pengisian berikutnya.
 
-Gambar \ref{fig:ember} memperlihatkan jalannya satu permintaan pada demo ini,
-yang embernya berisi 20 token dan terisi 5 token per detik.
+Gambar \ref{fig:bucket} memperlihatkan jalannya satu permintaan pada demo ini,
+yang \textit{bucket}-nya berisi 20 token dan terisi 5 token per detik.
 
 \begin{figure}[!htb]
   \centering
@@ -403,21 +403,21 @@ yang embernya berisi 20 token dan terisi 5 token per detik.
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
     \node[kotak, fill=blue!8] (klien) at (0,0) {Klien};
-    \node[kotak, fill=orange!12, minimum height=1.1cm] (ember) at (3.3,0) {Gateway\\{\tiny\mdseries ember 20 token}\\{\tiny\mdseries isi 5 per detik}};
+    \node[kotak, fill=orange!12, minimum height=1.1cm] (bucket) at (3.3,0) {Gateway\\{\tiny\mdseries bucket 20 token}\\{\tiny\mdseries isi 5 per detik}};
     \node[kotak, fill=praditagreen!15] (aplikasi) at (7.0,0.7) {Aplikasi 8090\\{\tiny\mdseries v1 dan v2}};
     \node[kotak, fill=red!22] (tolak) at (7.0,-0.8) {429\\{\tiny\mdseries Retry-After}};
 
-    \draw[panah] (klien) -- (ember);
-    \draw[panah] (ember.east) -- ++(0.3,0) |- node[font=\tiny, above, pos=0.75] {token ada} (aplikasi.west);
-    \draw[panah] (ember.east) -- ++(0.3,0) |- node[font=\tiny, below, pos=0.75] {token habis} (tolak.west);
+    \draw[panah] (klien) -- (bucket);
+    \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, above, pos=0.75] {token ada} (aplikasi.west);
+    \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, below, pos=0.75] {token habis} (tolak.west);
   \end{tikzpicture}
   \caption{\textit{Token bucket} di \textit{gateway}: lonjakan pendek
            dilayani, laju rata-rata dibatasi}
-  \label{fig:ember}
+  \label{fig:bucket}
 \end{figure}
 
 Tabel \ref{tab:gateway} memuat hasil pengukurannya. Tiga tahap diukur
-berurutan, dan angkanya cocok dengan pengaturan embernya.
+berurutan, dan angkanya cocok dengan pengaturan \textit{bucket}-nya.
 
 \begin{table}[!htb]
   \centering
@@ -427,19 +427,19 @@ berurutan, dan angkanya cocok dengan pengaturan embernya.
     \hline
     \textbf{Tahap} & \textbf{200} & \textbf{429} & \textbf{Retry-After} & \textbf{Lama} \\
     \hline
-    30 permintaan sekaligus & 20 & 10 & 0,19 s & 0,02 s \\
+    30 permintaan sekaligus & 20 & 10 & 0,18 s & 0,03 s \\
     \hline
-    setelah menunggu 2 detik & 10 & 20 & 0,16 s & 0,02 s \\
+    setelah menunggu 2 detik & 10 & 20 & 0,15 s & 0,05 s \\
     \hline
-    klien lain, ember sendiri & 20 & 10 & 0,19 s & 0,02 s \\
+    klien lain, \textit{bucket} sendiri & 20 & 10 & 0,16 s & 0,05 s \\
     \hline
   \end{tabularx}
 \end{table}
 
 Ketiga baris itu dapat dihitung sebelum diukur, dan itulah sebabnya layak
-dibaca teliti. Baris pertama melayani 20 permintaan karena embernya berisi 20
+dibaca teliti. Baris pertama melayani 20 permintaan karena \textit{bucket}-nya berisi 20
 token. Baris kedua melayani 10, karena menunggu 2 detik mengisi $2 \times 5$
-token. Baris ketiga melayani 20 lagi karena embernya milik klien lain, bukan
+token. Baris ketiga melayani 20 lagi karena \textit{bucket}-nya milik klien lain, bukan
 milik sistem.
 
 Pola BFF (Backend for Frontend) duduk satu lapis di atasnya, dan sudah

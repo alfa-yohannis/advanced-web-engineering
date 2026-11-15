@@ -12,25 +12,39 @@ Dua pertanyaan itu sering disatukan padahal berbeda jauh.
 \textit{Authentication} menjawab siapa, dan jawabannya satu kali di awal.
 \textit{Authorization} menjawab boleh atau tidak, dan jawabannya diulang pada
 tiap permintaan. Kesalahan paling mahal biasanya terjadi di pertanyaan kedua,
-ketika aplikasi mengenali penggunanya dengan benar lalu lupa memeriksa apa
+ketika aplikasi mengenali penggunanya dengan benar tetapi lupa memeriksa apa
 yang boleh dilihatnya.
 
 Demonya kecil: satu aplikasi tanpa basis data, dengan empat pengguna pada dua
-\textit{tenant}. Referensi utamanya adalah RFC 7519 untuk bentuk token
+\textit{tenant}. Referensi utamanya adalah Request for Comments (RFC) 7519 untuk bentuk token
 \cite{rfc7519}, RFC 6749 untuk kerangka OAuth 2.0 \cite{rfc6749}, RFC 9700
 untuk praktik pengamanannya \cite{rfc9700}, dan NIST SP 800-207 untuk
 gagasan \textit{zero trust} \cite{nist-zero-trust}.
 
 \section{Cookie dan Session}
 
-Sesi menyimpan keadaannya di server. Klien hanya membawa penanda acak di
-dalam cookie, dan server menyimpan arti penanda itu di tempatnya sendiri.
-Karena artinya ada di server, mencabut sesi cukup menghapus satu baris.
+Dua istilah dipakai sepanjang bab ini. Sesi adalah catatan di server tentang
+satu pengguna yang sedang masuk, dan klien hanya membawa penunjuk ke catatan
+itu, yaitu \textit{session id} di dalam cookie. Token adalah keterangan
+tentang penggunanya yang dibawa klien sendiri pada tiap permintaan, dan
+server memeriksanya tanpa menyimpan catatan apa pun. Keduanya menjawab
+pertanyaan yang sama, yaitu siapa pengirim permintaan ini, dengan harga yang
+berbeda.
 
-Analoginya seperti nomor antrean di loket. Kertasnya sendiri tidak memuat
-apa-apa selain nomor, dan seluruh keterangan ada di buku petugas. Ketika
-petugas mencoret satu nomor, kertas yang dipegang orangnya seketika tidak
-berarti apa-apa lagi.
+Tiap permintaan HyperText Transfer Protocol (HTTP) berdiri sendiri. Server tidak mengingat permintaan
+sebelumnya, sehingga orang yang sama terlihat sebagai orang baru pada tiap
+permintaan. Sesi menutup lupa itu: klien membawa satu \textit{session id} acak di dalam
+cookie, dan \textit{session id} itulah yang menyatakan pemohon berikutnya masih orang
+yang tadi.
+
+Artinya disimpan server, bukan di dalam \textit{session id}-nya. Server
+tahu siapa pemegang tiap \textit{session id}, dan karena artinya ada di server, mencabut sesi cukup
+menghapus satu baris.
+
+Analoginya seperti kartu tamu bernomor. Petugasnya tidak mengingat wajah,
+tetapi mengenali nomor kartunya, dan seluruh keterangan tamu ada di buku
+petugas. Ketika petugas mencoret satu nomor, pemegang kartu itu seketika
+kembali menjadi orang asing.
 
 Demo bab ini menerbitkan sesi sepanjang 32 huruf, dengan atribut cookie yang
 sama seperti Bab 7. Pencabutannya terbukti seketika, seperti pada Listing
@@ -52,17 +66,69 @@ curl -s -H "Cookie: sesi=..." http://127.0.0.1:8070/api/pesanan
 
 \section{JSON Web Token}
 
-Token bertanda tangan menempuh jalan sebaliknya. Keterangannya dibawa di
-dalam token itu sendiri, dan server tidak menyimpan apa pun. Keasliannya
-dijaga tanda tangan, sehingga isinya boleh dibaca siapa saja tetapi tidak
-dapat diubah tanpa ketahuan \cite{rfc7519}.
+\textit{Signed token} menempuh jalan sebaliknya. Keterangannya dibawa di
+dalam token itu sendiri, dan server tidak menyimpan apa pun.
+\textit{Signature} membuktikan isinya tidak berubah sejak diterbitkan,
+sehingga token boleh dibaca siapa saja tetapi tidak dapat diubah tanpa
+ketahuan \cite{rfc7519}.
+
+Bentuknya tiga bagian yang disambung dengan karakter titik, yaitu bagian
+header, bagian isi, dan \textit{signature}. Ketiganya dikodekan
+\textit{base64url}, yaitu penulisan ulang byte memakai 64 huruf yang aman
+dipakai di dalam alamat. Pengkodean itu bukan \textit{encryption}, sehingga
+isinya terbaca oleh siapa pun yang memegang tokennya, yaitu browser
+penggunanya, aplikasi kliennya, dan juga pihak lain yang sempat
+menyalinnya. \textit{Signature} sendiri dihitung dari dua bagian
+pertama memakai Hash-based Message Authentication Code (HMAC) dengan kunci
+yang hanya dipegang server, sehingga token yang diubah satu huruf pun
+langsung ketahuan.
+
+Token semacam ini disebut \textit{bearer token} \cite{rfc6750}. Server
+memeriksa tokennya, bukan siapa yang mengirimnya, sehingga pemegang mana pun
+dilayani sama. Satu token karena itu dapat dipegang dua pihak atau lebih
+sekaligus, dan server tidak punya cara membedakan pemilik aslinya dari pihak
+yang menyalinnya. Kata \texttt{Bearer} pada header \texttt{Authorization:
+Bearer \dots} menyatakan sifat tersebut.
+
+Listing \ref{lst:isi-token10} membuka satu token dari demo bab ini, bagian
+per bagian.
+
+\begin{lstlisting}[language=bash, caption={Isi satu token yang sudah didekode, tersedia di \berkas{sources/chapter10/token\_sederhana.py}}, label={lst:isi-token10}]
+curl -s -X POST \
+  "http://127.0.0.1:8070/masuk?cara=token&nama=budi&sandi=budi123"
+
+# Keluarannya, sesudah didekode base64url:
+# panjang token: 169
+# header: {"alg":"HS256","typ":"JWT"}
+# isi:    {"sub":"budi","peran":"staf","tenant":"kampus-a",
+#          "exp":1794721599}
+\end{lstlisting}
+
+Keempat isian itu dipakai di seluruh bab ini. \texttt{sub} menyebut
+penggunanya, \texttt{peran} dipakai Role-Based Access Control (RBAC),
+\texttt{tenant} membatasi data yang boleh dibacanya, dan \texttt{exp}
+menyebut batas berlakunya dalam detik sejak 1 Januari 1970.
+
+\textit{Signature} itu dibuat dengan dua cara. Cara \textit{symmetric},
+misalnya \texttt{HS256}, memakai satu kunci rahasia untuk membuat sekaligus
+memeriksanya. Cara \textit{asymmetric}, misalnya \texttt{RS256} dan
+\texttt{ES256}, memakai sepasang kunci, yaitu kunci privat untuk membuat
+\textit{signature} dan kunci publik untuk memeriksanya.
+
+Pilihan itu menentukan siapa yang boleh menerbitkan token. Dengan satu
+kunci, tiap pihak yang dapat memeriksa dapat memakai kunci yang sama untuk
+membuat token baru atas nama siapa pun. Dengan sepasang kunci, pemeriksanya
+hanya memegang kunci publik, jadi hanya dapat memeriksa, sehingga
+\textit{identity provider} yang melayani banyak layanan cukup membagikan
+kunci publiknya. Demo bab ini memakai cara pertama, karena pemeriksanya satu
+aplikasi yang sama dengan penerbitnya.
 
 Listing \ref{lst:token10} memperlihatkan pemeriksaannya. Dua hal diperiksa
-sekaligus, yaitu tanda tangan dan masa berlakunya.
+sekaligus, yaitu \textit{signature} dan masa berlakunya.
 
-\begin{lstlisting}[style=PythonStyle, caption={Memeriksa tanda tangan dan masa berlaku, tersedia di \berkas{sources/chapter10/token\_sederhana.py}}, label={lst:token10}]
+\begin{lstlisting}[style=PythonStyle, caption={Memeriksa \textit{signature} dan masa berlaku, tersedia di \berkas{sources/chapter10/token\_sederhana.py}}, label={lst:token10}]
 def periksa(token):
-  """Memeriksa tanda tangan dan masa berlaku, lalu mengembalikan isinya.
+  """Memeriksa signature dan masa berlaku, lalu mengembalikan isinya.
 
   Mengembalikan pasangan (isi, alasan). Isi bernilai None bila tokennya
   ditolak, dan alasannya menyebut penyebabnya, sehingga latihan dapat
@@ -84,15 +150,15 @@ ini.
 
 \begin{table}[!htb]
   \centering
-  \caption{Sesi lawan token bertanda tangan, hasil pengukuran nyata}
+  \caption{Sesi lawan \textit{signed token}, hasil pengukuran nyata}
   \label{tab:sesi-token}
   \begin{tabularx}{\textwidth}{Xll}
     \hline
     \textbf{Hal} & \textbf{Sesi} & \textbf{Token} \\
     \hline
-    Yang dibawa klien & penanda 32 huruf & token 169 byte \\
+    Yang dibawa klien & \textit{session id} 32 huruf & token 169 byte \\
     \hline
-    Yang disimpan server & arti tiap penanda & tidak ada \\
+    Yang disimpan server & arti tiap \textit{session id} & tidak ada \\
     \hline
     Dicabut saat keluar & seketika & tidak bisa, menunggu kedaluwarsa \\
     \hline
@@ -104,7 +170,7 @@ ini.
 \end{table}
 
 Baris terakhir sering disalahpahami. Token yang diubah satu huruf pun langsung
-ditolak dengan alasan tanda tangan tidak cocok, tetapi isinya tetap terbaca
+ditolak dengan alasan \textit{signature} tidak cocok, tetapi isinya tetap terbaca
 siapa pun yang memegangnya. Karena itu token tidak pernah diisi data rahasia.
 
 \section{OAuth 2.x dan OpenID Connect}
@@ -116,45 +182,96 @@ terlibat di dalamnya, dan Gambar \ref{fig:oauth} merangkum alurnya.
 
 \begin{figure}[!htb]
   \centering
-  \begin{tikzpicture}[
-    font=\scriptsize,
-    kotak/.style={draw, rounded corners, minimum height=0.9cm,
-                  minimum width=2.4cm, align=center, font=\scriptsize\bfseries},
-    panah/.style={-{Stealth[length=2mm]}, thick}
-  ]
-    \node[kotak, fill=blue!8] (pengguna) at (0,0) {Pengguna\\{\tiny\mdseries resource owner}};
-    \node[kotak, fill=orange!12] (klien) at (3.8,0) {Aplikasi\\{\tiny\mdseries client}};
-    \node[kotak, fill=praditagreen!15] (otoritas) at (7.8,0.9) {Server otorisasi\\{\tiny\mdseries menerbitkan token}};
-    \node[kotak, fill=green!10] (sumber) at (7.8,-0.9) {Server sumber\\{\tiny\mdseries memeriksa token}};
-
-    \draw[panah] (pengguna) -- node[font=\tiny, above] {izin} (klien);
-    \draw[panah] (klien.east) -- ++(0.4,0) |- (otoritas.west);
-    \draw[panah] (klien.east) -- ++(0.4,0) |- (sumber.west);
-    \node[font=\tiny, gray, anchor=east] at (7.3,0.72) {menukar kode dengan token};
-    \node[font=\tiny, gray, anchor=east] at (7.3,-0.72) {memakai access token};
-  \end{tikzpicture}
-  \caption{Empat peran pada OAuth 2.0. Demo bab ini menyatukan server
-           otorisasi dan server sumber dalam satu aplikasi}
+  \includegraphics[width=\textwidth]{urutan-oauth}
+  \caption{Empat peran pada OAuth 2.0 beserta urutan langkahnya. Demo bab
+           ini menyatukan server otorisasi dan \textit{resource server}
+           dalam satu aplikasi}
   \label{fig:oauth}
 \end{figure}
 
-OpenID Connect menambahkan satu lapis di atas OAuth \cite{oidc-core}. OAuth
+Lima langkah pada gambar itu terbaca berurutan. Langkah (1) pengguna
+memberi izin tanpa menyerahkan kata sandinya. Langkah (2) dan (3) aplikasi
+menukar izin itu dengan \textit{access token} di server otorisasi. Langkah
+(4) dan (5) aplikasi memakai token tersebut di \textit{resource server},
+dan datanya baru diserahkan sesudah tokennya diperiksa.
+
+Keempat peran itu lebih mudah dikenali lewat satu contoh. Tabel
+\ref{tab:peran-oauth} memakai aplikasi penjadwalan rapat yang membaca
+kalender penggunanya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Keempat peran OAuth pada satu aplikasi penjadwalan rapat}
+  \label{tab:peran-oauth}
+  \begin{tabularx}{\textwidth}{lXX}
+    \hline
+    \textbf{Peran} & \textbf{Contohnya} & \textbf{Yang dikerjakannya} \\
+    \hline
+    Pengguna & dosen pemilik akun Google & memberi izin, kata sandinya tidak
+    pernah keluar dari Google \\
+    \hline
+    Aplikasi & aplikasi penjadwalan rapat & meminta izin membaca kalender,
+    lalu memakai tokennya \\
+    \hline
+    Server otorisasi & server akun Google & menerbitkan \textit{access
+    token} yang hanya berisi izin baca kalender \\
+    \hline
+    \textit{Resource server} & Google Calendar API & menyerahkan datanya
+    sesudah token itu diperiksa \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Datanya dalam contoh tersebut adalah daftar acara pada kalender dosen itu,
+yaitu judul, waktu mulai, dan waktu selesai. Aplikasi penjadwalan hanya
+dapat membaca acara itu, tidak dapat mengubah atau menghapusnya, dan tidak
+pernah melihat kata sandi penggunanya. Itulah yang dijawab OAuth, yaitu memberi satu aplikasi
+sebagian hak atas data pengguna, tanpa memberinya kata sandi.
+
+Pertanyaan berikutnya, bagaimana \textit{resource server} tahu token itu
+sah. Dua cara dipakai. Cara pertama, \textit{resource server} memeriksanya
+sendiri: tokennya bertanda tangan, dan \textit{signature}-nya diperiksa
+dengan kunci publik server otorisasi. Kunci itu diambil sekali dari alamat
+JSON Web Key (JWK) milik server otorisasi, lalu disimpan \cite{rfc7517},
+sehingga tiap permintaan tidak menambah perjalanan jaringan. Cara kedua,
+\textit{token introspection}: \textit{resource server} mengirim tokennya ke
+server otorisasi, dan jawabannya memuat \texttt{active} bernilai benar atau
+salah \cite{rfc7662}.
+
+Keduanya berbeda pada pencabutan. Cara pertama cepat, tetapi pencabutan
+menunggu kedaluwarsa, karena pemeriksanya tidak bertanya kepada siapa pun.
+Cara kedua menambah satu perjalanan untuk tiap pemeriksaan, tetapi
+pencabutannya langsung terbaca. Demo bab ini memakai cara pertama, dan
+penerbit sekaligus pemeriksanya satu aplikasi yang sama.
+
+OpenID Connect (OIDC) menambahkan satu lapis di atas Open Authorization
+(OAuth) \cite{oidc-core}. OAuth
 sendirian hanya menyatakan bahwa pemegang token boleh mengakses sesuatu,
 tanpa menyebut siapa pemegangnya. OIDC menambahkan \textit{id token}, yaitu
 token yang memang berisi identitas penggunanya.
 
 Dua hal pada keduanya sering tertukar. Pembagiannya begini. OAuth menjawab
-apa yang boleh diakses, sedangkan OIDC menjawab siapa yang sedang masuk.
-Memakai \textit{access token} untuk menyimpulkan identitas adalah kesalahan
-yang sering terjadi, dan RFC 9700 menyebutnya secara khusus
-\cite{rfc9700}.
+apa yang boleh diakses, misalnya token yang hanya berisi izin membaca
+kalender, sedangkan OIDC menjawab siapa yang sedang masuk, misalnya pada
+Sign in with Google dan Sign in with ORCID. Memakai \textit{access token}
+untuk menyimpulkan identitas adalah kesalahan yang sering terjadi, misalnya
+aplikasi yang menganggap pemegang token kalender pasti pemilik kalender
+itu, dan RFC 9700 menyebutnya secara khusus \cite{rfc9700}.
 
 \section{Access Token, Refresh Token, dan Rotasi Token}
 
 Dua token dipakai bersama karena keduanya menanggung risiko yang berbeda.
 \textit{Access token} ikut terkirim pada tiap permintaan, sehingga umurnya
-dibuat pendek. \textit{Refresh token} hanya dikirim ke satu alamat, sehingga
-umurnya boleh panjang.
+dibuat pendek. \textit{Refresh token} tidak pernah dipakai untuk mengambil
+data. Gunanya satu, yaitu menukar \textit{access token} yang umurnya habis
+dengan yang baru, di satu alamat khusus, sehingga tokennya jarang terkirim
+dan umurnya boleh panjang.
+
+Tujuan pasangan itu menahan dua hal sekaligus. Umur \textit{access token}
+dibuat pendek agar token yang bocor cepat tidak berlaku, dan penggunanya
+tetap tidak perlu memasukkan kata sandi lagi tiap kali umur itu habis.
+Tanpa \textit{refresh token}, umur lima detik pada demo ini berarti masuk
+ulang tiap lima detik.
 
 Tabel \ref{tab:umur-token} memuat perilaku \textit{access token} pada demo
 bab ini, yang umurnya sengaja hanya lima detik.
@@ -173,32 +290,42 @@ bab ini, yang umurnya sengaja hanya lima detik.
     \hline
     Sesudah 6 detik & 401 & token kedaluwarsa \\
     \hline
-    Diubah satu huruf & 401 & tanda tangan tidak cocok \\
+    Diubah satu huruf & 401 & signature tidak cocok \\
     \hline
   \end{tabularx}
 \end{table}
 
+Kedua penolakan pada tabel itu dijawab 401. RFC 9110 menulis status
+tersebut sebagai \textit{``the request has not been applied because it
+lacks valid authentication credentials for the target resource''}
+\cite{rfc9110}, sehingga 401 dipakai ketika kredensialnya tidak ada, sudah
+kedaluwarsa, atau tidak sah. Server yang menjawabnya wajib mengirim header
+\texttt{WWW-Authenticate} berisi cara yang diterimanya, misalnya
+\texttt{Bearer}. Bedanya dengan 403 terletak pada kredensialnya: pada 403
+kredensialnya sah, tetapi haknya tidak cukup.
+
 Rotasi menjawab satu kelemahan \textit{refresh token} yang berumur panjang:
-bila penanda itu bocor, pencurinya dapat memakainya berkali-kali. Dengan
-rotasi, tiap penyegaran menerbitkan penanda baru dan menandai yang lama
+bila \textit{refresh token} itu bocor, pencurinya dapat memakainya
+berkali-kali. Dengan rotasi, tiap penyegaran menerbitkan
+\textit{refresh token} baru dan menandai yang lama
 terpakai. Bila yang lama dipakai lagi, keadaan itu hanya mungkin terjadi
 karena ada dua pihak yang memegangnya \cite{rfc9700}.
 
 Listing \ref{lst:rotasi} memperlihatkan jawabannya, yaitu mencabut seluruh
-keluarga penanda tersebut.
+\textit{token family} tersebut.
 
-\begin{lstlisting}[style=PythonStyle, caption={Pemakaian ulang menandakan penanda sudah di tangan lain, tersedia di \berkas{sources/chapter10/aplikasi.py}}, label={lst:rotasi}]
-def cabut_keluarga(keluarga):
-  """Mencabut seluruh refresh token satu keluarga sekaligus.
+\begin{lstlisting}[style=PythonStyle, caption={Pemakaian ulang menandakan \textit{refresh token} sudah di tangan lain, tersedia di \berkas{sources/chapter10/aplikasi.py}}, label={lst:rotasi}]
+def cabut_family(family):
+  """Mencabut seluruh refresh token satu family sekaligus.
 
   Dipanggil ketika ada refresh token lama yang dipakai ulang. Keadaan itu
-  menandakan penanda tersebut sudah berada di tangan lain, dan cara teraman
+  menandakan refresh token tersebut sudah berada di tangan lain, dan cara teraman
   adalah menghentikan seluruh rantainya.
   """
   jumlah = 0
-  for penanda, catatan in list(REFRESH.items()):
-    if catatan["keluarga"] == keluarga:
-      del REFRESH[penanda]
+  for refresh_token, catatan in list(REFRESH.items()):
+    if catatan["family"] == family:
+      del REFRESH[refresh_token]
       jumlah += 1
   return jumlah
 \end{lstlisting}
@@ -215,30 +342,105 @@ demo bab ini.
     \hline
     \textbf{Langkah} & \textbf{Status} & \textbf{Hasil} \\
     \hline
-    Menyegarkan dengan penanda yang sah & 200 & terbit pasangan token baru \\
+    Menyegarkan dengan \textit{refresh token} yang sah & 200 & terbit pasangan token baru \\
     \hline
-    Memakai ulang penanda lama & 401 & dipakai ulang, 2 penanda dicabut \\
+    Memakai ulang yang lama & 401 & dipakai ulang, 2 token dicabut \\
     \hline
-    Memakai penanda baru sesudah pencabutan & 401 & penanda tidak dikenal \\
+    Memakai yang baru sesudah pencabutan & 401 & token tidak dikenal \\
     \hline
   \end{tabularx}
 \end{table}
 
 Baris ketiga itu yang sering mengejutkan. Penanda baru ikut tidak berlaku karena
-seluruh keluarganya dicabut, dan pengguna yang sah harus masuk ulang. Harga
-itu memang disengaja: ketika satu penanda terbukti bocor, tidak ada cara
+seluruh \textit{family}-nya dicabut, dan pengguna yang sah harus masuk ulang. Harga
+itu memang disengaja: ketika satu \textit{refresh token} terbukti bocor, tidak ada cara
 membedakan pemilik aslinya dari pemegang lainnya.
 
 \section{RBAC dan ABAC}
 
-RBAC memutuskan dari peran. Tiap peran membawa daftar izin, dan yang
-diperiksa adalah izinnya, bukan nama perannya. ABAC memutuskan dari sifat
-permintaan: siapa pemohonnya, siapa pemilik datanya, dan dari
-\textit{tenant} mana keduanya.
+Isi demonya perlu disebut lebih dahulu, karena seluruh keputusan pada
+seksi ini datang dari data tersebut. Tabel \ref{tab:data-demo} memuat keempat
+penggunanya beserta peran dan \textit{tenant}-nya, dan ketiga pesanannya
+beserta pemiliknya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Data demo Bab 10: empat pengguna dan tiga pesanan}
+  \label{tab:data-demo}
+  \begin{tabularx}{\textwidth}{Xll}
+    \hline
+    \textbf{Pengguna} & \textbf{Peran} & \textbf{Tenant} \\
+    \hline
+    ani & admin & kampus-a \\
+    \hline
+    budi & staf & kampus-a \\
+    \hline
+    cita & pembeli & kampus-a \\
+    \hline
+    dedi & staf & kampus-b \\
+    \hline
+    \textbf{Pesanan} & \textbf{Tenant} & \textbf{Pemilik} \\
+    \hline
+    1 & kampus-a & cita \\
+    \hline
+    2 & kampus-a & budi \\
+    \hline
+    3 & kampus-b & dedi \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Peran menentukan izin yang dibawa penggunanya, \textit{tenant} menentukan
+batas datanya, dan pemilik menentukan pesanan mana yang boleh dibaca seorang
+pembeli. Ketiganya yang menjelaskan tiap keputusan di seksi ini,
+misalnya dedi yang dijawab 200 pada pesanan nomor 3 karena pesanan itu milik
+\textit{tenant}-nya, dan 404 pada pesanan nomor 1 karena pesanan itu milik
+\textit{tenant} lain.
+
+Role-Based Access Control (RBAC) memutuskan dari peran. Tiap peran membawa
+daftar izin, dan yang diperiksa adalah izinnya, bukan nama perannya. Dua
+contoh:
+
+\begin{enumerate}
+  \item Pada demo bab ini, peran admin membawa izin
+        \texttt{baca\_laporan}, sedangkan peran staf dan peran pembeli
+        tidak.
+  \item Di kampus, peran dosen boleh membuka daftar nilai satu kelas,
+        sedangkan peran mahasiswa tidak, kelas mana pun itu.
+\end{enumerate}
+
+Attribute-Based Access Control (ABAC) memutuskan dari sifat permintaan:
+siapa pemohonnya, siapa pemilik datanya, dan dari \textit{tenant} mana
+keduanya. Dua contoh:
+
+\begin{enumerate}
+  \item Pada demo bab ini, satu pesanan hanya boleh dibaca pemiliknya,
+        walaupun pemohon lain berperan sama dengannya.
+  \item Di kampus, mahasiswa boleh membuka transkripnya sendiri dan tidak
+        boleh membuka transkrip temannya, padahal perannya sama.
+\end{enumerate}
+
+Keduanya dipakai bersama dalam satu fungsi, dan urutannya menentukan
+hasilnya: \textit{tenant} diperiksa lebih dahulu, baru izin perannya, lalu
+kepemilikan datanya.
+
+Bedanya terlihat pada dua pengukuran berikut. Alamat \texttt{/laporan}
+dijawab 200 bagi ani dan 403 bagi budi maupun cita, padahal datanya satu
+dan sama: yang membedakan hanya perannya, dan itulah RBAC. Sebaliknya cita
+dijawab 200 pada pesanan nomor 1 yang miliknya sendiri, lalu 403 pada
+pesanan nomor 2 milik budi: pemohonnya sama, alamatnya sebentuk, dan yang
+membedakan hanya pemilik datanya, dan itulah ABAC.
+
+Peran tetap ikut menentukan. Budi dijawab 200 pada kedua pesanan itu,
+karena peran staf membawa izin \texttt{baca\_semua\_pesanan} untuk
+\textit{tenant}-nya sendiri.
 
 Listing \ref{lst:abac} memperlihatkan keduanya bekerja dalam satu fungsi.
-Urutannya penting: pemeriksaan \textit{tenant} berada paling depan, sehingga
-peran setinggi apa pun tidak dapat menembus batas itu.
+Urutannya penting. Pemeriksaan \textit{tenant} berada paling depan, sehingga
+peran yang izinnya mencakup \texttt{baca\_semua\_pesanan} sekalipun tetap
+ditolak ketika pesanan itu milik \textit{tenant} lain. Bila urutannya
+dibalik, izin perannya menang lebih dahulu dan batas \textit{tenant} ikut
+terbuka.
 
 \begin{lstlisting}[style=PythonStyle, caption={Tiga sifat diperiksa berurutan, tersedia di \berkas{sources/chapter10/kebijakan.py}}, label={lst:abac}]
 def boleh_baca_pesanan(identitas, pesanan):
@@ -259,17 +461,17 @@ def boleh_baca_pesanan(identitas, pesanan):
 
 \section{Multi-Tenancy dan Isolasi Data}
 
-\textit{Multi-tenancy} berarti satu aplikasi melayani beberapa penyewa
-sekaligus, dan tiap penyewa hanya boleh melihat datanya sendiri. Pada demo
+\textit{Multi-tenancy} berarti satu aplikasi melayani beberapa \textit{tenant}
+sekaligus, dan tiap \textit{tenant} hanya boleh melihat datanya sendiri. Pada demo
 bab ini ada dua \textit{tenant}, yaitu kampus-a dan kampus-b, dan tiap
 pesanan membawa nama \textit{tenant}-nya.
 
 Tabel \ref{tab:matriks} memuat keputusan seluruh persilangan empat pengguna
-dengan empat alamat, diukur sekali jalan.
+dengan empat \textit{endpoint}, diukur sekali jalan.
 
 \begin{table}[!htb]
   \centering
-  \caption{Matriks hak akses empat pengguna lawan empat alamat, hasil
+  \caption{Matriks hak akses empat pengguna lawan empat \textit{endpoint}, hasil
            pengukuran nyata}
   \label{tab:matriks}
   \begin{tabularx}{\textwidth}{Xllll}
@@ -287,20 +489,26 @@ dengan empat alamat, diukur sekali jalan.
   \end{tabularx}
 \end{table}
 
-Empat belas sel itu menjelaskan seluruh bab ini. Kolom terakhir murni RBAC:
+Enam belas sel itu menjelaskan seluruh bab ini. Kolom terakhir murni RBAC:
 hanya ani yang punya izin \texttt{baca\_laporan}, sehingga tiga lainnya
-ditolak 403. Kolom pertama murni ABAC: cita hanya melihat satu baris, yaitu
-pesanan miliknya, sedangkan budi dan ani melihat dua baris milik
-\textit{tenant} mereka.
+ditolak 403, termasuk budi yang satu \textit{tenant} dengannya. Kolom
+pertama murni ABAC: cita hanya melihat satu baris, yaitu pesanan miliknya,
+sedangkan budi dan ani melihat dua baris milik \textit{tenant} mereka.
+Perbedaan ketiganya datang dari peran, bukan dari alamat yang diminta,
+karena alamatnya sama persis.
 
 Dua kolom tengah memuat isolasi \textit{tenant}. Pesanan nomor 1 milik
 kampus-a dijawab 200 bagi ketiga penggunanya dan 404 bagi dedi, sedangkan
 pesanan nomor 3 milik kampus-b berlaku sebaliknya.
 
-Pilihan status itu disengaja dan layak diperhatikan. Permintaan lintas
-\textit{tenant} dijawab 404, bukan 403, karena 403 berarti "ada, tetapi Anda
-tidak boleh", dan \textit{response} itu sendiri sudah membocorkan keberadaan datanya.
-Penolakan di dalam satu \textit{tenant} tetap 403, karena di sana keberadaan
+Pilihan status itu disengaja dan layak diperhatikan. RFC 9110 menulis 403
+sebagai \textit{``the server understood the request but refuses to fulfill
+it''}, sehingga penolakannya sendiri sudah menyatakan datanya ada
+\cite{rfc9110}. Status 404 ditulis sebagai \textit{``the origin server did
+not find a current representation for the target resource or is not willing
+to disclose that one exists''}, dan anak kalimat terakhir itulah yang dipakai
+di sini. Permintaan lintas \textit{tenant} karena itu dijawab 404, sedangkan
+penolakan di dalam satu \textit{tenant} tetap 403, karena di sana keberadaan
 pesanan memang bukan rahasia.
 
 \section{Identity Provider dan Konsep Zero Trust}
@@ -308,12 +516,27 @@ pesanan memang bukan rahasia.
 \textit{Identity provider} adalah satu tempat yang memegang identitas
 pengguna untuk banyak aplikasi sekaligus. Dengan begitu, kata sandi hanya
 diketahui satu sistem, dan aplikasi lain cukup mempercayai token yang
-diterbitkannya.
+diterbitkannya. Dua contoh:
+
+\begin{enumerate}
+  \item Satu akun kampus dipakai masuk ke sistem perkuliahan, email, dan
+        keuangan, dan ketiganya memeriksa token dari akun yang sama.
+  \item Sign in with Google pada aplikasi pihak ketiga, sehingga
+        aplikasinya tidak pernah melihat kata sandi penggunanya.
+\end{enumerate}
 
 \textit{Zero trust} adalah cara memandang jaringan: tidak ada permintaan yang
 dipercaya hanya karena datang dari dalam \cite{nist-zero-trust}. Setiap
 permintaan membawa identitasnya sendiri dan diperiksa ulang di tempat
-tujuannya.
+tujuannya. Dua contoh:
+
+\begin{enumerate}
+  \item Pada demo bab ini, tidak ada alamat yang melayani permintaan tanpa
+        token, dan hak aksesnya diperiksa di tiap alamat, bukan sekali di
+        pintu masuk.
+  \item Di jaringan kampus, permintaan dari laptop di ruang dosen diperiksa
+        sama ketatnya dengan permintaan dari luar.
+\end{enumerate}
 
 Tabel \ref{tab:zero-trust} membandingkan dua cara pandang tersebut.
 
@@ -331,32 +554,33 @@ Tabel \ref{tab:zero-trust} membandingkan dua cara pandang tersebut.
     \hline
     Permintaan dari dalam & Dipercaya & Diperiksa sama ketatnya \\
     \hline
-    Akibat satu titik jebol & Seluruh jaringan terbuka & Terbatas pada hak penanda itu \\
+    Akibat satu titik jebol & Seluruh jaringan terbuka & Terbatas pada hak token itu \\
     \hline
   \end{tabularx}
 \end{table}
 
 Demo bab ini mengikuti cara kedua, walaupun kecil. Tidak ada alamat yang
-melayani permintaan tanpa penanda, dan pemeriksaan hak aksesnya terjadi di
+melayani permintaan tanpa token, dan pemeriksaan hak aksesnya terjadi di
 tiap alamat, bukan sekali di depan.
 
 \section{Ringkasan}
 
 Sesi dan token menjawab pertanyaan yang sama dengan harga yang berbeda. Sesi
 menyimpan artinya di server, sehingga pencabutannya seketika dan terbukti
-pada demo ini: sesudah keluar, penanda yang sama langsung ditolak. Token
+pada demo ini: sesudah keluar, \textit{session id} yang sama langsung ditolak. Token
 tidak menyimpan apa pun di server, sehingga 169 byte yang dibawa klien sudah
 cukup, tetapi pencabutannya harus menunggu kedaluwarsa.
 
 Umur pendek menutup sebagian kelemahan itu. \textit{Access token} pada demo
 ini berlaku lima detik: sah segera sesudah terbit, sah pada detik kedua,
 lalu ditolak pada detik keenam. Token yang diubah satu huruf ditolak lebih
-awal lagi, karena tanda tangannya tidak cocok.
+awal lagi, karena \textit{signature}-nya tidak cocok.
 
-Rotasi menutup sisanya. Tiap penyegaran menerbitkan penanda baru dan
-menandai yang lama terpakai, dan ketika penanda lama dipakai ulang, seluruh
-keluarganya dicabut. Pada demo ini dua penanda hilang sekaligus, termasuk
-penanda baru yang sah, dan pemiliknya harus masuk ulang.
+Rotasi menutup sisanya. Tiap penyegaran menerbitkan \textit{refresh
+token} baru dan menandai yang lama terpakai, dan ketika yang lama dipakai
+ulang, seluruh
+\textit{family}-nya dicabut. Pada demo ini dua \textit{refresh token} hilang sekaligus,
+termasuk yang baru dan sah, dan pemiliknya harus masuk ulang.
 
 Hak akses diputuskan dua model yang bekerja bersama. RBAC menjawab dari izin
 yang dibawa peran, dan hanya satu dari empat pengguna yang boleh membuka
@@ -366,4 +590,4 @@ satu pesanan miliknya sendiri sedangkan staf melihat dua.
 Batas \textit{tenant} diperiksa paling depan, sebelum peran dan sebelum
 kepemilikan. Permintaan lintas \textit{tenant} dijawab 404, bukan 403, karena
 \textit{response} 403 sudah menyatakan bahwa datanya ada. Dalam sistem yang melayani
-banyak penyewa, keberadaan data pun termasuk yang dijaga.
+banyak \textit{tenant}, keberadaan data pun termasuk yang dijaga.

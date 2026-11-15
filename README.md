@@ -312,6 +312,7 @@ Diurutkan dari yang paling mudah dieksekusi sampai yang paling menuntut.
 | GIL | Global Interpreter Lock |
 | GraphQL | Graph Query Language |
 | gRPC | gRPC Remote Procedure Call, framework RPC dari Google |
+| HMAC | Hash-based Message Authentication Code |
 | HTML | HyperText Markup Language |
 | HTTP | HyperText Transfer Protocol |
 | IaC | Infrastructure as Code |

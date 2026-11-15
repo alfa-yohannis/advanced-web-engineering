@@ -16,7 +16,7 @@ pengguna.
 Demonya sengaja kecil: dua versi layanan yang sama di belakang satu
 \textit{reverse proxy}, seluruhnya dengan Python pustaka standar, ditambah
 satu \textit{image} container berisi satu file. Referensi utamanya adalah
-aturan \textit{twelve-factor app} \cite{twelve-factor}, W3C Trace Context
+aturan \textit{twelve-factor app} \cite{twelve-factor}, World Wide Web Consortium (W3C) Trace Context
 \cite{w3c-trace-context} untuk menyatukan \textit{trace}, dan uraian SLO
 beserta \textit{error budget} dari buku SRE Google \cite{beyer2016sre}.
 
@@ -75,6 +75,86 @@ dipublikasikan tidak pernah terjawab, karena di dalam \textit{container}
 alamat itu berarti \textit{container} itu sendiri. Perbaikannya satu baris:
 alamat ikat ikut dibaca dari \textit{environment}, dan \textit{image}
 menyetelnya menjadi \texttt{0.0.0.0}.
+
+Gambar \ref{fig:namespace} memperlihatkan sebabnya. Tiap namespace jaringan
+punya \textit{loopback} sendiri, sehingga \texttt{127.0.0.1} di dalam
+\textit{container} menunjuk \textit{container} itu. Port yang dipublikasikan
+meneruskan permintaan ke alamat eth0, dan server yang hanya mengikat
+\textit{loopback} tidak mendengarkan di sana.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    kotak/.style={draw, rounded corners, minimum height=0.8cm,
+                  minimum width=2.4cm, align=center,
+                  font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[draw, densely dashed, rounded corners, fill=gray!35,
+          minimum width=4.6cm, minimum height=2.9cm,
+          label={[font=\tiny]above:namespace jaringan container}]
+          (ruang) at (6.2,-0.35) {};
+    \node[kotak, fill=praditagreen!15, minimum height=1.0cm] (host) at (0,0)
+      {Host\\{\tiny\mdseries \texttt{-p 8060:8060}}};
+    \node[kotak, fill=blue!8] (eth) at (6.2,0.5)
+      {eth0\\{\tiny\mdseries \texttt{172.17.0.2}}};
+    \node[kotak, fill=orange!12] (lo) at (6.2,-1.1)
+      {lo\\{\tiny\mdseries \texttt{127.0.0.1}}};
+
+    \draw[panah] (host.east) -- node[font=\tiny, above, align=center]
+      {permintaan\\tiba di sini} (eth.west);
+    \node[font=\tiny, align=center, fill=red!22, rounded corners, inner sep=2pt]
+      at (6.2,-0.3) {server mengikat lo,\\jadi eth0 tak terjawab};
+    \node[font=\tiny, gray, anchor=north, align=center] at (6.2,-2.0)
+      {\texttt{docker exec} menguji lewat lo, sehingga selalu lolos};
+  \end{tikzpicture}
+  \caption{Permintaan dari host tiba di eth0 \textit{container}, sedangkan
+           server yang mengikat \texttt{127.0.0.1} hanya mendengarkan
+           \textit{loopback}}
+  \label{fig:namespace}
+\end{figure}
+
+Cacat seperti ini mahal karena dua pemeriksaan yang paling sering dipakai
+justru lolos. Menjalankan layanannya langsung di komputer sendiri berhasil,
+sebab klien dan servernya satu namespace. Mengujinya dari dalam
+\textit{container} dengan \texttt{docker exec} juga berhasil, sebab
+permintaannya menempuh \textit{loopback} yang sama. Kegagalannya baru muncul
+pada pemeriksaan ketiga, yaitu dari host lewat port yang dipublikasikan.
+
+Pertanyaan berikutnya, apakah \texttt{0.0.0.0} dengan begitu selalu lebih
+baik. Jawabannya tidak, dan Tabel \ref{tab:alamat-ikat} memisahkan
+keadaannya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Alamat ikat yang pantas menurut tempat prosesnya berjalan}
+  \label{tab:alamat-ikat}
+  \begin{tabularx}{\textwidth}{lXl}
+    \hline
+    \textbf{Tempat jalan} & \textbf{Alasannya} & \textbf{Alamat ikat} \\
+    \hline
+    Di dalam \textit{container} & Permintaan tiba lewat eth0, bukan lewat lo & \texttt{0.0.0.0} \\
+    \hline
+    Laptop atau server bersama & Hanya proses di mesin itu yang boleh menyambung & \texttt{127.0.0.1} \\
+    \hline
+    Di belakang proxy satu mesin & Proxy yang mengikat alamat publik, aplikasinya tidak & \texttt{127.0.0.1} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Dua hal pada \texttt{0.0.0.0} sering tertukar. Pembagiannya begini. Di dalam
+\textit{container}, mengikat \texttt{0.0.0.0} tidak membuka layanan ke
+internet, karena yang membuka hanya port yang dipublikasikan. Di mesin biasa,
+mengikat \texttt{0.0.0.0} berarti siapa pun di jaringan yang sama dapat
+menyambung. Karena itu alamat ikat ditulis sebagai setelan dengan nilai bawaan
+\texttt{127.0.0.1}, dan lingkungan yang menjalankannya yang menaikkannya
+menjadi \texttt{0.0.0.0}.
+
+Keduanya dapat dipakai sekaligus bila portnya dipublikasikan ke
+\textit{loopback} host saja, yaitu \texttt{-p 127.0.0.1:8060:8060}. Di dalam
+\textit{container} servernya mengikat \texttt{0.0.0.0}, sedangkan dari luar
+mesin tetap tidak dapat dihubungi.
 
 Tabel \ref{tab:image-container} memuat angka \textit{image} dan container tersebut.
 
@@ -290,8 +370,8 @@ Tabel \ref{tab:tiga-pilar} memuat wujud ketiganya pada demo bab ini.
 
 Metriknya memakai format teks Prometheus \cite{prometheus-exposition}, dan
 sebaran waktunya disimpan sebagai histogram. Cara itu hemat: berapa pun
-jumlah permintaannya, yang disimpan hanya hitungan per ember. Harganya,
-persentil yang dihitung darinya selalu jatuh pada salah satu batas ember,
+jumlah permintaannya, yang disimpan hanya hitungan per \textit{bucket}. Harganya,
+persentil yang dihitung darinya selalu jatuh pada salah satu batas \textit{bucket},
 bukan pada angka persis.
 
 \textit{Dashboard} operasional pada bab ini membaca \texttt{/metrics} kedua versi, lalu
@@ -323,8 +403,8 @@ menyembunyikan ekor sebarannya, sedangkan p95 tidak menunjukkan keadaan
 umumnya.
 
 Angka 10 dan 25 pada kolom p95 kelihatan terlalu bulat, dan memang begitu
-asalnya. Persentilnya dihitung dari ember histogram, bukan dari tiap nilai,
-sehingga hasilnya selalu jatuh pada salah satu batas ember.
+asalnya. Persentilnya dihitung dari \textit{bucket} histogram, bukan dari tiap nilai,
+sehingga hasilnya selalu jatuh pada salah satu batas \textit{bucket}.
 
 Pertanyaan berikutnya, bagaimana satu permintaan ditelusuri ketika melewati
 dua proses. Jawabannya \textit{trace id}, yaitu penanda yang dibuat sekali di

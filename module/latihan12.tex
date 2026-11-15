@@ -36,7 +36,7 @@ python3 gateway.py &
 # Keluarannya:
 # Melayani 48 buku di http://127.0.0.1:8090/v1/buku  (Ctrl+C untuk berhenti)
 # Gateway di http://127.0.0.1:8091/  (Ctrl+C untuk berhenti)
-# Ember 20 token per klien, diisi 5 token per detik
+# Bucket 20 token per klien, diisi 5 token per detik
 \end{lstlisting}
 
 \subsection*{Latihan 1: Meng-generate Tipe dari Kontrak}
@@ -275,7 +275,7 @@ python3 uji-kompatibilitas.py
 \subsection*{Latihan 4: Batas Laju di Gateway}
 
 Latihan ini mengukur perilaku \textit{token bucket}: lonjakan pendek yang
-masih dilayani, penolakan sesudah embernya habis, dan pengisian ulangnya.
+masih dilayani, penolakan sesudah \textit{bucket}-nya habis, dan pengisian ulangnya.
 
 \begin{enumerate}
   \item Pastikan aplikasi dan \textit{gateway} menyala, lalu jalankan
@@ -286,12 +286,12 @@ masih dilayani, penolakan sesudah embernya habis, dan pengisian ulangnya.
   \item Hitung sendiri jumlah yang seharusnya dilayani pada tahap kedua dari
         lama menunggu dan laju pengisiannya, lalu bandingkan dengan hasil
         pengukuran.
-  \item Ubah \texttt{KAPASITAS\_EMBER} menjadi 5 di \berkas{gateway.py},
+  \item Ubah \texttt{KAPASITAS\_BUCKET} menjadi 5 di \berkas{gateway.py},
         nyalakan ulang \textit{gateway}-nya, lalu ukur sekali lagi.
   \item Isi Tabel \ref{tab:c12-lat4-hasil}. Tabel \ref{tab:c12-lat4-contoh}
         memperlihatkan contoh yang sudah terisi.
   \item Jawab tiga pertanyaan berikut. Pertama, mengapa klien lain tetap
-        dilayani 20 permintaan? Kedua, apa akibatnya bila embernya dibuat
+        dilayani 20 permintaan? Kedua, apa akibatnya bila \textit{bucket}-nya dibuat
         satu untuk seluruh sistem? Ketiga, mengapa penolakannya memakai 429
         beserta \texttt{Retry-After}, bukan 503 tanpa keterangan?
 \end{enumerate}
@@ -301,9 +301,9 @@ python3 ukur-gateway.py
 
 # Keluarannya:
 #   Tahap                            200   429  Retry-After  Lama detik
-#   30 permintaan sekaligus           20    10         0.19        0.02
-#   setelah menunggu 2 detik          10    20         0.16        0.02
-#   klien lain, ember sendiri         20    10         0.19        0.02
+#   30 permintaan sekaligus           20    10         0.18        0.03
+#   setelah menunggu 2 detik          10    20         0.15        0.05
+#   klien lain, bucket sendiri        20    10         0.16        0.05
 \end{lstlisting}
 
 \begin{table}[!htb]
@@ -314,11 +314,11 @@ python3 ukur-gateway.py
     \hline
     \textbf{Tahap} & \textbf{200} & \textbf{429} & \textbf{Hitungan sendiri} \\
     \hline
-    30 sekaligus & 20 & 10 & kapasitas ember 20 \\
+    30 sekaligus & 20 & 10 & kapasitas \textit{bucket} 20 \\
     \hline
     setelah 2 detik & 10 & 20 & $2 \times 5$ token \\
     \hline
-    klien lain & 20 & 10 & ember terpisah \\
+    klien lain & 20 & 10 & \textit{bucket} terpisah \\
     \hline
   \end{tabularx}
 \end{table}

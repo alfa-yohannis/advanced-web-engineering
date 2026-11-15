@@ -464,13 +464,13 @@ export interface Pesanan {
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
     \node[kotak, fill=blue!8] (klien) at (0,0) {Klien};
-    \node[kotak, fill=orange!12, minimum height=1.1cm] (ember) at (3.3,0) {Gateway\\{\tiny\mdseries ember 20 token}\\{\tiny\mdseries isi 5 per detik}};
+    \node[kotak, fill=orange!12, minimum height=1.1cm] (bucket) at (3.3,0) {Gateway\\{\tiny\mdseries bucket 20 token}\\{\tiny\mdseries isi 5 per detik}};
     \node[kotak, fill=praditagreen!15] (aplikasi) at (7.0,0.7) {Aplikasi 8090\\{\tiny\mdseries v1 dan v2}};
     \node[kotak, fill=red!22] (tolak) at (7.0,-0.8) {429\\{\tiny\mdseries Retry-After}};
 
-    \draw[panah] (klien) -- (ember);
-    \draw[panah] (ember.east) -- ++(0.3,0) |- node[font=\tiny, above, pos=0.75] {token ada} (aplikasi.west);
-    \draw[panah] (ember.east) -- ++(0.3,0) |- node[font=\tiny, below, pos=0.75] {token habis} (tolak.west);
+    \draw[panah] (klien) -- (bucket);
+    \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, above, pos=0.75] {token ada} (aplikasi.west);
+    \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, below, pos=0.75] {token habis} (tolak.west);
   \end{tikzpicture}
 
   \vspace{2pt}
@@ -486,18 +486,18 @@ export interface Pesanan {
     \hline
     \textbf{Tahap} & \textbf{200} & \textbf{429} & \textbf{Retry-After} & \textbf{Lama} \\
     \hline
-    30 permintaan sekaligus & 20 & 10 & 0,19 s & 0,02 s \\
+    30 permintaan sekaligus & 20 & 10 & 0,18 s & 0,03 s \\
     \hline
-    setelah menunggu 2 detik & 10 & 20 & 0,16 s & 0,02 s \\
+    setelah menunggu 2 detik & 10 & 20 & 0,15 s & 0,05 s \\
     \hline
-    klien lain, ember sendiri & 20 & 10 & 0,19 s & 0,02 s \\
+    klien lain, \textit{bucket} sendiri & 20 & 10 & 0,16 s & 0,05 s \\
     \hline
   \end{tabularx}}
 
   \vspace{6pt}
-  {\small Baris pertama melayani 20 karena embernya berisi 20 token. Baris
+  {\small Baris pertama melayani 20 karena \textit{bucket}-nya berisi 20 token. Baris
   kedua melayani 10, karena 2 detik mengisi $2 \times 5$ token. Baris ketiga
-  melayani 20 lagi karena embernya milik klien lain, bukan milik sistem.}
+  melayani 20 lagi karena \textit{bucket}-nya milik klien lain, bukan milik sistem.}
 \end{frame}
 
 \section{Gaya API}
@@ -553,7 +553,7 @@ python3 gateway.py &
 # Keluarannya:
 # Melayani 48 buku di http://127.0.0.1:8090/v1/buku  (Ctrl+C untuk berhenti)
 # Gateway di http://127.0.0.1:8091/  (Ctrl+C untuk berhenti)
-# Ember 20 token per klien, diisi 5 token per detik
+# Bucket 20 token per klien, diisi 5 token per detik
 \end{lstlisting}
   \vspace{4pt}
   {\small Latihan membutuhkan Python 3 beserta \texttt{jsonschema}, dan
@@ -649,13 +649,13 @@ python3 ukur-gateway.py
 
 # Keluarannya:
 #   Tahap                            200   429  Retry-After  Lama detik
-#   30 permintaan sekaligus           20    10         0.19        0.02
-#   setelah menunggu 2 detik          10    20         0.16        0.02
-#   klien lain, ember sendiri         20    10         0.19        0.02
+#   30 permintaan sekaligus           20    10         0.18        0.03
+#   setelah menunggu 2 detik          10    20         0.15        0.05
+#   klien lain, bucket sendiri        20    10         0.16        0.05
 \end{lstlisting}
   \vspace{2pt}
   {\small Hitung sendiri angka tahap kedua dari lama menunggu dan laju
-  pengisiannya, lalu ubah \texttt{KAPASITAS\_EMBER} menjadi 5 dan ukur
+  pengisiannya, lalu ubah \texttt{KAPASITAS\_BUCKET} menjadi 5 dan ukur
   sekali lagi.}
 \end{frame}
 

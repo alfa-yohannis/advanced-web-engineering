@@ -60,7 +60,7 @@ def baca_kebijakan(nama_file):
 
 
 def ambil_secret_sesi():
-  """Mengambil secret penanda sesi dari environment.
+  """Mengambil secret session id dari environment.
 
   Secret tidak pernah ditulis di kode, karena kode masuk repositori dan
   dibaca siapa saja yang punya aksesnya. Bila environment-nya kosong,
@@ -71,17 +71,17 @@ def ambil_secret_sesi():
 
 
 def buat_nilai_sesi(secret_sesi):
-  """Membuat nilai cookie sesi: nomor sesi acak beserta tanda tangannya.
+  """Membuat nilai cookie sesi: nomor sesi acak beserta signature-nya.
 
   Secret hanya dipakai untuk menandatangani dan tidak pernah ikut dikirim.
   Bila secret itu sendiri yang dijadikan isi cookie, setiap pengunjung
-  memegangnya, dan kekuatannya habis. Dengan tanda tangan HMAC, server tetap
+  memegangnya, dan kekuatannya habis. Dengan signature HMAC, server tetap
   dapat memeriksa keaslian nomor sesi tanpa membocorkan secret.
   """
   nomor_sesi = secrets.token_hex(PANJANG_SESI_BYTE)
-  tanda_tangan = hmac.new(secret_sesi.encode(), nomor_sesi.encode(),
+  signature = hmac.new(secret_sesi.encode(), nomor_sesi.encode(),
                           hashlib.sha256).hexdigest()
-  return f"{nomor_sesi}.{tanda_tangan}"
+  return f"{nomor_sesi}.{signature}"
 
 
 def cari_buku(judul_dicari):

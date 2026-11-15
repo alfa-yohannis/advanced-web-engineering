@@ -32,7 +32,7 @@ PANJANG_MASK = 4
 def response_jabat_tangan(kunci_klien):
   """Menghitung nilai Sec-WebSocket-Accept dari kunci yang dikirim klien.
 
-  Nilainya bukan rahasia dan bukan tanda tangan keamanan. Gunanya memastikan
+  Nilainya bukan rahasia dan bukan signature keamanan. Gunanya memastikan
   yang menjawab benar-benar paham WebSocket, bukan server HTTP biasa yang
   kebetulan menjawab 101.
   """

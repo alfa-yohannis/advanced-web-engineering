@@ -31,14 +31,21 @@ sebagai satu suara.
   `\textit{tradeoff}`, `\textit{crash}`, `\textit{slow}`, `\textit{bandwidth}`, `\textit{sanity check}`, `\textit{warmup}`, `\textit{verdict}`,
   `\textit{render}`, `\textit{rendering}`, `\textit{preference}`,
   `\textit{response}`, `\textit{budget}`, `\textit{latency}`, `\textit{symptom}`,
+  `\textit{bucket}`, `\textit{signature}`, `\textit{signed token}`,
+  `\textit{endpoint}`, `\textit{tenant}`, `\textit{token family}`,
+  `\textit{resource server}`, `\textit{encryption}`, `\textit{session id}`,
   bukan kolam,
   pemutus sirkuit, pengulangan, balapan, sumber kebenaran, pemanggilan,
   kunci-nilai, dimampatkan, papan pemantauan, jaringan pertemanan,
   dibangkitkan, galat, pekerja, benturan, cakram, simpul, derau,
   menyegarkan, pembatasan, gerbang, kueri, basi, segar, salinan, mati,
   harga dalam arti untung rugi, menjatuhkan, pita, kewarasan, pemanasan, vonis,
-  dirakit, merakit, perakitan, selera, jawaban atau respons dalam arti
+  dirakit, merakit, perakitan, selera, ember, jawaban atau respons dalam arti
   \textit{response} HTTP, anggaran, latensi, gejala,
+  tanda tangan, token bertanda tangan, penyewa, keluarga penanda,
+  server sumber, penyandian, penanda dalam arti kredensial sesi atau
+  \textit{refresh token}, alamat dalam arti
+  \textit{endpoint},
   batasan
   dalam arti \textit{constraint} basis data, atau rentang dalam arti
   \textit{range} pada query dan penyimpanan. Judul slide dan

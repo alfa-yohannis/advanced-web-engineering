@@ -2,14 +2,14 @@
 
 \subsection*{Tujuan Pembelajaran}
 \begin{itemize}
-  \item Membedakan sesi yang disimpan server dari token bertanda tangan,
+  \item Membedakan sesi yang disimpan server dari \textit{signed token},
         lalu menyebut akibatnya pada pencabutan dan pada keadaan yang harus
         disimpan server.
   \item Merancang pasangan \textit{access token} dan \textit{refresh token}
-        beserta rotasinya, lalu membuktikan pemakaian ulang penanda lama
+        beserta rotasinya, lalu membuktikan pemakaian ulang \textit{refresh token} lama
         tertangkap.
   \item Menegakkan hak akses dengan Role-Based Access Control (RBAC) dan Attribute-Based Access Control (ABAC) sekaligus, lalu mengukur
-        keputusannya sebagai matriks pengguna lawan alamat, termasuk isolasi
+        keputusannya sebagai matriks pengguna lawan \textit{endpoint}, termasuk isolasi
         antar-\textit{tenant}.
 \end{itemize}
 
@@ -21,7 +21,7 @@ Seluruh permintaan diarahkan ke aplikasi yang berjalan di komputer sendiri.
 Kata sandi pada \berkas{sources/chapter10/pengguna.json} hanya untuk latihan,
 dan kunci tandanya dibaca dari \textit{environment} \texttt{KUNCI\_TOKEN}.
 Hasil tiap mahasiswa akan sama pada bagian status, dan berbeda pada bagian
-penanda yang memang acak.
+\textit{session id} yang memang acak.
 
 Penyiapannya satu perintah, seperti pada Listing \ref{lst:c10-siapkan}.
 
@@ -39,7 +39,7 @@ Latihan ini membuktikan bahwa pencabutan seketika hanya dimiliki sesi, dan
 bahwa isi token terbaca siapa pun yang memegangnya.
 
 \begin{enumerate}
-  \item Masuk dengan cara sesi, catat panjang penandanya dan atribut
+  \item Masuk dengan cara sesi, catat panjang \textit{session id}-nya dan atribut
         cookienya, seperti pada Listing \ref{lst:c10-lat1-jalan}.
   \item Pakai sesi itu untuk membuka daftar pesanan, lalu keluar, lalu
         pakai sesi yang sama sekali lagi. Catat ketiga hasilnya.
@@ -61,7 +61,7 @@ curl -s -X POST \
 
 # Keluarannya:
 # Set-Cookie: sesi=4b2f8d7e...; HttpOnly; SameSite=Lax; Path=/
-# {"cara": "sesi", "panjang_penanda": 32}
+# {"cara": "sesi", "panjang_session_id": 32}
 # {"cara": "token", "access_token": "eyJhbGciOi...", "panjang_access": 169}
 \end{lstlisting}
 
@@ -111,11 +111,11 @@ berbeda.
   \item Ubah satu huruf terakhir token itu, lalu pakai lagi dan catat
         alasan penolakannya.
   \item Lakukan \textit{refresh} dengan \textit{refresh token}, catat pasangan baru yang
-        terbit, lalu pakai ulang penanda lama seperti pada Listing
+        terbit, lalu pakai ulang \textit{refresh token} lama seperti pada Listing
         \ref{lst:c10-lat2-jalan}.
-  \item Coba penanda baru sesudah pemakaian ulang itu, lalu isi Tabel \ref{tab:c10-lat2-hasil}. Tabel \ref{tab:c10-lat2-contoh}
+  \item Coba \textit{refresh token} baru sesudah pemakaian ulang itu, lalu isi Tabel \ref{tab:c10-lat2-hasil}. Tabel \ref{tab:c10-lat2-contoh}
         memperlihatkan contoh yang sudah terisi.
-  \item Jawab dua pertanyaan berikut. Pertama, mengapa penanda baru ikut
+  \item Jawab dua pertanyaan berikut. Pertama, mengapa \textit{refresh token} baru ikut
         tidak berlaku? Kedua, apa yang terjadi bila rotasi dipakai tanpa penangkapan
         pemakaian ulang?
 \end{enumerate}
@@ -141,7 +141,7 @@ curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_BARU"
     \hline
     Token sesudah 6 detik & 401 & token kedaluwarsa \\
     \hline
-    Memakai ulang penanda lama & 401 & dipakai ulang, 2 dicabut \\
+    Memakai ulang yang lama & 401 & dipakai ulang, 2 dicabut \\
     \hline
   \end{tabularx}
 \end{table}
@@ -162,7 +162,7 @@ curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_BARU"
     \hline
     Token yang diubah satu huruf & \dots & \dots \\
     \hline
-    Memakai ulang penanda lama & \dots & \dots \\
+    Memakai ulang yang lama & \dots & \dots \\
     \hline
     Penanda baru sesudah pencabutan & \dots & \dots \\
     \hline
@@ -173,6 +173,13 @@ curl -s -X POST "http://127.0.0.1:8070/refresh?refresh=PENANDA_BARU"
 
 Latihan ini membuktikan bahwa RBAC, ABAC, dan isolasi \textit{tenant}
 terbaca sekaligus dari satu tabel.
+
+Data demonya perlu diketahui lebih dahulu. Penggunanya empat, yaitu ani
+sebagai admin kampus-a, budi sebagai staf kampus-a, cita sebagai pembeli
+kampus-a, dan dedi sebagai staf kampus-b. Pesanannya tiga, yaitu nomor 1
+milik kampus-a dengan pemilik cita, nomor 2 milik kampus-a dengan pemilik
+budi, dan nomor 3 milik kampus-b dengan pemilik dedi. Tanpa keterangan itu,
+angka pada matriksnya tidak dapat dijelaskan.
 
 \begin{enumerate}
   \item Jalankan alat ukurnya seperti pada Listing \ref{lst:c10-lat3-jalan},

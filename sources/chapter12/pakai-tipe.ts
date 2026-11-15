@@ -14,7 +14,7 @@ export function jumlahHarga(halaman: HalamanBuku): number {
 }
 
 /**
- * Memesan satu buku lewat klien yang tanda tangannya di-generate.
+ * Memesan satu buku lewat klien yang signature-nya di-generate.
  * @param klien Klien katalog hasil generate.
  * @param idBuku Nomor buku yang dipesan.
  * @param kunci Idempotency-Key, wajib menurut kontrak.

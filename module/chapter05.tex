@@ -301,7 +301,7 @@ Penyebabnya ada di lapisan transport, dan berasal dari dua aturan yang
 sendiri-sendiri masuk akal. Algoritma Nagle \cite{rfc896} mencegah jaringan
 dibanjiri paket kerdil: data satu byte tetap menanggung sekitar 40 byte
 header, sehingga tulisan kecil ditahan sampai data sebelumnya menerima tanda
-terima, atau sampai terkumpul satu segmen penuh. Delayed ACK
+terima, atau sampai terkumpul satu segmen penuh. Delayed Acknowledge (ACK)
 \cite{rfc1122} menekan jumlah paket tanda terima: penerima menunda ACK sampai
 sekitar 40 milidetik, berharap dapat menumpangkannya pada data balasan.
 Keduanya lahir di zaman jaringan lambat dan memang menghemat, sampai
