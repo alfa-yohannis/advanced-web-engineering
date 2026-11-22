@@ -123,6 +123,25 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{{\Large Kasusnya: Katalog Toko Buku Kampus}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item Toko buku kampus menampilkan katalognya di satu halaman, lengkap
+          dengan kotak penyaring judul dan penghitung keranjang.
+          Katalognya tumbuh dari 200 judul menjadi 2.000 judul.
+    \item Yang dirasakan pengguna: halaman sudah terlihat, tetapi tombol
+          Tambah belum menanggapi klik selama browser masih menghidupkan
+          seluruh isinya.
+    \item Pertanyaan yang harus dijawab: bagian mana yang benar-benar butuh
+          JavaScript di browser, dan berapa yang terbuang bila seluruh
+          halaman dihidupkan.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Jawabannya diukur di pertemuan ini. Pada 2.000 judul, satu cara
+  menghidupkan 4.003 bagian, sedangkan cara lainnya tetap menghidupkan dua.}
+\end{frame}
+
 \begin{frame}{{\Large Satu Halaman, Dua Biaya}}
   \vspace{12pt}
   \begin{itemize}
@@ -144,29 +163,84 @@
   \Huge{\textbf{Batas Komponen dan Komposisi}}
 \end{frame}
 
+\begin{frame}{{\Large Komponen dan Pulau Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Komponen} adalah satu bagian halaman yang punya batas
+          jelas: menerima data, mengembalikan tampilan, dan tidak menyentuh
+          apa pun di luar dirinya. Pada demo ini tiap komponen satu fungsi
+          Python yang mengembalikan potongan HTML.
+    \item \textbf{Komposisi} adalah menyusun komponen besar dari komponen
+          kecil. Halaman katalog disusun begitu, dari kerangka halaman
+          sampai tombol di tiap kartu.
+    \item \textbf{\textit{Pulau}} adalah komponen yang masih butuh
+          JavaScript di browser sesudah HTML-nya tampil. Sisanya cukup
+          dikirim sebagai HTML dan tidak dihidupkan sama sekali.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{{\Large Enam Komponen di Halaman Katalog}}
+  \vspace{6pt}
+  \centering
+  {\footnotesize
+  \begin{tabularx}{\textwidth}{lYc}
+    \hline
+    \textbf{Komponen} & \textbf{Isinya} & \textbf{Pulau} \\
+    \hline
+    \texttt{tata\_letak} & kerangka halaman, bagian luar HTML-nya & tidak \\
+    \hline
+    \texttt{penyaring} & \textit{form} berisi kotak isian judul dan tombol
+    Saring & ya \\
+    \hline
+    \texttt{keranjang} & satu baris, Keranjang: 0 buku & ya \\
+    \hline
+    \texttt{daftar\_buku} & satu \texttt{<ul>} berisi seluruh kartu & tidak \\
+    \hline
+    \texttt{kartu\_buku} & satu \texttt{<li>}: judul yang dapat diklik,
+    harganya, dan tombol Tambah & tidak \\
+    \hline
+    \texttt{tombol Tambah} & tombol di dalam tiap kartu & tidak \\
+    \hline
+  \end{tabularx}}
+
+  \vspace{6pt}
+  \raggedright
+  {\footnotesize Halaman demonya memuat 200 buku, sehingga kartu dan tombol
+  masing-masing ada 200 buah, sedangkan penyaring dan keranjang tetap satu.}
+\end{frame}
+
 \begin{frame}{{\Large Komponen Besar dari Komponen Kecil}}
   \vspace{4pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
-    kotak/.style={draw, rounded corners, minimum height=0.8cm,
-                  minimum width=2.1cm, align=center, font=\scriptsize\bfseries},
-    panah/.style={-{Stealth[length=2mm]}, thick}
+    kotak/.style={draw, rounded corners, minimum height=0.85cm,
+                  minimum width=2.2cm, align=center,
+                  font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick},
+    keterangan/.style={font=\tiny, gray, inner sep=1pt, fill=white}
   ]
-    \node[kotak, fill=praditagreen!15] (halaman) at (0,2.1) {tata\_letak\\{\tiny\mdseries kerangka halaman}};
-    \node[kotak, fill=orange!12] (penyaring) at (-3.4,0.9) {penyaring\\{\tiny\mdseries pulau}};
-    \node[kotak, fill=orange!12] (keranjang) at (-0.9,0.9) {keranjang\\{\tiny\mdseries pulau}};
-    \node[kotak, fill=blue!8] (daftar) at (2.4,0.9) {daftar\_buku\\{\tiny\mdseries 1 buah}};
-    \node[kotak, fill=blue!8] (kartu) at (2.4,-0.4) {kartu\_buku\\{\tiny\mdseries 200 buah}};
-    \node[kotak, fill=blue!8] (tombol) at (2.4,-1.7) {tombol Tambah\\{\tiny\mdseries 200 buah}};
+    \node[kotak, fill=praditagreen!15] (halaman) at (0,2.0)
+      {tata\_letak\\{\tiny\mdseries kerangka halaman}};
+    \node[kotak, fill=orange!12] (penyaring) at (-3.6,0.7)
+      {penyaring\\{\tiny\mdseries pulau}};
+    \node[kotak, fill=orange!12] (keranjang) at (-1.2,0.7)
+      {keranjang\\{\tiny\mdseries pulau}};
+    \node[kotak, fill=blue!8] (daftar) at (2.0,0.7)
+      {daftar\_buku\\{\tiny\mdseries 1 buah}};
+    \node[kotak, fill=blue!8] (kartu) at (2.0,-0.6)
+      {kartu\_buku\\{\tiny\mdseries 200 buah}};
+    \node[kotak, fill=blue!8] (tombol) at (2.0,-1.9)
+      {tombol Tambah\\{\tiny\mdseries 200 buah}};
 
-    \draw[panah] (halaman) -| (penyaring);
-    \draw[panah] (halaman) -| (keranjang);
-    \draw[panah] (halaman) -| (daftar);
-    \draw[panah] (daftar) -- (kartu);
-    \draw[panah] (kartu) -- (tombol);
-    \node[font=\tiny, gray, anchor=west] at (3.6,-0.4) {menerima satu buku};
-    \node[font=\tiny, gray, anchor=west] at (3.6,0.9) {menerima daftar buku};
+    \coordinate (cabang) at (0,1.35);
+    \draw[panah] (halaman.south) -- (cabang) -| (penyaring.north);
+    \draw[panah] (cabang) -| (keranjang.north);
+    \draw[panah] (cabang) -| (daftar.north)
+      node[keterangan, pos=0.45, above] {daftar buku};
+    \draw[panah] (daftar) -- node[keterangan, left] {satu buku} (kartu);
+    \draw[panah] (kartu) -- node[keterangan, left] {satu buku} (tombol);
   \end{tikzpicture}
 
   \vspace{2pt}
@@ -174,21 +248,49 @@
   ukuran yang sudah pasti, lalu dipasang di tempatnya.}
 \end{frame}
 
-\begin{frame}{{\Large 403 Komponen, Dua Pulau}}
-  \vspace{12pt}
-  \begin{itemize}
-    \item Pada halaman 200 buku, \texttt{data-komponen} muncul \textbf{403}
-          kali: satu daftar, 200 kartu, 200 tombol, satu penyaring, satu
-          keranjang.
-    \item \texttt{data-pulau} muncul \textbf{dua} kali, dan jumlah itu tidak
-          berubah walaupun bukunya menjadi 2.000.
-  \end{itemize}
+\begin{frame}{{\Large Dua Atribut yang Ditulis Server}}
   \vspace{10pt}
-  {\small Karena tiap komponen menandai dirinya, jumlahnya dapat dihitung
-  dengan satu perintah, dan biaya menghidupkannya dapat diukur.}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \texttt{data-komponen} ditempelkan ke tiap komponen ketika server
+          menulis HTML-nya. Skrip hidrasi penuh mengumpulkannya dengan
+          \texttt{querySelectorAll("[data-komponen]")}, lalu menghidupkan
+          seluruhnya.
+    \item \texttt{data-pulau} hanya ditempelkan ke komponen yang masih
+          butuh JavaScript, yaitu penyaring dan keranjang. Skrip hidrasi
+          selektif mengumpulkannya dengan
+          \texttt{querySelectorAll("[data-pulau]")}.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Keduanya ditulis server, sehingga browser tidak perlu menebak
+  bagian mana yang harus dihidupkan, dan jumlahnya dapat dihitung dengan
+  satu perintah.}
+\end{frame}
+
+\begin{frame}{{\Large 403 Komponen, Dua Pulau}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item Pada halaman 200 buku, \texttt{data-komponen} muncul \textbf{403}
+          kali: satu daftar, 200 kartu, 200 tombol, satu penyaring, dan satu
+          keranjang.
+    \item \texttt{data-pulau} muncul \textbf{dua} kali, yaitu pada penyaring
+          dan pada keranjang, karena hanya keduanya yang menanggapi ketikan
+          dan klik di browser. Kartu dan tombol tidak pernah diberi atribut
+          itu.
+    \item Pada 2.000 buku, komponennya menjadi \textbf{4.003}, sedangkan
+          pulaunya tetap \textbf{dua}.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Selisih itu yang nanti diukur: yang dihidupkan hidrasi penuh ikut
+  bertambah, sedangkan yang dihidupkan hidrasi selektif tidak.}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Kartu Buku: Satu Fungsi, Satu Buku}}
+  \vspace{2pt}
+  {\small Komponen terkecil di halaman ini. Fungsinya menerima satu buku,
+  mengembalikan HTML kartunya, dan tidak tahu ada berapa kartu lain di
+  halaman yang sama.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def kartu_buku(buku):
@@ -216,7 +318,32 @@ def kartu_buku(buku):
   \Huge{\textbf{Design System dan Token}}
 \end{frame}
 
+\begin{frame}{{\Large Design System dan Token Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Design system}} adalah kumpulan keputusan tampilan
+          yang dipakai bersama satu produk: warnanya, jaraknya, ukurannya,
+          dan komponen baku yang memakainya.
+    \item \textbf{Token} adalah satu nilai tampilan yang diberi nama, lalu
+          dipakai di banyak tempat lewat namanya, bukan lewat angkanya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Warna hijau Pradita ditulis sekali sebagai
+          \texttt{warna\_utama}, lalu dipakai judul buku dan tombolnya.
+    \item Jarak antarkartu ditulis sekali sebagai \texttt{jarak\_kecil},
+          sehingga mengubah kerapatan halaman cukup satu baris.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Satu Sumber Nilai Tampilan}}
+  \vspace{2pt}
+  {\small Seluruh nilai tampilan demo ini ditulis sekali di satu tempat,
+  lalu Cascading Style Sheets (CSS) halamannya di-\textit{generate} dari
+  nilai tersebut.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 TOKEN = {
@@ -235,7 +362,10 @@ TOKEN = {
 \end{frame}
 
 \begin{frame}{{\Large Token dan Tempat Pemakaiannya}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Enam token pada demo ini, beserta tempat tiap nilainya dipakai di
+  halaman katalog.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{llY}
@@ -268,6 +398,39 @@ TOKEN = {
   \Huge{\textbf{Server State dan Client State}}
 \end{frame}
 
+\begin{frame}{{\Large Server State Itu Apa}}
+  \vspace{12pt}
+  \textbf{\textit{Server state}} adalah data yang dimiliki server dan hanya
+  dipinjam browser. Yang ada di halaman cuma \textit{copy}-nya, dan
+  \textit{copy} itu dapat kedaluwarsa begitu datanya berubah di server.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Daftar buku beserta harga dan stoknya. Sumbernya di server, dan
+          halaman hanya menampilkan keadaan saat itu.
+    \item Hasil penyaringan judul. Server yang menyaring, lalu browser
+          menampilkan baris yang tersisa.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{{\Large Client State Itu Apa}}
+  \vspace{12pt}
+  \textbf{\textit{Client state}} adalah data yang lahir dan mati di browser.
+  Server tidak pernah mengetahuinya, kecuali data itu memang dikirim.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Kata yang sedang diketik di kotak penyaring, sebelum tombol Saring
+          ditekan.
+    \item Angka keranjang pada demo ini, yang kembali ke nol begitu bagian
+          halaman tempatnya disimpan ikut diganti.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Dua Jenis State yang Sering Tertukar}}
   \vspace{4pt}
   \centering
@@ -297,12 +460,16 @@ TOKEN = {
 \begin{frame}{{\Large Data yang Tiba Dua Kali}}
   \vspace{12pt}
   \begin{itemize}
-    \item Pada hidrasi penuh, data buku tiba dua kali: sebagai HTML yang
-          sudah tercetak, dan sebagai JavaScript Object Notation (JSON) di dalam blok \textit{state}.
+    \item Blok \textit{state} adalah JavaScript Object Notation (JSON)
+          yang dititipkan server di dalam halaman, supaya skrip dapat
+          membangun ulang komponennya. Pada hidrasi penuh, data buku karena
+          itu tiba dua kali: sebagai HTML yang sudah tercetak, dan sebagai
+          JSON di blok tersebut.
     \item Halaman 200 buku tumbuh dari \textbf{55.674} byte menjadi
           \textbf{71.950} byte, naik 16.276 byte atau 29 persen.
-    \item Angka keranjang disimpan di Document Object Model (DOM) wilayah, sehingga kembali ke nol
-          begitu wilayahnya diganti.
+    \item Angka keranjang disimpan di dalam bagian halaman yang ikut
+          diganti saat berpindah, sehingga kembali ke nol begitu bagian itu
+          ditimpa.
   \end{itemize}
   \vspace{8pt}
   {\small \textit{State} yang harus bertahan melewati perpindahan tidak boleh
@@ -314,6 +481,29 @@ TOKEN = {
 \begin{frame}{\hfill}
   \centering
   \Huge{\textbf{Server Component dan\\Client Component}}
+\end{frame}
+
+\begin{frame}{{\Large Server Component dan Client Component}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Server component}} dijalankan di server, dan yang
+          dikirim ke browser hanya hasilnya berupa HTML. Kodenya tidak ikut
+          terkirim, dan tidak ada yang perlu dihidupkan.
+    \item \textbf{\textit{Client component}} kodenya ikut dikirim dan
+          dijalankan di browser, karena bagian itu harus menanggapi ketikan
+          atau klik tanpa memuat ulang halaman.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh dari halaman katalog:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item \texttt{kartu\_buku} dan \texttt{daftar\_buku} cukup sebagai
+          \textit{server component}, karena isinya tidak berubah sesudah
+          tampil.
+    \item \texttt{penyaring} dan \texttt{keranjang} menjadi \textit{client
+          component}, karena keduanya menanggapi ketikan dan klik.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Siapa Dihidupkan, Siapa Tidak}}
@@ -370,7 +560,32 @@ def state_pulau():
   \Huge{\textbf{Hidrasi Penuh dan\\Hidrasi Selektif}}
 \end{frame}
 
+\begin{frame}{{\Large Hidrasi Penuh dan Hidrasi Selektif}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Hidrasi penuh} menghidupkan seluruh komponen bertanda
+          \texttt{data-komponen}, termasuk bagian yang isinya tidak pernah
+          berubah sesudah tampil.
+    \item \textbf{Hidrasi selektif} hanya menghidupkan komponen bertanda
+          \texttt{data-pulau}, dan sisanya dibiarkan sebagai HTML kiriman
+          server.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh terukur:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Pada 200 buku: penuh menghidupkan 403 bagian dalam 1,50 ms,
+          selektif dua bagian dalam 0,50 ms.
+    \item Pada 2.000 buku: penuh menghidupkan 4.003 bagian dalam 7,10 ms,
+          selektif tetap dua bagian dalam 0,80 ms.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Jangkauan Hidrasi pada Satu Halaman}}
+  \vspace{2pt}
+  {\small Halaman yang sama digambar dua kali. Kotak oranye berarti
+  dihidupkan skrip di browser, kotak biru tetap HTML kiriman server.}
   \vspace{4pt}
   \centering
   \begin{tikzpicture}[
@@ -425,7 +640,11 @@ function hidrasiPenuh() {
 \end{frame}
 
 \begin{frame}{{\Large Biaya Hidrasi, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Halaman yang sama dilayani pada tiga besar katalog, lalu
+  mengukur dirinya sendiri dengan \texttt{performance.now()} sejak skrip
+  mulai sampai bagian terakhir dihidupkan.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylllll}
@@ -474,6 +693,43 @@ function hidrasiPenuh() {
   \Huge{\textbf{Application Shell dan Routing}}
 \end{frame}
 
+\begin{frame}{{\Large Application Shell, Wilayah, dan Fragmen}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Application shell}} adalah kerangka halaman yang
+          dikirim sekali dan tidak dimuat ulang: judul, navigasi, dan
+          gayanya.
+    \item \textbf{Wilayah} adalah satu bagian di dalam kerangka itu yang
+          isinya diganti tiap kali pengguna berpindah halaman.
+    \item \textbf{Fragmen} adalah potongan HTML berisi isi wilayah saja,
+          sedangkan \textbf{dokumen} adalah halaman utuh beserta
+          kerangkanya.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Berpindah lewat fragmen berarti mengganti isi wilayah saja. Satu
+  buku misalnya, fragmennya 217 byte, dan dokumennya 1.071 byte.}
+\end{frame}
+
+\begin{frame}{{\Large Routing Itu Apa}}
+  \vspace{10pt}
+  \textbf{\textit{Routing}} adalah aturan yang menentukan isi mana yang
+  tampil untuk tiap alamat. Di dalam kerangka aplikasi, aturan itu
+  dijalankan skrip di browser, sehingga alamat berganti tanpa dokumennya
+  dimuat ulang.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Mengklik judul buku mengganti isi wilayah dengan fragmen
+          \texttt{/fragmen/buku/3} sebesar 217 byte, dan alamat di bilah
+          atas berubah menjadi \texttt{/kerangka/buku/3}.
+    \item Menekan tombol kembali browser memulihkan katalog beserta 200
+          barisnya, karena router mencatat riwayat perpindahannya.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Kerangka Tetap, Wilayahnya Diganti}}
   \vspace{4pt}
   \centering
@@ -498,7 +754,11 @@ function hidrasiPenuh() {
 \end{frame}
 
 \begin{frame}{{\Large Dokumen lawan Fragmen, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Empat tujuan diminta dua kali: sekali sebagai dokumen penuh,
+  sekali sebagai fragmen isi wilayah. Kolom terakhir ukuran fragmen
+  dibanding dokumennya.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
@@ -544,6 +804,28 @@ function hidrasiPenuh() {
   \Huge{\textbf{Batas Error dan\\Progressive Enhancement}}
 \end{frame}
 
+\begin{frame}{{\Large Batas Error dan Progressive Enhancement}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Batas \textit{error}} adalah tempat satu kegagalan
+          ditahan, sehingga yang rusak hanya bagian itu dan halaman lain
+          tetap terpakai.
+    \item \textbf{\textit{Progressive enhancement}} berarti halamannya sudah
+          bekerja tanpa JavaScript lebih dahulu, lalu skrip hanya menambah
+          kenyamanannya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh dari demo ini:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Permintaan fragmen yang dijawab 500 ditahan di wilayahnya, dan
+          kerangka halamannya tidak ikut rusak.
+    \item Penyaring adalah \textit{form} \texttt{GET} biasa, sehingga tetap
+          menyaring walaupun skripnya tidak berjalan.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Dua Kegagalan Diperiksa Sekaligus}}
   \vspace{2pt}
 \begin{lstlisting}[language=TypeScript]
@@ -567,7 +849,10 @@ async function muatWilayah(alamat) {
 \end{frame}
 
 \begin{frame}{{\Large Apa yang Tersisa Tanpa Skrip}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Tiap halaman dibuka dua kali, sekali dengan skrip berjalan dan
+  sekali dengan skrip ditolak, lalu barisan katalognya dihitung.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
@@ -591,7 +876,10 @@ async function muatWilayah(alamat) {
 \end{frame}
 
 \begin{frame}{{\Large Aksesibilitas Didapat dari HTML-nya}}
-  \vspace{10pt}
+  \vspace{4pt}
+  {\small Karena yang dikirim HTML sungguhan, bukan kotak kosong yang diisi
+  skrip, sebagian syarat aksesibilitas sudah terpenuhi tanpa kode tambahan.}
+  \vspace{8pt}
   \begin{itemize}
     \item Tombol Tambah adalah \texttt{<button>} sungguhan, sehingga dapat
           dicapai dengan Tab dan ditekan dengan spasi.
@@ -601,6 +889,31 @@ async function muatWilayah(alamat) {
           sehingga dapat dibuka di tab baru walaupun routernya ada.
     \item Wilayah yang isinya berubah ditandai
           \texttt{aria-live="polite"}, agar penggantiannya diberitakan.
+  \end{itemize}
+\end{frame}
+
+\section{Ringkasan}
+
+\begin{frame}{\hfill}
+  \centering
+  \Huge{\textbf{Ringkasan}}
+\end{frame}
+
+\begin{frame}{{\Large Ringkasan}}
+  \vspace{8pt}
+  \begin{itemize}
+    \itemsep=5pt
+    \item Batas komponen yang jelas membuat halaman dapat dihitung, dan
+          yang dapat dihitung dapat diukur biayanya.
+    \item Biaya hidrasi mengikuti jumlah bagian yang dihidupkan, bukan
+          jumlah data yang tampil.
+    \item Memisahkan \textit{server state} dari \textit{client state}
+          menentukan apa yang perlu dikirim ulang, dan data yang terkirim
+          dua kali membesarkan halaman tanpa menambah isinya.
+    \item Kerangka aplikasi memisahkan yang tetap dari yang berganti,
+          dan penghematannya terasa pada tujuan kecil saja.
+    \item Urutan membangunnya yang menentukan: HTML yang sudah berfungsi
+          paling bawah, skrip hanya pada bagian yang memang butuh hidup.
   \end{itemize}
 \end{frame}
 
@@ -744,31 +1057,6 @@ python3 ukur-tanpa-js.py
   {\small Lalu buka \texttt{/kerangka/katalog?blokir\_skrip=1}, saring
   "jaringan", dan bandingkan dengan halaman yang skripnya jalan. Tekan juga
   tautan "Bagian yang gagal", lalu catat navigasinya masih utuh atau tidak.}
-\end{frame}
-
-\section{Ringkasan}
-
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Ringkasan}}
-\end{frame}
-
-\begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
-  \begin{itemize}
-    \item Komponen dan token mengatur kode, bukan biaya. Batas yang jelas
-          membuat halaman dapat dihitung: 403 komponen dan dua pulau.
-    \item Hidrasi penuh menghidupkan 403 komponen dalam 1,50 ms, dan 4.003
-          komponen dalam 7,10 ms. Hidrasi selektif tetap di 0,50 sampai 1,00
-          ms, berapa pun bukunya.
-    \item Selisih yang lebih mudah dirasakan ada di ukuran halaman: 168.679
-          byte tambahan pada 2.000 buku, atau 30 persen lebih besar.
-    \item Kerangka aplikasi memisahkan yang tetap dari yang berganti, tetapi
-          penghematannya tidak selalu besar: fragmen katalog 98,5 persen
-          sebesar dokumennya.
-    \item Urutan membangunnya yang menentukan: HTML yang sudah berfungsi
-          paling bawah, skrip hanya pada bagian yang memang butuh hidup.
-  \end{itemize}
 \end{frame}
 
 \end{document}

@@ -342,6 +342,7 @@ Video masuk ke playlist "Advanced Web Engineering (Rekayasa Web Lanjut)". Tautan
 | CSP | Content Security Policy |
 | CSR | Client-Side Rendering |
 | CSRF | Cross-Site Request Forgery |
+| CSS | Cascading Style Sheets |
 | DNS | Domain Name System |
 | DOM | Document Object Model |
 | DSN | Data Source Name |

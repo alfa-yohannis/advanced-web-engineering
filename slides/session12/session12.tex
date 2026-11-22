@@ -91,7 +91,7 @@
   morestring=[b]"
 }
 
-\title{\Huge Type Safety, Kontrak API,\\ \vspace{10pt} dan Desain Layanan}
+\title{\LARGE Type Safety, Kontrak API,\\ \vspace{10pt} dan Desain Layanan}
 \subtitle{IF140303 - Pengembangan Aplikasi Web}
 \author{\textbf{Alfa Yohannis}}
 
@@ -152,6 +152,26 @@
   sekaligus, dengan satu \textit{gateway} di depannya.}
 \end{frame}
 
+\begin{frame}{{\Large Kasusnya: API Katalog untuk Dua Klien}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item Toko buku kampus membuka API katalognya untuk dua klien, yaitu
+          aplikasi kasir di toko dan aplikasi mahasiswa di telepon.
+          Keduanya ditulis tim yang berbeda dan dirilis pada waktu yang
+          berbeda.
+    \item Satu field pada jawaban API diganti namanya agar lebih tepat.
+          Servernya tetap menjawab 200, tetapi aplikasi kasir yang belum
+          diperbarui berhenti menampilkan harga.
+    \item Pertanyaan yang harus dijawab: bagaimana perubahan seperti itu
+          ketahuan sebelum sampai ke pengguna, dan siapa yang berhak
+          menyatakan bentuk jawaban API itu.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Demonya satu API katalog berisi 48 buku, dilayani dalam dua versi
+  sekaligus, dengan satu \textit{gateway} di depannya.}
+\end{frame}
+
 \section{Kontrak sebagai Source of Truth}
 
 \begin{frame}{\hfill}
@@ -159,8 +179,33 @@
   \Huge{\textbf{Kontrak sebagai Source of Truth}}
 \end{frame}
 
+\begin{frame}{{\Large Kontrak dan Source of Truth Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Kontrak} adalah berkas yang menyebut alamat API-nya,
+          bentuk isi yang diterima, dan bentuk jawaban yang dikirim, dalam
+          format yang dapat dibaca mesin. Demo ini memakai OpenAPI 3.1.
+    \item \textbf{\textit{Source of truth}} berarti satu tempat yang menjadi
+          acuan, dan bagian lain diturunkan dari situ, bukan ditulis ulang
+          dengan tangan.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Tipe TypeScript klien di-\textit{generate} dari kontrak, sehingga
+          tidak ada nama field yang diketik dua kali.
+    \item Validasi di server membaca skema dari kontrak yang sama, sehingga
+          aturannya tidak hidup di dua tempat.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Satu Kontrak, Empat Pemakaian}}
-  \vspace{4pt}
+  \vspace{2pt}
+  {\small Satu berkas kontrak menurunkan empat hal sekaligus, dan tidak ada
+  satu pun di antaranya yang ditulis ulang dengan tangan.}
+  \vspace{6pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
@@ -170,7 +215,7 @@
   ]
     \node[kotak, fill=praditagreen!15, minimum height=1.0cm] (kontrak) at (0,0) {kontrak.json\\{\tiny\mdseries OpenAPI 3.1, 5 skema}};
     \node[kotak, fill=orange!12] (tipe) at (5.0,1.6) {Tipe TypeScript\\{\tiny\mdseries 50 baris, di-generate}};
-    \node[kotak, fill=blue!8] (validasi) at (5.0,0.5) {Validasi di batas\\{\tiny\mdseries jsonschema}};
+    \node[kotak, fill=blue!8] (validasi) at (5.0,0.5) {Boundary validation\\{\tiny\mdseries jsonschema}};
     \node[kotak, fill=blue!8] (uji) at (5.0,-0.6) {Uji kontrak\\{\tiny\mdseries \textit{response} server}};
     \node[kotak, fill=gray!35] (diff) at (5.0,-1.7) {Beda versi\\{\tiny\mdseries aman atau merusak}};
 
@@ -186,6 +231,9 @@
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Dua Baris yang Menentukan Perilakunya}}
+  \vspace{2pt}
+  {\small Potongan kontraknya, yaitu skema \texttt{PesananBaru} yang
+  menyatakan bentuk isi permintaan pemesanan.}
   \vspace{2pt}
 \begin{lstlisting}[language=json]
       "PesananBaru": {
@@ -203,14 +251,39 @@
   \texttt{additionalProperties: false} menolak field yang tidak disebutkan.}
 \end{frame}
 
-\section{Validasi di Batas Sistem}
+\section{Boundary Validation}
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Validasi di Batas Sistem}}
+  \Huge{\textbf{Boundary Validation}}
+\end{frame}
+
+\begin{frame}{{\Large Boundary Validation Itu Apa}}
+  \vspace{10pt}
+  \textbf{Batas sistem} adalah garis antara dunia luar dan bagian dalam
+  program, yaitu tempat data asing pertama kali masuk. Pada API, batas itu
+  penangan HTTP-nya.
+
+  \vspace{6pt}
+  \textbf{\textit{Boundary validation}} berarti memeriksa isi permintaan
+  tepat di garis itu, sekali, sebelum kode bisnisnya menyentuhnya. Yang
+  lolos boleh dianggap berbentuk pasti.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Permintaan tanpa field wajib \texttt{id\_buku} ditolak, dan
+          penolakannya menyebut field yang hilang itu.
+    \item Permintaan dengan field asing \texttt{catatan} ikut ditolak, bukan
+          diabaikan, sehingga salah tulis nama field ketahuan seketika.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Satu Pemeriksaan di Pintu Masuk}}
+  \vspace{2pt}
+  {\small Fungsi ini dipanggil pada tiap permintaan pemesanan, sebelum kode
+  bisnisnya berjalan.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def periksa_isi(versi, isi):
@@ -227,7 +300,11 @@ def periksa_isi(versi, isi):
 \end{frame}
 
 \begin{frame}{{\Large Lima Isi Permintaan, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Lima isi dikirim ke alamat pemesanan yang sama, lalu jawabannya
+  dicatat apa adanya. Status 201 berarti pesanan dibuat, dan 422 berarti
+  isinya tidak sesuai kontrak.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yll}
@@ -259,8 +336,31 @@ def periksa_isi(versi, isi):
   \Huge{\textbf{Tipe Hasil Generate}}
 \end{frame}
 
+\begin{frame}{{\Large Tipe Hasil Generate Itu Apa}}
+  \vspace{12pt}
+  \textbf{Tipe hasil \textit{generate}} adalah deklarasi tipe di klien yang
+  dibuat mesin dari kontrak, bukan diketik ulang dengan tangan. Nama field,
+  mana yang wajib, dan daftar nilai yang sah semuanya datang dari kontrak.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Tipe \texttt{Pesanan} di klien lahir dari skema \texttt{Pesanan} di
+          kontrak, lengkap dengan daftar nilai \texttt{status} yang
+          diperbolehkan.
+    \item Ketika kontrak versi 2 mengganti nama satu field, tipe hasil
+          \textit{generate} ikut berganti, dan klien lama ditolak
+          \textit{compiler} sebelum programnya dijalankan.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Runtime lawan Compile-Time}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small \textit{Runtime} berarti saat program sedang melayani
+  permintaan, dan \textit{compile-time} saat kodenya diperiksa sebelum
+  dijalankan. Keduanya sering dikira saling menggantikan.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{lYY}
@@ -285,6 +385,9 @@ def periksa_isi(versi, isi):
 
 \begin{frame}[fragile]{{\Large Tipe dari Kontrak, Bukan dari Tangan}}
   \vspace{2pt}
+  {\small Kedua tipe ini keluaran \textit{generator}, bukan ketikan
+  tangan.}
+  \vspace{2pt}
 \begin{lstlisting}[language=TypeScript]
 export interface HalamanBuku {
   item: Buku[];
@@ -308,6 +411,9 @@ export interface Pesanan {
 
 \begin{frame}[fragile]{{\Large Perubahan Kontrak Tertangkap Compiler}}
   \vspace{2pt}
+  {\small Klien lama dijalankan terhadap tipe hasil \textit{generate} dari
+  kontrak versi 2, lalu \textit{compiler} TypeScript diminta memeriksanya.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 ../chapter06/node_modules/.bin/tsc --noEmit --strict --ignoreConfig \
   pakai-tipe-salah.ts
@@ -327,6 +433,28 @@ export interface Pesanan {
 \begin{frame}{\hfill}
   \centering
   \Huge{\textbf{Model Error, Pagination,\\dan Filtering}}
+\end{frame}
+
+\begin{frame}{{\Large Model Error, Pagination, dan Filtering}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Model \textit{error}} adalah satu bentuk jawaban yang
+          dipakai seluruh alamat ketika permintaan ditolak, sehingga klien
+          tidak perlu menebak bentuknya per alamat.
+    \item \textbf{\textit{Pagination}} memotong daftar panjang menjadi
+          halaman, dan \textbf{\textit{filtering}} menyaring isinya menurut
+          parameter yang disebut kontrak.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Isi yang tidak sesuai dan jatah laju yang habis dijawab dengan
+          bentuk yang sama, hanya berbeda \texttt{type} dan \texttt{status}.
+    \item Permintaan \texttt{?per\_halaman=99} ditolak karena kontraknya
+          membatasi 50, dan batas itu tertulis di kontrak, bukan di kode.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Satu Bentuk Error untuk Semua Alamat}}
@@ -353,7 +481,31 @@ export interface Pesanan {
   \Huge{\textbf{Idempotency}}
 \end{frame}
 
+\begin{frame}{{\Large Idempotency Itu Apa}}
+  \vspace{12pt}
+  \textbf{\textit{Idempotency}} berarti mengirim permintaan yang sama
+  berkali-kali menghasilkan keadaan yang sama dengan mengirimnya sekali.
+  Pada demo ini klien menyertakan \texttt{Idempotency-Key}, dan server
+  memakai kunci itu untuk mengenali pengiriman ulang.
+
+  \vspace{10pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=6pt
+    \item Tombol Pesan tertekan dua kali karena jaringannya lambat, dan yang
+          tercatat tetap satu pesanan.
+    \item Klien mengulang permintaan sesudah \textit{timeout}, padahal
+          server sudah menerimanya, dan jawabannya pesanan yang sama.
+  \end{enumerate}
+  \vspace{6pt}
+  {\small Ketiga keadaannya diuji pada server yang berjalan di slide
+  sesudah ini.}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Satu Kunci, Satu Pesanan}}
+  \vspace{2pt}
+  {\small Bagian penanganan pemesanan di server: kuncinya dicari lebih
+  dahulu, lalu sidik isinya dibandingkan dengan yang tersimpan.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
   sidik = json.dumps(isi, sort_keys=True)
@@ -370,7 +522,12 @@ export interface Pesanan {
 \end{frame}
 
 \begin{frame}{{\Large Tiga Permintaan, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Tiga permintaan pemesanan dikirim berurutan ke server yang
+  sama, dengan \texttt{Idempotency-Key} dan isi yang sengaja dibedakan.
+  Status 201 berarti pesanan baru dibuat, 200 berarti pesanan lama
+  dikembalikan, dan 409 berarti kuncinya dipakai untuk isi yang lain.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yll}
@@ -398,8 +555,35 @@ export interface Pesanan {
   \Huge{\textbf{Kompatibilitas dan Versioning}}
 \end{frame}
 
+\begin{frame}{{\Large Kompatibilitas dan Versioning Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item Perubahan \textbf{aman} adalah perubahan yang membiarkan klien
+          lama tetap berjalan. Perubahan \textbf{merusak} membuat klien lama
+          berhenti berjalan, walaupun servernya tidak melaporkan kesalahan
+          apa pun.
+    \item \textbf{\textit{Versioning}} berarti menaruh perubahan yang
+          merusak di alamat versi baru, sehingga klien lama tetap dilayani
+          versi lamanya sampai sempat diperbarui.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Menambah field opsional aman, karena klien lama cukup
+          mengabaikannya.
+    \item Mengganti nama field merusak, karena klien lama mencari nama yang
+          sudah tidak ada.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Lima Perubahan, Dinamai Mesin}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Alat pembanding membaca kedua kontrak, lalu menamai tiap
+  perubahan aman atau merusak. Penilaiannya dari bentuk skemanya, bukan dari
+  niat penulisnya.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yl}
@@ -424,7 +608,11 @@ export interface Pesanan {
 \end{frame}
 
 \begin{frame}{{\Large Server Menjawab 200, Klien Tetap Rusak}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Klien v1 adalah program yang tipenya di-\textit{generate} dari
+  kontrak v1, dan klien v2 dari kontrak v2. Keduanya diarahkan ke kedua
+  versi API yang berjalan bersamaan.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yll}
@@ -454,9 +642,38 @@ export interface Pesanan {
   \Huge{\textbf{Rate Limiting dan API Gateway}}
 \end{frame}
 
+\begin{frame}{{\Large Rate Limiting, Token Bucket, dan Gateway}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Rate limiting}} membatasi berapa permintaan yang
+          boleh dilayani tiap klien dalam satu satuan waktu.
+    \item \textbf{\textit{Token bucket}} adalah cara menghitungnya: tiap
+          klien punya \textit{bucket} token, satu permintaan memakai satu
+          token, dan isinya pulih dengan laju tetap.
+    \item \textbf{\textit{Gateway}} adalah satu pintu di depan aplikasi
+          yang menegakkan aturan itu.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Lonjakan 30 permintaan dilayani selama tokennya ada, sisanya
+          ditolak 429 beserta \texttt{Retry-After}.
+    \item Klien lain punya \textit{bucket} sendiri, jadi satu klien rakus
+          tidak menghabiskan jatah yang lain.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Token Bucket di Depan Aplikasi}}
-  \vspace{4pt}
+  \vspace{2pt}
+  {\small Jalan satu permintaan pada demo ini: klien tidak pernah
+  menyentuh aplikasinya langsung, melainkan lewat \textit{gateway} yang
+  memegang jatah tiap klien.}
+
+  \vspace{14pt}
   \centering
+  \resizebox{0.95\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\scriptsize,
     kotak/.style={draw, rounded corners, minimum height=0.85cm,
@@ -471,15 +688,21 @@ export interface Pesanan {
     \draw[panah] (klien) -- (bucket);
     \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, above, pos=0.75] {token ada} (aplikasi.west);
     \draw[panah] (bucket.east) -- ++(0.3,0) |- node[font=\tiny, below, pos=0.75] {token habis} (tolak.west);
-  \end{tikzpicture}
+  \end{tikzpicture}}
 
-  \vspace{2pt}
+  \vspace{8pt}
+  \raggedright
   {\small Analoginya kupon fotokopi: jatahnya diisi berkala, boleh dipakai
   sekaligus, dan begitu habis harus menunggu pengisian berikutnya.}
 \end{frame}
 
 \begin{frame}{{\Large Angkanya Terhitung Sebelum Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Tiga lonjakan dikirim ke \textit{gateway} yang
+  \textit{bucket}-nya berisi 20 token dan terisi 5 token per detik. Kolom
+  200 jumlah yang dilayani, 429 jumlah yang ditolak, \texttt{Retry-After}
+  saran menunggu dari server, dan Lama waktu seluruh lonjakan.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
@@ -507,15 +730,38 @@ export interface Pesanan {
   \Huge{\textbf{Gaya API: REST, GraphQL, dan RPC}}
 \end{frame}
 
+\begin{frame}{{\Large REST, GraphQL, dan RPC Itu Apa}}
+  \vspace{8pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Representational State Transfer (REST)}: tiap benda
+          yang dikelola API punya alamatnya sendiri, dan yang dikerjakan
+          ditentukan metode HyperText Transfer Protocol (HTTP)-nya. Contoh:
+          \texttt{GET /v1/buku/3} membaca buku nomor 3, dan
+          \texttt{POST /v1/pesanan} membuat pesanan baru.
+    \item \textbf{GraphQL}: alamatnya cuma satu, dan klien mengirim
+          \textit{query} yang menyebut field yang dibutuhkannya. Contoh:
+          satu permintaan meminta judul dan harga saja, lalu jawabannya
+          hanya berisi kedua field itu.
+    \item \textbf{Remote Procedure Call (RPC)}: klien memanggil fungsi
+          milik layanan lain seolah
+          fungsi itu ada di tempatnya sendiri. Contoh:
+          \texttt{HitungOngkir(berat, tujuan)}, yang namanya memang nama
+          fungsi, bukan alamat benda.
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{{\Large Tiga Gaya dan Tradeoff-nya}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Lima hal yang membedakan ketiga gaya tadi, dibaca per kolom.}
+  \vspace{4pt}
   \centering
-  {\footnotesize
+  {\scriptsize
   \begin{tabularx}{\textwidth}{lYYY}
     \hline
     \textbf{Hal} & \textbf{REST} & \textbf{GraphQL} & \textbf{RPC} \\
     \hline
-    Bentuk & sumber daya beralamat & satu alamat, \textit{query} klien & daftar fungsi \\
+    Bentuk & \textit{resource} beralamat & satu alamat, \textit{query} klien & daftar fungsi \\
     \hline
     Kontrak & OpenAPI & skema GraphQL & \textit{protocol buffer} \\
     \hline
@@ -528,11 +774,34 @@ export interface Pesanan {
   \end{tabularx}}
 
   \vspace{6pt}
-  {\small RPC adalah Remote Procedure Call, dan baris Cache HyperText
-  Transfer Protocol (HTTP) menyebut cache bawaan protokolnya. Pilihan gayanya
-  jarang menjadi penentu mutu API: yang menentukan sama pada ketiganya, yaitu
-  kontrak yang dapat dibaca mesin, bentuk \textit{error} yang seragam, batas
-  laju yang jelas, dan perubahan versi yang tidak diam-diam.}
+  {\small Kolom Cache menyebut \textit{cache} bawaan protokolnya.
+  Pilihan gayanya jarang menentukan mutu API, dan yang menentukan sama pada
+  ketiganya.}
+\end{frame}
+
+\section{Ringkasan}
+
+\begin{frame}{\hfill}
+  \centering
+  \Huge{\textbf{Ringkasan}}
+\end{frame}
+
+\begin{frame}{{\Large Ringkasan}}
+  \vspace{8pt}
+  \begin{itemize}
+    \itemsep=6pt
+    \item Kontrak yang dapat dibaca mesin memindahkan kesepakatan API
+          dari ingatan penulisnya ke satu berkas, dan tipe serta validasinya
+          diturunkan dari berkas itu.
+    \item Validasi \textit{runtime} menjaga data yang tiba, pemeriksaan
+          \textit{compile-time} menjaga kode yang ditulis, dan keduanya
+          menangkap kesalahan yang berbeda.
+    \item \textit{Idempotency} mengubah pengiriman ulang menjadi hal
+          biasa, bukan menjadi pesanan ganda.
+    \item Kompatibilitas dapat diperiksa mesin. Server yang menjawab dengan
+          status berhasil belum berarti kesepakatannya utuh.
+    \item Batas laju ditegakkan di satu pintu di depan aplikasinya.
+  \end{itemize}
 \end{frame}
 
 \section{Persiapan Latihan}
@@ -543,6 +812,9 @@ export interface Pesanan {
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Venv dan Dua Layanan}}
+  \vspace{2pt}
+  {\small Seluruh latihan bab ini memakai dua proses yang menyala
+  bersamaan, yaitu aplikasi dan \textit{gateway} di depannya.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 cd sources/chapter12
@@ -570,6 +842,10 @@ python3 gateway.py &
 
 \begin{frame}[fragile]{{\Large Meng-generate lalu Memeriksanya}}
   \vspace{2pt}
+  {\small Latihan 1 membuktikan tipe klien benar-benar lahir dari kontrak:
+  tipenya di-\textit{generate}, lalu klien yang memakai field lama ditolak
+  \textit{compiler}.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 buat_tipe.py kontrak.json tipe-katalog.ts
 python3 buat_tipe.py kontrak-v2.json tipe-katalog-v2.ts
@@ -592,6 +868,10 @@ python3 buat_tipe.py kontrak-v2.json tipe-katalog-v2.ts
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Sebelas Baris Hasil Pengujian}}
+  \vspace{2pt}
+  {\small Latihan 2 membuktikan dua hal sekaligus: isi yang menyimpang
+  ditolak di pintu masuk, dan pengiriman ulang dengan kunci yang sama tidak
+  membuat pesanan kedua.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 uji-kontrak.py
@@ -617,6 +897,9 @@ python3 uji-kontrak.py
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Kontrak Dibandingkan lalu Diuji}}
+  \vspace{2pt}
+  {\small Latihan 3 membuktikan perubahan yang merusak dapat dinamai mesin,
+  lalu akibatnya diperiksa pada server yang berjalan.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 uji-kompatibilitas.py
@@ -644,6 +927,10 @@ python3 uji-kompatibilitas.py
 
 \begin{frame}[fragile]{{\Large Mengukur Lonjakan dan Isi Ulang}}
   \vspace{2pt}
+  {\small Latihan 4 membuktikan jatah laju bekerja seperti hitungannya:
+  lonjakan dilayani sebanyak isi \textit{bucket}, lalu pulih menurut laju
+  pengisiannya.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 ukur-gateway.py
 
@@ -657,32 +944,6 @@ python3 ukur-gateway.py
   {\small Hitung sendiri angka tahap kedua dari lama menunggu dan laju
   pengisiannya, lalu ubah \texttt{KAPASITAS\_BUCKET} menjadi 5 dan ukur
   sekali lagi.}
-\end{frame}
-
-\section{Ringkasan}
-
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Ringkasan}}
-\end{frame}
-
-\begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
-  \begin{itemize}
-    \item Satu dokumen OpenAPI berisi 5 skema dan 2 jalur dipakai empat kali:
-          50 baris tipe, validasi isi, validasi \textit{response}, dan perbandingan
-          versi.
-    \item Validasi \textit{runtime} menolak 4 dari 5 isi yang diuji dengan
-          422. Pemeriksaan \textit{compile-time} menolak klien yang membaca
-          field lama dengan TS2339.
-    \item Idempotensi mengubah pengiriman ulang menjadi hal biasa: kunci sama
-          dan isi sama dijawab 200 beserta pesanan yang sudah ada, kunci sama
-          dan isi beda dijawab 409.
-    \item Kompatibilitas dapat diperiksa mesin. Klien v1 membaca \textit{response} v2
-          dengan status 200 tetapi gagal memakainya.
-    \item \textit{Token bucket} melayani 20 lalu menolak 10, dan menunggu 2
-          detik memulihkan tepat 10 token.
-  \end{itemize}
 \end{frame}
 
 \end{document}

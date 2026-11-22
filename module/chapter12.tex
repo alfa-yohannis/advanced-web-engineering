@@ -49,7 +49,7 @@ pada demo bab ini.
   ]
     \node[kotak, fill=praditagreen!15, minimum height=1.0cm] (kontrak) at (0,0) {kontrak.json\\{\tiny\mdseries OpenAPI 3.1, 5 skema}};
     \node[kotak, fill=orange!12] (tipe) at (5.0,1.6) {Tipe TypeScript\\{\tiny\mdseries 50 baris, di-generate}};
-    \node[kotak, fill=blue!8] (validasi) at (5.0,0.5) {Validasi di batas\\{\tiny\mdseries jsonschema}};
+    \node[kotak, fill=blue!8] (validasi) at (5.0,0.5) {Boundary validation\\{\tiny\mdseries jsonschema}};
     \node[kotak, fill=blue!8] (uji) at (5.0,-0.6) {Uji kontrak\\{\tiny\mdseries \textit{response} server}};
     \node[kotak, fill=gray!35] (diff) at (5.0,-1.7) {Beda versi\\{\tiny\mdseries aman atau merusak}};
 
@@ -81,9 +81,9 @@ tidak disebutkan.
       },
 \end{lstlisting}
 
-\section{Validasi di Batas Sistem}
+\section{Boundary Validation}
 
-Validasi di batas sistem berarti satu pemeriksaan di pintu masuk, bukan
+\textit{Boundary validation} berarti satu pemeriksaan di pintu masuk, bukan
 pemeriksaan yang diulang di tiap fungsi. Isi permintaan diperiksa terhadap
 skema di kontrak, dan sesudah lolos, kode di belakangnya boleh
 memperlakukannya sebagai data yang bentuknya sudah pasti.
@@ -92,11 +92,11 @@ Listing \ref{lst:validasi12} memperlihatkan seluruh validasinya. Panjangnya
 delapan baris, karena aturannya tidak ditulis di sana, melainkan dibaca dari
 kontrak.
 
-\begin{lstlisting}[style=PythonStyle, caption={Validasi di batas sistem memakai skema dari kontrak, tersedia di \berkas{sources/chapter12/aplikasi.py}}, label={lst:validasi12}]
+\begin{lstlisting}[style=PythonStyle, caption={\textit{Boundary validation} memakai skema dari kontrak, tersedia di \berkas{sources/chapter12/aplikasi.py}}, label={lst:validasi12}]
 def periksa_isi(versi, isi):
   """Memvalidasi isi permintaan terhadap skema PesananBaru di kontrak.
 
-  Inilah validasi di batas sistem: satu pemeriksaan di pintu masuk, memakai
+  Inilah boundary validation: satu pemeriksaan di pintu masuk, memakai
   skema yang sama dengan yang dipakai meng-generate tipe kliennya.
   """
   try:
@@ -451,7 +451,7 @@ untuk satu jenis klien dan boleh menggabungkan beberapa \textit{response} menjad
 \section{Gaya API: REST, GraphQL, dan RPC}
 
 Tiga gaya API dipakai luas, dan ketiganya menjawab pertanyaan yang sama
-dengan cara berbeda. REST menyusun API sebagai kumpulan sumber daya beralamat
+dengan cara berbeda. REST menyusun API sebagai kumpulan \textit{resource} beralamat
 sendiri, dengan metode HyperText Transfer Protocol (HTTP) sebagai kata kerjanya \cite{fielding2000rest}.
 GraphQL menyediakan satu alamat, dan kliennya yang menyebutkan field apa saja
 yang diinginkan \cite{graphql-spec}. RPC (Remote Procedure Call) memandang
@@ -469,7 +469,7 @@ menentukan pilihan.
     \hline
     \textbf{Hal} & \textbf{REST} & \textbf{GraphQL} & \textbf{RPC} \\
     \hline
-    Bentuk & sumber daya beralamat & satu alamat, \textit{query} klien & daftar fungsi \\
+    Bentuk & \textit{resource} beralamat & satu alamat, \textit{query} klien & daftar fungsi \\
     \hline
     Kontrak & OpenAPI & skema GraphQL & \textit{protocol buffer} \\
     \hline

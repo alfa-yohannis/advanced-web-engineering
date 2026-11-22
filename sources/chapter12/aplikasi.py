@@ -134,7 +134,7 @@ def render_halaman(versi, query):
 def periksa_isi(versi, isi):
   """Memvalidasi isi permintaan terhadap skema PesananBaru di kontrak.
 
-  Inilah validasi di batas sistem: satu pemeriksaan di pintu masuk, memakai
+  Inilah boundary validation: satu pemeriksaan di pintu masuk, memakai
   skema yang sama dengan yang dipakai meng-generate tipe kliennya.
   """
   try:

@@ -44,24 +44,32 @@ katalog tersebut.
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
-    kotak/.style={draw, rounded corners, minimum height=0.8cm,
-                  minimum width=2.1cm, align=center, font=\scriptsize\bfseries},
-    panah/.style={-{Stealth[length=2mm]}, thick}
+    kotak/.style={draw, rounded corners, minimum height=0.85cm,
+                  minimum width=2.2cm, align=center,
+                  font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick},
+    keterangan/.style={font=\tiny, gray, inner sep=1pt, fill=white}
   ]
-    \node[kotak, fill=praditagreen!15] (halaman) at (0,2.1) {tata\_letak\\{\tiny\mdseries kerangka halaman}};
-    \node[kotak, fill=orange!12] (penyaring) at (-3.4,0.9) {penyaring\\{\tiny\mdseries pulau}};
-    \node[kotak, fill=orange!12] (keranjang) at (-0.9,0.9) {keranjang\\{\tiny\mdseries pulau}};
-    \node[kotak, fill=blue!8] (daftar) at (2.4,0.9) {daftar\_buku\\{\tiny\mdseries 1 buah}};
-    \node[kotak, fill=blue!8] (kartu) at (2.4,-0.4) {kartu\_buku\\{\tiny\mdseries 200 buah}};
-    \node[kotak, fill=blue!8] (tombol) at (2.4,-1.7) {tombol Tambah\\{\tiny\mdseries 200 buah}};
+    \node[kotak, fill=praditagreen!15] (halaman) at (0,2.0)
+      {tata\_letak\\{\tiny\mdseries kerangka halaman}};
+    \node[kotak, fill=orange!12] (penyaring) at (-3.6,0.7)
+      {penyaring\\{\tiny\mdseries pulau}};
+    \node[kotak, fill=orange!12] (keranjang) at (-1.2,0.7)
+      {keranjang\\{\tiny\mdseries pulau}};
+    \node[kotak, fill=blue!8] (daftar) at (2.0,0.7)
+      {daftar\_buku\\{\tiny\mdseries 1 buah}};
+    \node[kotak, fill=blue!8] (kartu) at (2.0,-0.6)
+      {kartu\_buku\\{\tiny\mdseries 200 buah}};
+    \node[kotak, fill=blue!8] (tombol) at (2.0,-1.9)
+      {tombol Tambah\\{\tiny\mdseries 200 buah}};
 
-    \draw[panah] (halaman) -| (penyaring);
-    \draw[panah] (halaman) -| (keranjang);
-    \draw[panah] (halaman) -| (daftar);
-    \draw[panah] (daftar) -- (kartu);
-    \draw[panah] (kartu) -- (tombol);
-    \node[font=\tiny, gray, anchor=west] at (3.6,-0.4) {menerima satu buku};
-    \node[font=\tiny, gray, anchor=west] at (3.6,0.9) {menerima daftar buku};
+    \coordinate (cabang) at (0,1.35);
+    \draw[panah] (halaman.south) -- (cabang) -| (penyaring.north);
+    \draw[panah] (cabang) -| (keranjang.north);
+    \draw[panah] (cabang) -| (daftar.north)
+      node[keterangan, pos=0.45, above] {daftar buku};
+    \draw[panah] (daftar) -- node[keterangan, left] {satu buku} (kartu);
+    \draw[panah] (kartu) -- node[keterangan, left] {satu buku} (tombol);
   \end{tikzpicture}
   \caption{Susunan komponen halaman katalog pada halaman berisi 200 buku}
   \label{fig:komposisi}
