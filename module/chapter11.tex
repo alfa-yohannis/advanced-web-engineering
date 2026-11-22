@@ -75,6 +75,20 @@ katalog tersebut.
   \label{fig:komposisi}
 \end{figure}
 
+Dua kotak pada gambar itu ditandai pulau. \textit{Pulau} adalah komponen
+yang masih membutuhkan JavaScript di browser sesudah HTML-nya tampil,
+sedangkan sisanya cukup dikirim sebagai HTML dan tidak dihidupkan sama
+sekali \cite{astro-islands}. Pada halaman katalog ini pulaunya dua, yaitu
+penyaring yang menanggapi ketikan dan keranjang yang menanggapi klik.
+
+Server menandai keduanya ketika menulis HTML-nya, lewat dua atribut yang
+berbeda. Atribut \texttt{data-komponen} ditempelkan ke tiap komponen,
+sehingga skrip hidrasi penuh dapat mengumpulkan seluruhnya dengan satu
+pemanggilan \texttt{querySelectorAll}. Atribut \texttt{data-pulau} hanya
+ditempelkan ke komponen yang memang perlu hidup, sehingga skrip hidrasi
+selektif mengumpulkan jauh lebih sedikit. Keduanya ditulis server, dan
+karena itu jumlahnya dapat dihitung tanpa menebak susunan halamannya.
+
 Dua contoh ukuran dari susunan tersebut:
 \begin{enumerate}
   \item Pada halaman berisi 200 buku, atribut \texttt{data-komponen} muncul

@@ -21,141 +21,156 @@ hal-hal yang baru ketahuan saat naskah dibaca ulang kalimat demi kalimat.
 5. Ringkasan materi diletakkan sesudah seluruh seksi materi dan sebelum
    bagian persiapan latihan, sehingga bagian latihan berdiri sebagai satu
    blok di akhir.
+6. Ringkasan ditulis konseptual. Angka hasil pengukuran sudah ada di
+   tabelnya, dan mengulangnya di ringkasan menggantikan pesan dengan daftar
+   bilangan.
+7. Sesudah slide tujuan pembelajaran dipasang satu slide kasus: keadaan
+   nyata yang dihadapi, apa yang dirasakan pemakainya, dan pertanyaan yang
+   dijawab pertemuan itu. Kasusnya memakai cerita yang sama di seluruh buku,
+   sehingga tiap bab terbaca sebagai kelanjutan, bukan contoh lepas.
+8. Tiap slide latihan dibuka dengan satu kalimat yang menyebut apa yang
+   dibuktikan latihan tersebut.
 
 ## 2. Istilah dijelaskan sebelum dipakai
 
-6. Tiap istilah penting mendapat satu slide atau satu paragraf definisi
+9. Tiap istilah penting mendapat satu slide atau satu paragraf definisi
    sebelum slide yang memakainya, dengan pola judul "X Itu Apa".
-7. Definisinya menyebut tiga hal: apa barangnya, apa gunanya, dan apa
+10. Definisinya menyebut tiga hal: apa barangnya, apa gunanya, dan apa
    akibatnya bila dipilih.
-8. Nama orang, nama layanan, dan nama data pada contoh hanya boleh dipakai
+11. Tiap definisi diikuti sekurangnya dua contoh yang cukup berbeda, yaitu
+   satu dari demo bab tersebut dan satu dari keadaan yang dikenal pembaca di
+   luar demo.
+12. Dua istilah yang sering disandingkan diberi slide sendiri-sendiri bila
+   masing-masing butuh dua contoh. Satu slide berisi dua definisi sekaligus
+   beserta empat contoh terlalu padat untuk dibaca.
+13. Nama orang, nama layanan, dan nama data pada contoh hanya boleh dipakai
    sesudah diperkenalkan. Penjelasan yang memakai nama dari seksi
    berikutnya ditulis ulang memakai kosakata yang sudah ada di layar atau
    di halaman itu.
-9. Penjelasan satu potongan kode memakai nama yang benar-benar ada di kode
+14. Penjelasan satu potongan kode memakai nama yang benar-benar ada di kode
    tersebut, bukan konsep yang belum terlihat di situ.
 
 ## 3. Singkatan
 
-10. Tiap singkatan dieja penuh pada kemunculan pertama di badan teks bab itu
+15. Tiap singkatan dieja penuh pada kemunculan pertama di badan teks bab itu
    atau deck itu, dengan pola "Kepanjangan (SINGKAT)".
-11. Judul bab, judul seksi, judul slide, dan judul slide pemisah tidak
+16. Judul bab, judul seksi, judul slide, dan judul slide pemisah tidak
     dihitung sebagai kemunculan pertama. Keduanya tetap ditulis pendek.
-12. Nama baku yang memuat singkatan tidak dipecah. "JSON Web Token" tetap
+17. Nama baku yang memuat singkatan tidak dipecah. "JSON Web Token" tetap
     utuh, dan kepanjangan JSON ditulis di kalimat lain pada slide yang sama.
-13. Kepanjangan diulang di slide yang memang menjelaskan istilah itu,
+18. Kepanjangan diulang di slide yang memang menjelaskan istilah itu,
     walaupun sudah pernah ditulis di slide tujuan pembelajaran.
-14. Setiap singkatan baru ditambahkan ke tabel Daftar Singkatan di
+19. Setiap singkatan baru ditambahkan ke tabel Daftar Singkatan di
     `README.md`.
 
 ## 4. Istilah Inggris lawan istilah Indonesia
 
-15. Istilah yang janggal bila diterjemahkan tetap ditulis dalam bahasa
+20. Istilah yang janggal bila diterjemahkan tetap ditulis dalam bahasa
     Inggris dan dicetak miring. Daftar lengkapnya ada di `CLAUDE.md`.
-16. Satu kata Indonesia dapat memetakan ke beberapa istilah Inggris.
+21. Satu kata Indonesia dapat memetakan ke beberapa istilah Inggris.
     Penggantian dikerjakan per makna, bukan per kata. Kata yang sama di bab
     lain, dengan makna lain, dibiarkan.
-17. Kata Indonesia yang memang lazim tetap dipakai: pengguna, peran, izin,
+22. Kata Indonesia yang memang lazim tetap dipakai: pengguna, peran, izin,
     server, browser, klien, data, file.
-18. Istilah yang menunjuk karakter atau tanda baca tetap bahasa Indonesia,
+23. Istilah yang menunjuk karakter atau tanda baca tetap bahasa Indonesia,
     dan disebut jenisnya, misalnya "disambung dengan karakter titik".
-19. Imbuhan bahasa Indonesia pada istilah Inggris ditulis dengan tanda
+24. Imbuhan bahasa Indonesia pada istilah Inggris ditulis dengan tanda
     hubung, misalnya di-*encrypt*.
 
 ## 5. Nama di kode dan keluaran program
 
-20. Nama variabel, fungsi, dan kunci JSON memakai istilah yang sama dengan
+25. Nama variabel, fungsi, dan kunci JSON memakai istilah yang sama dengan
     naskah. Bila naskah memakai *signature*, kode tidak memakai
     `tanda_tangan`.
-21. Bila nama yang berganti ikut tercetak pada keluaran program, programnya
+26. Bila nama yang berganti ikut tercetak pada keluaran program, programnya
     dijalankan ulang, lalu keluaran dan angka di naskah dan slide diperbarui
     dari hasil yang baru. Keluaran lama tidak boleh tertinggal.
-22. Potongan kode di naskah dan slide adalah salinan dari berkas di
+27. Potongan kode di naskah dan slide adalah salinan dari berkas di
     `sources/`. Potongan boleh lebih pendek, tidak boleh berbeda isinya.
-23. Sesudah mengganti nama di kode, jalankan `pyflakes`, periksa panjang
+28. Sesudah mengganti nama di kode, jalankan `pyflakes`, periksa panjang
     baris, dan jalankan ulang alat ukurnya.
 
 ## 6. Contoh
 
-24. Tiap butir yang menjelaskan konsep diberi satu contoh konkret, baik
+29. Tiap butir yang menjelaskan konsep diberi satu contoh konkret, baik
     contoh dari demo bab itu maupun contoh dunia nyata yang dikenal pembaca.
-25. Contoh dunia nyata menyebut siapa pemeran tiap peran dan data apa yang
+30. Contoh dunia nyata menyebut siapa pemeran tiap peran dan data apa yang
     berpindah, bukan hanya nama produknya.
-26. Perbedaan dua konsep yang sering tertukar dibuktikan dengan dua
+31. Perbedaan dua konsep yang sering tertukar dibuktikan dengan dua
     pengukuran yang hasilnya berbeda, bukan dengan definisi yang
     dipertentangkan.
-27. Contoh ditulis dengan angka dan status yang benar-benar terukur.
+32. Contoh ditulis dengan angka dan status yang benar-benar terukur.
 
 ## 7. Kalimat yang akibatnya terbaca
 
-28. Kalimat yang berakhir pada "sehingga" ditulis sampai akibatnya terlihat
+33. Kalimat yang berakhir pada "sehingga" ditulis sampai akibatnya terlihat
     dalam kasus nyata. Kalimat seperti "sehingga tidak menembus batas itu"
     diganti dengan kasus yang menyebut siapa ditolak pada permintaan apa.
-29. Kata ganti "-nya" dan "itu" harus punya satu acuan yang jelas di
+34. Kata ganti "-nya" dan "itu" harus punya satu acuan yang jelas di
     kalimat yang sama atau kalimat sebelumnya. Bila acuannya bisa dua,
     bendanya disebut ulang.
-30. Kata kerja yang berdiri sendiri dilengkapi objeknya. "Juga dapat
+35. Kata kerja yang berdiri sendiri dilengkapi objeknya. "Juga dapat
     menerbitkan" ditulis menjadi "juga dapat membuat token baru atas nama
     siapa pun".
-31. Kalimat penutup yang hanya mengulang isi butir di atasnya dihapus.
-32. Kalimat yang diambil dari komentar kode atau dari naskah lain
+36. Kalimat penutup yang hanya mengulang isi butir di atasnya dihapus.
+37. Kalimat yang diambil dari komentar kode atau dari naskah lain
     dipendekkan dengan hati-hati. Anak kalimat yang memuat alasannya ikut
     dibawa, atau kalimatnya disusun ulang dari awal. Memotong alasannya
     membuat dua pernyataan yang tersisa terbaca saling bertentangan.
-33. Kata bermakna ganda dihindari pada kalimat definisi, misalnya
+38. Kata bermakna ganda dihindari pada kalimat definisi, misalnya
     "memutuskan" yang dapat dibaca sebagai mengambil keputusan atau
     memotong. Dipilih kata yang hanya punya satu arti di konteks itu,
     misalnya "menentukan".
 
 ## 8. Kutipan spesifikasi
 
-34. Rumusan dari spesifikasi dikutip dalam bahasa aslinya, bukan
+39. Rumusan dari spesifikasi dikutip dalam bahasa aslinya, bukan
     diparafrasekan, ketika rumusan itu menjadi alasan sebuah keputusan
     rancangan.
-35. Kutipan diambil dari dokumen resminya dan diperiksa langsung, bukan
+40. Kutipan diambil dari dokumen resminya dan diperiksa langsung, bukan
     dari ingatan atau dari blog. Nomor RFC dan judulnya ikut diverifikasi.
-36. Sumbernya ditambahkan ke `module/references.bib` dan disitasi di
+41. Sumbernya ditambahkan ke `module/references.bib` dan disitasi di
     kalimat yang memakainya. Slide menulis nomor spesifikasinya tanpa
     `\cite`.
 
 ## 9. Gambar dan diagram urutan
 
-37. Alur yang melibatkan tiga pihak atau lebih digambar sebagai diagram
+42. Alur yang melibatkan tiga pihak atau lebih digambar sebagai diagram
     urutan PlantUML, bukan TikZ, karena tata letaknya dihitung sendiri.
-38. Tiap panah diberi nomor urut (1), (2), dan seterusnya, dan nomornya
+43. Tiap panah diberi nomor urut (1), (2), dan seterusnya, dan nomornya
     dipakai ulang di teks penjelasnya.
-39. Label panah ditulis sebagai kata kerja dari sisi pengirimnya, dan
+44. Label panah ditulis sebagai kata kerja dari sisi pengirimnya, dan
     seluruh panah pada satu gambar memakai bentuk yang sama.
-40. Gambar dipasang selebar teks, dan paragraf di bawahnya dibuat rata kiri
+45. Gambar dipasang selebar teks, dan paragraf di bawahnya dibuat rata kiri
     walaupun gambarnya di tengah.
-41. Peran pada gambar diberi keterangan kecil berisi istilah bakunya,
+46. Peran pada gambar diberi keterangan kecil berisi istilah bakunya,
     sehingga istilah Inggrisnya tetap terbaca tanpa mengganggu judul.
 
 ## 10. Tata letak slide
 
-42. Paragraf penjelas memakai ukuran huruf normal. Ukuran kecil hanya untuk
+47. Paragraf penjelas memakai ukuran huruf normal. Ukuran kecil hanya untuk
     keterangan di bawah tabel atau gambar.
-43. Slide yang isinya terlalu sedikit diisi dengan memperbesar daftarnya dan
+48. Slide yang isinya terlalu sedikit diisi dengan memperbesar daftarnya dan
     menambah jarak antarbutir, bukan dengan menambah spasi kosong.
-44. Slide yang isinya terlalu panjang dipecah menjadi dua slide. Potongan
+49. Slide yang isinya terlalu panjang dipecah menjadi dua slide. Potongan
     kode yang panjang boleh dipersingkat, dan keterangannya dipindah ke
     kalimat pengantar.
-45. Kata kunci pada daftar tujuan pembelajaran dicetak tebal.
-46. Nomor slide pada permintaan perbaikan selalu dicocokkan dengan PDF hasil
+50. Kata kunci pada daftar tujuan pembelajaran dicetak tebal.
+51. Nomor slide pada permintaan perbaikan selalu dicocokkan dengan PDF hasil
     build terakhir, karena menambah atau menghapus satu slide menggeser
     seluruh nomor sesudahnya.
 
 ## 11. Pemeriksaan sesudah menyunting
 
-47. Setiap perubahan diikuti build ulang, tanpa menunggu kumpulan
+52. Setiap perubahan diikuti build ulang, tanpa menunggu kumpulan
     perubahan.
-48. Hasil build diperiksa tiga hal: jumlah halaman, galat LaTeX, dan
+53. Hasil build diperiksa tiga hal: jumlah halaman, galat LaTeX, dan
     rujukan atau sitasi yang kosong.
-49. Deck diperiksa luber dengan membaca kotak tiap kata dari
+54. Deck diperiksa luber dengan membaca kotak tiap kata dari
     `pdftotext -bbox`, karena beamer tidak selalu melaporkan isi yang
     melewati tepi bawah.
-50. Slide yang baru ditambah atau diubah tata letaknya diperiksa dengan
+55. Slide yang baru ditambah atau diubah tata letaknya diperiksa dengan
     melihat hasil rendernya, bukan hanya lognya.
-51. Label dan rujukan diperiksa setelah penggantian istilah masal, karena
+56. Label dan rujukan diperiksa setelah penggantian istilah masal, karena
     penggantian dapat mengenai isi `\ref{}` dan `\label{}` dan membuat build
     gagal.
