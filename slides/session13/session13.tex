@@ -167,9 +167,9 @@
 \end{frame}
 
 \begin{frame}{{\Large Tiga Cara Membawa Peristiwa ke Klien}}
-  \vspace{2pt}
-  {\small Arah panahnya yang membedakan ketiganya: siapa yang memulai
-  percakapan, dan berapa sambungan yang dipakai.}
+  \vspace{14pt}
+  {\small Arah panah membedakan ketiganya: siapa yang memulai, dan berapa
+  sambungannya.\par}
   \vspace{4pt}
   \centering
   \begin{tikzpicture}[
@@ -226,9 +226,9 @@
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Satu Sambungan yang Tetap Terbuka}}
-  \vspace{2pt}
-  {\small Bagian server SSE: menunggu peristiwa berikutnya, dan menulis
-  penanda hidup bila tidak ada apa-apa selama jedanya.}
+  \vspace{14pt}
+  {\small Server SSE menunggu peristiwa, dan menulis penanda hidup bila
+  jedanya habis.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
     try:
@@ -245,9 +245,9 @@
         self.wfile.flush()
 \end{lstlisting}
   \vspace{2pt}
-  {\small Baris penanda hidup bukan hiasan: sambungan yang lama menganggur
-  dapat ditutup perantara, dan kliennya baru tahu ketika peristiwa
-  berikutnya tidak pernah tiba.}
+  {\small Penanda hidup bukan hiasan: sambungan yang lama menganggur dapat
+  ditutup perantara, dan klien baru tahu ketika peristiwa berikutnya tidak
+  tiba.}
 \end{frame}
 
 \begin{frame}{{\Large Penentu Pilihan Tidak Ada di Tabel}}
@@ -291,7 +291,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Satu Penerbitan, Banyak Pelanggan}}
-  \vspace{2pt}
+  \vspace{8pt}
   {\small Fungsi penerbitan di server: satu peristiwa dicatat ke riwayat,
   lalu disalin ke antrean tiap pelanggan yang sedang tersambung.}
   \vspace{2pt}
@@ -319,8 +319,8 @@ def terbitkan(isi):
 \end{frame}
 
 \begin{frame}{{\Large Antrean, Worker, dan Webhook Itu Apa}}
-  \vspace{8pt}
-  \begin{itemize}
+  \vspace{14pt}
+  \begin{itemize}\small
     \itemsep=6pt
     \item \textbf{Antrean} adalah tempat menyimpan pekerjaan yang belum
           dikerjakan, sehingga permintaan dapat dijawab lebih dahulu.
@@ -331,7 +331,7 @@ def terbitkan(isi):
   \end{itemize}
   \vspace{6pt}
   Dua contoh:
-  \begin{enumerate}
+  \begin{enumerate}\small
     \itemsep=4pt
     \item Kasir menerima jawaban seketika, sedangkan notifikasinya dikirim
           \textit{worker} beberapa saat kemudian.
@@ -609,7 +609,7 @@ def jeda_backoff(percobaan):
 
 \begin{frame}{{\Large Ringkasan}}
   \vspace{8pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=3pt
     \item Keterlambatan \textit{polling} ditentukan jedanya, bukan
           kecepatan servernya. Satu sambungan yang dibiarkan terbuka

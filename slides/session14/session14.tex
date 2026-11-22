@@ -188,7 +188,7 @@
 \end{frame}
 
 \begin{frame}{{\Large Replika Tanpa State, Satu Basis Data}}
-  \vspace{2pt}
+  \vspace{10pt}
   {\small Susunan demonya: alat ukur menekan penyeimbang, penyeimbang
   membagi ke replika yang isinya sama, dan seluruh replika memakai satu
   basis data tiruan.}
@@ -344,7 +344,7 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Satu Kebutuhan, Dua Bentuk}}
-  \vspace{2pt}
+  \vspace{10pt}
   {\small Kebutuhan yang sama, yaitu modul pesanan menanyakan harga,
   digambar dalam dua bentuk: satu proses, dan dua proses terpisah.}
   \vspace{4pt}
@@ -528,9 +528,9 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Lingkaran Hash}}
-  \vspace{2pt}
+  \vspace{12pt}
   {\small Seluruh kunci dipetakan ke satu lingkaran, dan tiap \textit{node}
-  memegang potongan lingkaran di depannya.}
+  memegang busur di depannya.\par}
   \vspace{4pt}
   \centering
   \begin{tikzpicture}[
@@ -699,7 +699,7 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}{{\Large PWA, Service Worker, dan Offline-First}}
   \vspace{10pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=8pt
     \item \textbf{Progressive Web App (PWA)} adalah aplikasi web yang dapat
           dipasang seperti aplikasi biasa dan tetap berguna saat jaringannya
@@ -712,7 +712,7 @@ def baca_kesukaan(nomor_pengguna):
   \end{itemize}
   \vspace{6pt}
   Dua contoh:
-  \begin{enumerate}
+  \begin{enumerate}\small
     \itemsep=4pt
     \item Kerangka halaman dilayani dari \textit{cache}, sehingga tampil
           walaupun servernya mati.
@@ -751,7 +751,7 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Jaringan Dulu, Copy Bila Gagal}}
-  \vspace{2pt}
+  \vspace{16pt}
   {\small Aturan yang dipakai \textit{service worker} untuk data katalog:
   mencoba jaringan lebih dahulu, dan memakai \textit{copy} tersimpan hanya
   ketika permintaannya gagal.}
@@ -990,7 +990,7 @@ async function jaringanLebihDahulu(permintaan) {
 
 \begin{frame}{{\Large Ringkasan}}
   \vspace{8pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=4pt
     \item Replika menolong hanya sampai bagian yang dipakai bersama penuh.
           Sesudah itu, replika tambahan memindahkan antrean, bukan
