@@ -154,7 +154,7 @@
 
 \begin{frame}{{\Large Kasusnya: API Katalog untuk Dua Klien}}
   \vspace{10pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=8pt
     \item Toko buku kampus membuka API katalognya untuk dua klien, yaitu
           aplikasi kasir di toko dan aplikasi mahasiswa di telepon.
@@ -202,9 +202,9 @@
 \end{frame}
 
 \begin{frame}{{\Large Satu Kontrak, Empat Pemakaian}}
-  \vspace{2pt}
-  {\small Satu berkas kontrak menurunkan empat hal sekaligus, dan tidak ada
-  satu pun di antaranya yang ditulis ulang dengan tangan.}
+  \vspace{10pt}
+  {\small Satu kontrak menurunkan empat hal, tanpa satu pun ditulis ulang
+  dengan tangan.\par}
   \vspace{6pt}
   \centering
   \begin{tikzpicture}[
@@ -264,14 +264,14 @@
   program, yaitu tempat data asing pertama kali masuk. Pada API, batas itu
   penangan HTTP-nya.
 
-  \vspace{6pt}
+  \vspace{3pt}
   \textbf{\textit{Boundary validation}} berarti memeriksa isi permintaan
   tepat di garis itu, sekali, sebelum kode bisnisnya menyentuhnya. Yang
   lolos boleh dianggap berbentuk pasti.
 
-  \vspace{10pt}
+  \vspace{4pt}
   Dua contoh:
-  \begin{enumerate}
+  \begin{enumerate}\small
     \itemsep=6pt
     \item Permintaan tanpa field wajib \texttt{id\_buku} ditolak, dan
           penolakannya menyebut field yang hilang itu.
@@ -388,7 +388,7 @@ def periksa_isi(versi, isi):
   {\small Kedua tipe ini keluaran \textit{generator}, bukan ketikan
   tangan.}
   \vspace{2pt}
-\begin{lstlisting}[language=TypeScript]
+\begin{lstlisting}[language=TypeScript, basicstyle=\ttfamily\tiny]
 export interface HalamanBuku {
   item: Buku[];
   halaman: number;
@@ -642,8 +642,8 @@ export interface Pesanan {
   \Huge{\textbf{Rate Limiting dan API Gateway}}
 \end{frame}
 
-\begin{frame}{{\Large Rate Limiting, Token Bucket, dan Gateway}}
-  \vspace{10pt}
+\begin{frame}{{\Large Rate Limiting, Token Bucket, Gateway}}
+  \vspace{16pt}
   \begin{itemize}
     \itemsep=8pt
     \item \textbf{\textit{Rate limiting}} membatasi berapa permintaan yang
@@ -666,7 +666,7 @@ export interface Pesanan {
 \end{frame}
 
 \begin{frame}{{\Large Token Bucket di Depan Aplikasi}}
-  \vspace{2pt}
+  \vspace{18pt}
   {\small Jalan satu permintaan pada demo ini: klien tidak pernah
   menyentuh aplikasinya langsung, melainkan lewat \textit{gateway} yang
   memegang jatah tiap klien.}
@@ -787,8 +787,8 @@ export interface Pesanan {
 \end{frame}
 
 \begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
-  \begin{itemize}
+  \vspace{12pt}
+  \begin{itemize}\small
     \itemsep=6pt
     \item Kontrak yang dapat dibaca mesin memindahkan kesepakatan API
           dari ingatan penulisnya ke satu berkas, dan tipe serta validasinya
@@ -897,7 +897,7 @@ python3 uji-kontrak.py
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Kontrak Dibandingkan lalu Diuji}}
-  \vspace{2pt}
+  \vspace{12pt}
   {\small Latihan 3 membuktikan perubahan yang merusak dapat dinamai mesin,
   lalu akibatnya diperiksa pada server yang berjalan.}
   \vspace{2pt}

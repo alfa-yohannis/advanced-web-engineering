@@ -125,7 +125,7 @@
 
 \begin{frame}{{\Large Kasusnya: Katalog Toko Buku Kampus}}
   \vspace{10pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=8pt
     \item Toko buku kampus menampilkan katalognya di satu halaman, lengkap
           dengan kotak penyaring judul dan penghitung keranjang.
@@ -287,10 +287,9 @@
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Kartu Buku: Satu Fungsi, Satu Buku}}
-  \vspace{2pt}
-  {\small Komponen terkecil di halaman ini. Fungsinya menerima satu buku,
-  mengembalikan HTML kartunya, dan tidak tahu ada berapa kartu lain di
-  halaman yang sama.}
+  \vspace{10pt}
+  {\small Komponen terkecil: menerima satu buku, lalu mengembalikan HTML
+  kartunya.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def kartu_buku(buku):
@@ -483,9 +482,9 @@ TOKEN = {
   \Huge{\textbf{Server Component dan\\Client Component}}
 \end{frame}
 
-\begin{frame}{{\Large Server Component dan Client Component}}
+\begin{frame}{{\Large Server dan Client Component}}
   \vspace{10pt}
-  \begin{itemize}
+  \begin{itemize}\small
     \itemsep=8pt
     \item \textbf{\textit{Server component}} dijalankan di server, dan yang
           dikirim ke browser hanya hasilnya berupa HTML. Kodenya tidak ikut
@@ -496,7 +495,7 @@ TOKEN = {
   \end{itemize}
   \vspace{8pt}
   Dua contoh dari halaman katalog:
-  \begin{enumerate}
+  \begin{enumerate}\small
     \itemsep=4pt
     \item \texttt{kartu\_buku} dan \texttt{daftar\_buku} cukup sebagai
           \textit{server component}, karena isinya tidak berubah sesudah
@@ -804,7 +803,7 @@ function hidrasiPenuh() {
   \Huge{\textbf{Batas Error dan\\Progressive Enhancement}}
 \end{frame}
 
-\begin{frame}{{\Large Batas Error dan Progressive Enhancement}}
+\begin{frame}{{\Large Batas Error \& Progressive Enhancement}}
   \vspace{10pt}
   \begin{itemize}
     \itemsep=8pt
@@ -900,7 +899,7 @@ async function muatWilayah(alamat) {
 \end{frame}
 
 \begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
+  \vspace{18pt}
   \begin{itemize}
     \itemsep=5pt
     \item Batas komponen yang jelas membuat halaman dapat dihitung, dan
