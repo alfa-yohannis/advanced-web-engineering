@@ -1,0 +1,159 @@
+\ifajar
+  \section{Latihan}
+\else
+  \section{Bab 15: Capstone Project}
+\fi
+
+Seluruh file yang dipakai pada latihan ini tersedia di
+\berkas{sources/chapter15/}, dihitung relatif terhadap akar repositori.
+Latihan ini hanya membutuhkan Git dan Python 3. Skripnya membaca file di
+klon lokal ketiga sistem, tidak menjalankan kode sistem RAG, dan tidak
+mengirim \textit{request} ke layanan mana pun, sehingga sifatnya mengamati.
+
+Uji beban dan uji ketahanan untuk keenam judul hanya dijalankan pada klon
+sendiri di \texttt{127.0.0.1}. Layanan yang \textit{live} hanya diamati
+seperti pengguna biasa, dan sistem milik orang lain hanya dibebani bila
+sudah ada izin tertulis dari pemiliknya.
+
+Angka pada latihan ini tidak bergantung pada komputernya, tetapi pada komit
+tiap repositori. Hasil tiap mahasiswa akan berbeda bila repositorinya sudah
+berubah sejak bab ini ditulis. Yang dilaporkan adalah pola perbandingannya,
+misalnya sistem mana yang belum dapat menyambung aliran, bukan angka
+persisnya.
+
+\ifajar
+  \subsection*{Latihan 1: Keadaan Awal Tiga Sistem dari Kodenya}
+\else
+  \subsection*{Prosedur 1: Keadaan Awal Tiga Sistem dari Kodenya}
+\fi
+
+Latihan ini membuktikan bahwa keadaan awal lima dari enam judul dapat dibaca
+dari kode ketiga sistem tanpa menjalankan model apa pun. Angka itulah yang
+menjadi \textit{benchmark} dasar sebelum satu baris kode pun diubah.
+
+\begin{enumerate}
+  \item Masuk ke \berkas{sources/chapter15/}, lalu aktifkan \textit{virtual
+        environment} di \berkas{sources/.venv}.
+  \item Kloning ketiga repositori ke dalam \berkas{rag/}. Direktori itu
+        sudah dikecualikan \berkas{.gitignore}, sehingga klonnya tidak ikut
+        ter-\textit{commit} ke repositori buku.
+  \item Jalankan \texttt{ukur-permukaan.py} atas ketiganya, lalu simpan
+        keluarannya ke \berkas{rag/keadaan-awal.txt}.
+  \item Catat komit tiap repositori dari baris kedua keluaran, karena angka
+        di bawahnya hanya berlaku untuk komit itu.
+  \item Pilih baris yang berkaitan dengan judul kelompok, lalu buka file
+        sumbernya untuk memastikan hitungannya. Untuk baris \textit{render}
+        ulang, cari \texttt{appendText} di \berkas{web/app.js} tiap sistem.
+\end{enumerate}
+
+Listing~\ref{lst:c15-lat1} memuat perintahnya beserta keluaran nyatanya.
+Perintah itu hanya membaca file, sehingga aman dijalankan berulang kali.
+
+\begin{lstlisting}[language=bash, caption={Mengukur keadaan awal ketiga sistem dari kodenya, tersedia di \berkas{sources/chapter15/README.md}}, label={lst:c15-lat1}]
+cd sources/chapter15
+source ../.venv/bin/activate
+git clone https://github.com/alfa-yohannis/exim.git rag/exim
+git clone https://github.com/alfa-yohannis/djp.git rag/djp
+git clone https://github.com/alfa-yohannis/akreditasi.git rag/akreditasi
+python3 ukur-permukaan.py rag/exim rag/djp rag/akreditasi \
+  | tee rag/keadaan-awal.txt
+
+# Keluarannya:
+# Ukuran                            exim         djp  akreditasi
+# Komit                          94a5fa7     a26baa1     c454e54
+# Modul Python di app/                23          21          19
+# Baris Python di app/              9884        8427        7189
+# Fungsi uji                         510         416         372
+# Rute HTTP                           22          22          20
+# Rute tanpa sesi                      5           5           5
+# Header keamanan dipasang      0 dari 6    0 dari 6    0 dari 6
+# Sink HTML di web/                   24          19          19
+# Render ulang tiap token             ya          ya          ya
+# Aliran dapat disambung              ya          ya       tidak
+# Masa berlaku sesi (jam)             12          12          12
+# Workflow CI                          0           0           0
+# JavaScript (KB)                  234.0       158.9       140.4
+# JavaScript gzip (KB)              68.1        47.1        41.8
+\end{lstlisting}
+
+Tabel~\ref{tab:c15-lat1-contoh} memetakan keluaran itu ke judul yang
+memakainya sebagai keadaan awal. Judul 3 tidak muncul di tabel, karena
+keadaan awalnya berupa TTFT dan \textit{hit ratio} yang hanya dapat diukur
+ketika sistemnya berjalan.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Contoh hasil Latihan 1 yang sudah terisi}
+  \label{tab:c15-lat1-contoh}
+  \begin{tabularx}{\textwidth}{lXlll}
+    \hline
+    \textbf{Judul} & \textbf{Baris keluaran} & \textbf{Exim} & \textbf{DJP} & \textbf{Akreditasi} \\
+    \hline
+    1 & \textit{Render} ulang tiap token & ya & ya & ya \\
+    \hline
+    2 & Aliran dapat disambung & ya & ya & tidak \\
+    \hline
+    4 & \textit{Sink} HTML di \berkas{web/} & 24 & 19 & 19 \\
+    \hline
+    4 & Header keamanan dipasang & 0 dari 6 & 0 dari 6 & 0 dari 6 \\
+    \hline
+    5 & Masa berlaku sesi, jam & 12 & 12 & 12 \\
+    \hline
+    5 & Rute tanpa sesi & 5 & 5 & 5 \\
+    \hline
+    6 & \textit{Workflow} CI & 0 & 0 & 0 \\
+    \hline
+    6 & Fungsi uji & 510 & 416 & 372 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Dua angka pada tabel itu tampak janggal. Pertama, ketiga sistem punya lima
+rute tanpa sesi, angka yang terdengar seperti celah. Kelima rute itu memang
+dimaksudkan terbuka, yaitu halaman depan, \texttt{/api/auth/login},
+\texttt{/api/auth/logout}, \texttt{/api/auth/me}, dan
+\texttt{/api/public/overview}. Rute \texttt{/api/auth/me} terbuka agar browser
+dapat bertanya apakah pengunjungnya sudah masuk, dan rute itu menjawab
+\texttt{signed\_in: false} bagi pengunjung tanpa sesi. Kedua, JavaScript Exim
+berukuran 234,0 kilobyte, jauh di atas DJP dengan 158,9 dan Akreditasi
+dengan 140,4. Pustakanya tidak menyumbang selisih itu, karena marked dan
+DOMPurify ketiganya identik. Sumbernya \berkas{web/i18n.js} sepanjang 1.004
+baris yang hanya dimiliki Exim, sebab Exim melayani tiga bahasa jawaban.
+
+\ifajar
+\begin{table}[!htb]
+  \centering
+  \caption{Lembar isian hasil pengukuran Latihan 1}
+  \label{tab:c15-lat1-hasil}
+  \begin{tabularx}{\textwidth}{lXlll}
+    \hline
+    \textbf{Judul} & \textbf{Baris keluaran} & \textbf{Exim} & \textbf{DJP} & \textbf{Akreditasi} \\
+    \hline
+    Semua & Komit yang diukur & \dots & \dots & \dots \\
+    \hline
+    \dots & \dots & \dots & \dots & \dots \\
+    \hline
+    \dots & \dots & \dots & \dots & \dots \\
+    \hline
+    \dots & \dots & \dots & \dots & \dots \\
+    \hline
+  \end{tabularx}
+\end{table}
+\fi
+
+Pertanyaan analisis:
+\begin{enumerate}
+  \item Exim punya 24 \textit{sink} HyperText Markup Language (HTML), sedangkan DJP dan Akreditasi
+        masing-masing 19. File mana yang menyumbang selisih lima
+        \textit{sink} itu, dan apa artinya bagi jumlah \textit{policy}
+        Trusted Types yang dibutuhkan Judul 4 pada tiap sistem?
+  \item Akreditasi tercatat \texttt{tidak} pada baris aliran dapat
+        disambung, sedangkan Exim dan DJP \texttt{ya}. Bila Judul 2 diukur
+        pada ketiganya, berapa titik awal yang berbeda yang dilaporkan, dan
+        sistem mana yang diharapkan kehilangan paling banyak peristiwa ketika
+        koneksi diputus?
+  \item Rasio JavaScript sesudah gzip terhadap ukuran mentahnya pada Exim
+        adalah 68,1 dibagi 234,0. Hitung rasio yang sama untuk Akreditasi,
+        lalu jelaskan mengapa kedua rasio itu hampir sama, padahal ukuran
+        mentahnya berselisih 93,6 kilobyte.
+\end{enumerate}

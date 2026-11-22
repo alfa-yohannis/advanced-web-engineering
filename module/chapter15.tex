@@ -1,0 +1,1006 @@
+\chapter{Capstone Project}
+
+\ifajar
+\section*{Tujuan Pembelajaran}
+
+\begin{enumerate}
+  \item Menjelaskan jalur satu jawaban pada tiga sistem tanya jawab berbasis
+        \textit{Retrieval-Augmented Generation}, dari pertanyaan di browser
+        sampai token terakhir yang di-\textit{render}, lalu menunjuk bagian
+        yang layak diperbaiki.
+  \item Merumuskan dua \textit{research question} yang dijawab dengan
+        pengukuran, beserta \textit{benchmark} dasar, tandingan, dan batasnya.
+  \item Mengukur keadaan awal ketiga sistem dari kodenya, yaitu tempat kode
+        menulis \textit{markup} mentah ke halaman, header keamanan yang
+        dipasang, dan rute yang terbuka tanpa sesi.
+\end{enumerate}
+\fi
+
+\section{Pendahuluan}
+
+Empat belas bab sebelumnya mengukur aplikasi kecil yang ditulis sendiri dan
+dijalankan di \texttt{127.0.0.1}. Tiap aplikasi dibuat untuk memperlihatkan
+satu gagasan, sehingga kodenya pendek dan bebannya dapat diatur. Sistem yang
+sudah dipakai orang tidak bekerja seperti itu. Kodenya sudah ada lebih dahulu,
+dependensinya tidak dapat dipilih ulang, dan bagian yang paling perlu diubah
+sering justru bagian yang paling sulit disentuh.
+
+Bab ini menutup buku dengan satu proyek atas tiga sistem yang sudah berjalan.
+Ketiganya asisten tanya jawab berbasis Retrieval-Augmented Generation (RAG),
+yaitu Large Language Model (LLM) yang menjawab dari potongan dokumen yang
+lebih dahulu dicari di korpus, lalu menyebut potongan itu sebagai sumbernya
+\cite{lewis2020rag}. Exim menjawab pertanyaan ekspor impor
+\cite{yohannis2026exim}, DJP menjawab pertanyaan perpajakan
+\cite{yohannis2026djp}, dan Akreditasi menjawab pertanyaan akreditasi program
+studi \cite{yohannis2026akreditasi}. Tugasnya memilih satu bagian,
+memperbaikinya dengan teknik dari Bab 2 sampai Bab 14, lalu membuktikan
+perbaikan itu dengan angka.
+
+Luarannya satu makalah untuk jurnal internasional bertingkat Q3 sampai Q4,
+dengan template Sakarya University Journal of Computer and Information
+Sciences (SAUCIS) sebagai contoh sasaran \cite{saucis2026rules}. Rancangan
+pengukurannya mengikuti kaidah eksperimen rekayasa perangkat lunak
+\cite{wohlin2012experimentation}. Penautan tujuan ke ukuran mengikuti
+pendekatan Goal Question Metric (GQM) \cite{basili1994gqm}, dan pelaporannya
+mengikuti pedoman studi kasus \cite{runeson2009case}. Bab ini karena itu
+memuat dua hal, yaitu cara memilih pekerjaan dan cara melaporkannya.
+
+\section{Tiga Sistem RAG yang Dikerjakan}
+
+Ketiga sistem menjawab pertanyaan berbahasa Indonesia dengan sitasi bernomor
+yang menunjuk dokumen sumbernya. Korpusnya berupa halaman situs pemerintah
+dan dokumen institusi yang diambil pada tanggal tertentu, lalu dibuka dalam
+mode baca saja. Servernya ditulis dengan FastAPI di atas Uvicorn, dan
+\textit{frontend}-nya JavaScript tanpa \textit{framework}. Indeks kata
+kuncinya SQLite FTS5, yaitu modul Full-Text Search versi 5 milik SQLite,
+sedangkan indeks vektornya matriks NumPy di memori. Model bahasanya Qwen3 8B
+yang dijalankan Ollama di satu Graphics Processing Unit (GPU) RTX 4060
+berkapasitas 8 GB \cite{yohannis2026exim}.
+
+Ketiganya satu garis keturunan. Satu basis kode diklon, lalu tiap klon
+dikembangkan sendiri-sendiri, keadaan yang lazim disebut
+\textit{clone-and-own}. Analoginya tiga fotokopi satu modul praktikum yang
+dipegang tiga asisten. Koreksi yang ditulis satu asisten di fotokopinya tidak
+muncul di dua fotokopi lain, sehingga lama-kelamaan ketiganya tidak lagi
+sama, dan tidak ada yang tahu fotokopi mana yang paling benar.
+
+Tabel~\ref{tab:alamat15} memuat alamat layanan dan repositori ketiganya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Tiga sistem RAG yang menjadi objek proyek, beserta alamatnya}
+  \label{tab:alamat15}
+  \begin{tabularx}{\textwidth}{lXX}
+    \hline
+    \textbf{Sistem} & \textbf{Alamat layanan} & \textbf{Repositori} \\
+    \hline
+    Exim & \url{https://exim.ayolearn.stream} & \url{https://github.com/alfa-yohannis/exim} \\
+    \hline
+    DJP & \url{https://pajak.ayolearn.stream} & \url{https://github.com/alfa-yohannis/djp} \\
+    \hline
+    Akreditasi & \url{https://akreditasi.ayolearn.stream} & \url{https://github.com/alfa-yohannis/akreditasi} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Ketiga repositori bersifat publik saat bab ini ditulis, sehingga dapat
+dikloning tanpa izin khusus. Layanan yang \textit{live} hanya boleh diamati,
+misalnya dibuka seperti pengguna biasa. Layanan itu tidak dijadikan objek uji
+beban maupun uji ketahanan. Seluruh pengukuran dijalankan pada klon lokal,
+sama dengan aturan buku ini yang hanya mengukur sistem sendiri di
+\texttt{127.0.0.1}.
+
+Pertanyaan kemudian muncul: jalan apa yang ditempuh satu pertanyaan sampai
+jawabannya tampil? Gambar~\ref{fig:jalur15} memperlihatkan jalur itu pada
+Exim dan DJP. Browser mengirim pertanyaan lewat HyperText Transfer Protocol
+(HTTP) ke \texttt{POST /api/ask}. Server membuat satu \texttt{AnswerJob} yang
+berjalan di \textit{thread}-nya sendiri. Pekerjaan itu mencari di indeks
+vektor dan indeks kata kunci, menggabungkan kedua peringkatnya, menilai ulang
+24 kandidat dengan \textit{cross-encoder} di Central Processing Unit (CPU),
+lalu mengirim \textit{prompt} ke Ollama. Tiap token yang keluar dicatat
+sebagai peristiwa bernomor urut. Browser membacanya sebagai Server-Sent Events
+(SSE), dan bila koneksinya putus, browser menyambung lagi dari nomor terakhir
+lewat header \texttt{Last-Event-ID} \cite{whatwg-html}.
+
+\begin{figure}[!htb]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    kotak/.style={draw, rounded corners, minimum height=0.9cm,
+                  minimum width=2.3cm, align=center, font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[kotak, fill=blue!8] (browser) at (0,0) {Browser\\{\tiny\mdseries \texttt{app.js}}};
+    \node[kotak, fill=praditagreen!15] (job) at (3.4,0) {AnswerJob\\{\tiny\mdseries satu \textit{thread}}};
+    \node[kotak, fill=blue!8] (cari) at (6.8,0) {Pencarian\\{\tiny\mdseries vektor dan kata kunci}};
+    \node[kotak, fill=blue!8] (model) at (10.2,0) {Ollama\\{\tiny\mdseries Qwen3 8B di GPU}};
+    \node[kotak, fill=orange!12] (catatan) at (10.2,-2.3) {Catatan peristiwa\\{\tiny\mdseries bernomor urut}};
+    \node[kotak, fill=blue!8] (sse) at (6.8,-2.3) {Aliran SSE\\{\tiny\mdseries \texttt{Last-Event-ID}}};
+    \node[kotak, fill=orange!12] (render) at (3.4,-2.3) {\textit{Render} ulang\\{\tiny\mdseries marked, DOMPurify}};
+    \node[kotak, fill=green!10] (hasil) at (0,-2.3) {Jawaban\\{\tiny\mdseries bersitasi}};
+
+    \draw[panah] (browser) -- node[above, font=\tiny] {POST} (job);
+    \draw[panah] (job) -- (cari);
+    \draw[panah] (cari) -- (model);
+    \draw[panah] (model) -- node[right, font=\tiny] {token} (catatan);
+    \draw[panah] (catatan) -- (sse);
+    \draw[panah] (sse) -- (render);
+    \draw[panah] (render) -- (hasil);
+
+    \node[font=\tiny] at (0,0.75) {Judul 5: sesi};
+    \node[font=\tiny] at (6.8,0.75) {Judul 3 dan 6};
+    \node[font=\tiny] at (10.2,-3.05) {Judul 2};
+    \node[font=\tiny] at (3.4,-3.05) {Judul 1 dan 4};
+  \end{tikzpicture}}
+  \caption{Jalur satu jawaban pada Exim dan DJP, beserta tempat keenam judul
+           bekerja. Akreditasi tidak punya catatan peristiwa}
+  \label{fig:jalur15}
+\end{figure}
+
+Akreditasi menempuh jalur yang lebih pendek. Jawabannya dibuat di dalam
+\textit{response} HTTP itu sendiri, tanpa \texttt{AnswerJob} dan tanpa
+catatan peristiwa. Koneksi yang putus di tengah jawaban karena itu ikut
+menghentikan pembuatan jawabannya. Dokumen arsitektur Exim mencatat bahwa
+susunan inilah yang dahulu membuat pengguna melihat sumbernya, lalu pesan
+\textit{network error}, dan jawabannya tidak pernah tersimpan.
+
+Susunan itu dapat dibaca dari kodenya. Tabel~\ref{tab:permukaan15} memuat
+keadaan awal ketiga sistem, dihasilkan \texttt{ukur-permukaan.py} dari klon
+pada komit yang tercantum di baris pertama. Skrip itu hanya membaca file, dan
+definisi tiap barisnya ditulis di docstring fungsinya. Baris \textit{sink}
+menghitung tempat kode JavaScript menulis HyperText Markup Language (HTML)
+mentah ke halaman, sedangkan baris \textit{workflow} menghitung file
+Continuous Integration (CI) di \berkas{.github/workflows/}. Perintah dan
+keluaran nyatanya ada pada Listing~\ref{lst:c15-lat1}.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Keadaan awal ketiga sistem menurut pembacaan kode, hasil
+           pengukuran nyata}
+  \label{tab:permukaan15}
+  \begin{tabularx}{\textwidth}{Xlll}
+    \hline
+    \textbf{Ukuran} & \textbf{Exim} & \textbf{DJP} & \textbf{Akreditasi} \\
+    \hline
+    Komit yang diukur & \texttt{94a5fa7} & \texttt{a26baa1} & \texttt{c454e54} \\
+    \hline
+    Modul Python di \berkas{app/} & 23 & 21 & 19 \\
+    \hline
+    Baris Python di \berkas{app/} & 9.884 & 8.427 & 7.189 \\
+    \hline
+    Fungsi uji & 510 & 416 & 372 \\
+    \hline
+    Rute HTTP & 22 & 22 & 20 \\
+    \hline
+    Rute tanpa sesi & 5 & 5 & 5 \\
+    \hline
+    Header keamanan yang dipasang & 0 dari 6 & 0 dari 6 & 0 dari 6 \\
+    \hline
+    \textit{Sink} HTML di JavaScript sendiri & 24 & 19 & 19 \\
+    \hline
+    \textit{Render} ulang tiap token & ya & ya & ya \\
+    \hline
+    Aliran jawaban dapat disambung & ya & ya & tidak \\
+    \hline
+    Masa berlaku sesi, jam & 12 & 12 & 12 \\
+    \hline
+    \textit{Workflow} CI & 0 & 0 & 0 \\
+    \hline
+    JavaScript dikirim, kilobyte & 234,0 & 158,9 & 140,4 \\
+    \hline
+    JavaScript sesudah gzip, kilobyte & 68,1 & 47,1 & 41,8 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Angka itu punya empat konsekuensi bagi proyek ini. Pertama, ketiga
+\textit{frontend} me-\textit{render} ulang seluruh jawaban pada tiap token,
+dan ketiganya memakai file marked 15.0.7 dan DOMPurify 3.2.4 yang isinya
+identik byte demi byte. Satu perbaikan \textit{rendering} karena itu dapat
+diukur pada tiga sistem sekaligus. Kedua, tidak satu pun dari enam header
+keamanan dipasang aplikasinya, padahal kodenya menulis HTML mentah ke
+halaman di 24, 19, dan 19 tempat. Ketiga, Akreditasi belum dapat menyambung
+aliran jawaban, sehingga satu pertanyaan ketahanan punya dua titik awal yang
+berbeda. Keempat, tidak satu pun repositori punya \textit{workflow} CI,
+padahal fungsi ujinya berjumlah 510, 416, dan 372.
+
+Dua contoh kasus nyata dari kodenya:
+\begin{enumerate}
+  \item Komentar di atas \texttt{appendText} pada \berkas{web/app.js}
+        menyatakan bahwa jawaban paling panjang hanya beberapa kilobyte,
+        sehingga penguraian berulang tidak terasa. Batas bawaan
+        \texttt{MAX\_OUTPUT\_TOKENS} adalah 1.536 token. Jawaban sepanjang
+        itu memicu 1.536 kali \textit{render} ulang, dan \textit{render}
+        terakhir mengurai seluruh teksnya. Pernyataan di komentar itu klaim
+        yang dapat diuji, dan Judul 1 mengujinya.
+  \item Token sesi berupa \texttt{role|username|expiry} beserta \textit{signature}
+        Hash-based Message Authentication Code (HMAC), dan berlaku 12
+        jam. Logout hanya menghapus \textit{cookie} di browser, sehingga token
+        yang sudah dicuri atau disimpan tetap diterima server sampai
+        kedaluwarsa. Judul 5 mengukur jendela itu.
+\end{enumerate}
+
+\section{Dimensi Kualitas yang Diukur}
+
+Dimensi kualitas adalah sifat sistem yang dinyatakan dengan angka, dan angka
+itu dapat dihitung ulang orang lain di komputer lain. Dimensi pada bab ini
+diambil dari materi buku ini sendiri. Tiap dimensi diajarkan bersama cara
+mengukurnya di satu atau dua bab, sehingga alat ukurnya sudah tersedia
+sebelum proyek dimulai.
+
+Analoginya kolom-kolom pada rapor. Tiap kolom punya cara penilaian sendiri,
+dan nilai matematika yang tinggi tidak menutup nilai bahasa yang rendah.
+Makalah yang hanya menulis bahwa sistemnya ``lebih baik'' sama dengan rapor
+yang hanya berisi kata baik, tanpa kolom dan tanpa angka.
+
+Dua ukuran waktu dipakai berulang. Time To First Byte (TTFB) adalah lama
+sampai byte pertama \textit{response} tiba, sedangkan Time to First Token
+(TTFT) adalah lama sampai token jawaban pertama tiba di browser. Pada sistem
+RAG keduanya berbeda jauh, karena byte pertama berisi sitasi yang dikirim
+sebelum model mulai menulis. Tabel~\ref{tab:dimensi15} memuat sembilan
+dimensi beserta bab yang mengajarkannya, ukuran yang dipakai, dan cara
+memperolehnya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Sembilan dimensi kualitas dari materi buku ini, beserta ukuran
+           dan cara memperolehnya}
+  \label{tab:dimensi15}
+  \begin{tabularx}{\textwidth}{llXX}
+    \hline
+    \textbf{Dimensi} & \textbf{Bab} & \textbf{Ukuran} & \textbf{Cara memperolehnya} \\
+    \hline
+    Performa server & 2, 5 & TTFB, TTFT, median, persentil ke-95 dan ke-99 & \texttt{curl -w} dan \textit{load generator} pada klon lokal \\
+    \hline
+    Performa browser & 2, 11 & Lama tiap pembaruan, \textit{long task} di atas 50 ms, Interaction to Next Paint (INP) & Chrome tanpa jendela dan Performance API \\
+    \hline
+    \textit{Caching} dan konsistensi & 4 & \textit{Hit ratio}, \textit{stale-read rate}, kerja GPU yang terhindar & Penghitung di server dan versi indeks \\
+    \hline
+    Ketahanan & 4, 13 & Peristiwa hilang, jawaban tak tersimpan, lama menyambung & Kegagalan yang sengaja disuntikkan \\
+    \hline
+    Keamanan & 7, 14 & \textit{Payload} yang tereksekusi, \textit{sink} HTML, header terpasang & Korpus \textit{payload}, Playwright, \texttt{ukur-permukaan.py} \\
+    \hline
+    Identity dan authorization & 10, 12 & Jendela pencabutan, rute terjaga, tambahan waktu per \textit{request} & \textit{Request} dengan \textit{cookie} lama \\
+    \hline
+    Mutu kode dan pengiriman & 6, 9 & Regresi yang tertangkap sebelum \textit{merge}, durasi \textit{pipeline}, alarm palsu & GitHub Actions dan pertanyaan emas \\
+    \hline
+    Data & 3 & Lama \textit{query}, rencana \textit{query}, ukuran indeks & \texttt{EXPLAIN QUERY PLAN} pada SQLite \\
+    \hline
+    Skala dan kapasitas & 5, 14 & TTFT persentil ke-95 terhadap jumlah pengguna serentak, titik jenuh GPU & Beban bertahap dengan model tiruan \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Kelompok boleh memilih dimensi di luar keenam judul pada seksi berikutnya,
+asalkan ukurannya disebut dan cara memperolehnya dapat diulang. Dimensi
+data, misalnya, belum menjadi judul sendiri, padahal penyusun \textit{query}
+kata kunci memakai sintaks FTS5 yang rencana eksekusinya dapat dibaca
+seperti pada Bab 3.
+
+Dua hal pada pengukuran ketahanan sering tertukar, yaitu uji ketahanan dan
+uji beban. Pembagiannya begini. Uji ketahanan, atau \textit{resilience test},
+sengaja membuat satu bagian gagal, misalnya koneksi browser diputus, server
+dimulai ulang, atau backend model dimatikan. Yang dihitung adalah apa yang
+hilang dan berapa lama sampai layanan pulih, dan bebannya cukup satu atau
+beberapa pertanyaan. Uji beban menaikkan jumlah pengguna serentak sampai
+sistem jenuh, lalu mencatat \textit{latency} dan \textit{throughput}, tanpa
+ada bagian yang sengaja digagalkan.
+
+Dua contoh kasus nyata untuk uji ketahanan:
+\begin{enumerate}
+  \item Pada Exim, koneksi yang diputus di tengah jawaban seharusnya tidak
+        menghilangkan satu peristiwa pun, karena \texttt{AnswerJob} tetap
+        berjalan dan browser menyambung dari nomor terakhir. Pada Akreditasi,
+        pemutusan yang sama menghentikan pembuatan jawaban.
+  \item Server Exim yang dimulai ulang kehilangan seluruh pekerjaan yang
+        sedang berjalan, karena catatannya hanya ada di memori proses.
+        Pekerjaan yang sudah selesai pun hanya disimpan 30 menit, paling
+        banyak 50 pekerjaan.
+\end{enumerate}
+
+Uji beban dan uji ketahanan hanya dijalankan pada klon sendiri di
+\texttt{127.0.0.1}. Pengukuran pada layanan yang \textit{live} bersifat
+mengamati, bukan membebani. Sistem milik orang lain hanya dibebani bila sudah
+ada izin tertulis dari pemiliknya.
+
+\section{Enam Pilihan Judul}
+
+Keenam judul diturunkan dari enam topik penelitian di \berkas{README.md}
+buku ini. Topik-topik itu memakai pola argumen yang sama: sebuah masalah,
+solusi A yang menyelesaikannya tetapi memunculkan efek samping, lalu komponen
+B yang menekan efek samping itu. Pola tersebut di sini dipindahkan ke konteks
+LLM pada tiga sistem RAG. Satu kelompok memilih satu judul, dan judul yang
+sama tidak dipakai dua kelompok. Tabel~\ref{tab:judul15} merangkum
+keenamnya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Enam pilihan judul beserta bab, topik penelitian, dan dimensi
+           yang diukurnya}
+  \label{tab:judul15}
+  \begin{tabularx}{\textwidth}{lXllX}
+    \hline
+    \textbf{No} & \textbf{Judul pendek} & \textbf{Bab} & \textbf{Topik} & \textbf{Dimensi utama, lalu dimensi yang dibayar} \\
+    \hline
+    1 & \textit{Render} jawaban yang dialirkan & 2, 5, 11 & T5 & Performa browser, lalu kebenaran tampilan markdown \\
+    \hline
+    2 & Aliran jawaban yang dapat disambung & 4, 13, 14 & T3 & Ketahanan, lalu \textit{latency} per peristiwa \\
+    \hline
+    3 & \textit{Semantic cache} terverifikasi & 4, 14 & T1, T4 & \textit{Caching} dan konsistensi, lalu mutu jawaban \\
+    \hline
+    4 & Pertahanan berlapis atas keluaran model & 7, 11, 14 & T2 & Keamanan, lalu waktu \textit{render} \\
+    \hline
+    5 & Pencabutan sesi \textit{stateless} & 7, 10, 12 & T2 & Identity dan authorization, lalu waktu per \textit{request} \\
+    \hline
+    6 & \textit{Gate} mutu pencarian di CI & 3, 6, 9 & T6 & Mutu kode dan pengiriman, lalu durasi \textit{pipeline} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Judul ditulis dalam bahasa Inggris, karena naskah yang dikirim berbahasa
+Inggris. Kelompok boleh mengajukan judul lain, asalkan judul itu memenuhi
+empat syarat yang sama. Judul itu menunjuk modul yang benar-benar ada pada
+ketiga sistem, menyebut teknik dari bab buku ini, menyebut dimensi yang
+diukur, dan membawa dua \textit{research question} (RQ) yang dijawab dengan
+pengukuran. Tiap judul di bawah memuat dua RQ, berurutan sebagai RQ1 dan
+RQ2.
+
+\subsection*{Judul 1: Render Jawaban yang Dialirkan}
+
+\textbf{Judul.} \textit{Re-Rendering Streamed LLM Answers on Every Token:
+Main-Thread Cost and Interaction Latency in Three RAG Front Ends}.
+
+\textbf{Masalah.} Ketiga \textit{frontend} memanggil \texttt{appendText} pada
+tiap token. Tiap panggilan mengurai ulang seluruh teks yang sudah terkumpul
+dengan marked, membersihkannya dengan DOMPurify, memasangnya lewat
+\texttt{innerHTML}, lalu memasang ulang chip sitasi. Lama satu pembaruan
+tumbuh mengikuti panjang teks, sehingga total kerja satu jawaban tumbuh
+mengikuti kuadrat panjangnya. Selama itu \textit{main thread} sibuk, dan klik
+pada chip sitasi menunggu giliran, seperti pada \textit{event loop} di Bab 2.
+
+\textbf{Solusi A dan efek sampingnya.} \textit{Rendering} ulang penuh dipilih
+karena markdown tidak dapat dilanjutkan dari tengah. Judul, daftar, dan tabel
+baru dikenali sesudah barisnya lengkap. Pilihan itu benar untuk tampilan,
+tetapi biayanya dibayar di \textit{main thread} pada tiap token.
+
+\textbf{Komponen B.} \textit{Rendering} bertahap. Blok markdown yang sudah
+ditutup baris kosong dibekukan, dan hanya blok terakhir yang di-\textit{render}
+ulang. Pembaruan yang tiba dalam satu \textit{frame} digabung lewat
+\texttt{requestAnimationFrame}, sehingga jawaban di-\textit{render} paling
+banyak sekali per \textit{frame}, mengikuti arsitektur komponen pada Bab 11.
+
+\begin{enumerate}
+  \item Berapa lama satu pembaruan dan total waktu \textit{main thread} satu
+        jawaban pada 512, 1.536, dan 3.072 token, sebelum dan sesudah
+        \textit{rendering} bertahap?
+  \item Berapa INP ketika chip sitasi diklik selama jawaban dialirkan, pada
+        CPU yang diperlambat empat kali?
+\end{enumerate}
+
+\textbf{Cara menjawab.} RQ1 dijawab dengan \texttt{ukur-render-aliran.py},
+yang mengulang langkah \texttt{appendText} di Chrome tanpa jendela memakai
+marked dan DOMPurify milik repositori yang diukur, 30 ulangan tiap panjang.
+Yang dilaporkan median, persentil ke-95, dan nilai terbesar tiap pembaruan,
+ditambah jumlah pembaruan di atas 50 milidetik, yaitu ambang \textit{long
+task} \cite{w3c-longtasks}. RQ2 dijawab dengan Playwright yang mengklik chip
+pada titik yang sama di tiap ulangan, sementara INP dibaca dari Event Timing
+\cite{webdev-vitals}.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} \textit{Rendering} bertahap
+dapat salah menampilkan blok yang terbelah, misalnya tabel yang barisnya
+belum lengkap. Jumlah jawaban uji yang tampil berbeda dari \textit{rendering}
+penuh dilaporkan berangka, di samping waktu yang dihemat.
+
+\subsection*{Judul 2: Aliran Jawaban yang Dapat Disambung}
+
+\textbf{Judul.} \textit{Resumable Answer Streams Across Restarts and Replicas:
+Event Loss with an In-Memory Job Log Versus a Durable Event Log}.
+
+\textbf{Masalah.} Jeda dalam satu jawaban bisa panjang. Memuat model sesudah
+server dimulai ulang memakan hampir satu menit, dan koneksi di telepon mudah
+putus ketika layarnya dikunci. Exim dan DJP mengatasinya dengan catatan
+peristiwa bernomor urut di memori proses. Akreditasi belum memilikinya,
+sehingga koneksi yang putus ikut menghentikan pembuatan jawaban.
+
+\textbf{Solusi A dan efek sampingnya.} Catatan di memori membuat browser
+dapat menyambung dari peristiwa terakhir lewat \texttt{Last-Event-ID},
+seperti pada Bab 13. Efek sampingnya ada dua. Server yang dimulai ulang
+kehilangan seluruh pekerjaan, dan pekerjaan yang selesai hanya disimpan 30
+menit, paling banyak 50. Selain itu, bila server dijalankan sebagai dua
+replika, sambungan ulang yang mendarat di replika lain tidak menemukan
+pekerjaannya, persoalan yang sama dengan \textit{state} di replika pada
+Bab 14.
+
+\textbf{Komponen B.} Catatan peristiwa yang tahan lama dan dibagi antar
+replika, misalnya Redis Streams atau SQLite dengan \textit{write-ahead log}.
+Nomor peristiwa dipakai sebagai kunci idempoten, agar peristiwa yang
+terkirim dua kali tidak tampil dua kali.
+
+\begin{enumerate}
+  \item Berapa peristiwa yang hilang dan berapa jawaban yang tidak pernah
+        tersimpan ketika koneksi diputus, ketika server dimulai ulang, dan
+        ketika sambungan ulang mendarat di replika lain, pada ketiga sistem?
+  \item Berapa tambahan \textit{latency} per peristiwa, dan berapa lama
+        sampai peristiwa pertama tiba lagi sesudah menyambung, dengan catatan
+        yang tahan lama?
+\end{enumerate}
+
+\textbf{Cara menjawab.} Ollama diganti model tiruan berwaktu tetap, dengan
+gagasan yang sama seperti \berkas{model-tiruan.py} pada Bab 14. Model tiruan
+itu menjawab di alamat \texttt{OLLAMA\_HOST} dengan format Ollama, agar yang
+terukur adalah rancangan aplikasinya dan bukan kecepatan GPU. Gangguan
+disuntikkan pada sepuluh titik di sepanjang jawaban, 30 ulangan tiap titik.
+Nomor peristiwa yang diterima browser lalu dibandingkan dengan nomor yang
+tercatat server.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} Catatan yang tahan lama
+menambah satu tulisan ke \textit{disk} atau jaringan per token. Tambahan
+\textit{latency} per peristiwa dan ukuran catatan per jawaban dilaporkan
+berdampingan dengan jumlah peristiwa yang terselamatkan.
+
+\subsection*{Judul 3: Semantic Cache Terverifikasi}
+
+\textbf{Judul.} \textit{A Verified Semantic Answer Cache for Regulatory RAG:
+Hit Ratio, Time to First Token, and Stale Answers After Re-Indexing}.
+
+\textbf{Masalah.} Ketiga sistem belum punya \textit{cache} jawaban. Tiap
+pertanyaan membayar pencarian, penilaian ulang kandidat yang memakan satu
+sampai dua detik di CPU, dan pembuatan jawaban di satu GPU yang dipakai
+bersama seluruh pengguna. Pertanyaan regulasi sering berulang dengan kalimat
+berbeda, sedangkan Bab 14 sudah memperlihatkan bahwa \textit{cache}
+kecocokan persis tidak mengenali kalimat lain yang bermakna sama.
+
+\textbf{Solusi A dan efek sampingnya.} \textit{Semantic cache}. Pertanyaan
+baru diubah menjadi vektor dengan BGE-M3 yang sudah dimuat sistemnya, lalu
+dicocokkan dengan pertanyaan tersimpan menurut kemiripan kosinus. Efek
+sampingnya ada dua. Pertanyaan yang mirip belum tentu bermakna sama, misalnya
+dua pertanyaan yang hanya berbeda nomor pos tarif, sehingga muncul
+\textit{false hit}. Jawaban tersimpan juga menjadi \textit{stale} begitu
+korpus diperbarui \textit{crawler} lalu diindeks ulang, persoalan invalidasi
+pada Bab 4.
+
+\textbf{Komponen B.} Verifikasi ringan sebelum jawaban dipakai ulang,
+misalnya mencocokkan angka dan pengenal pada kedua pertanyaan. Kunci
+\textit{cache} juga memuat versi indeks, sehingga indeks ulang membatalkan
+entri yang bergantung pada dokumen yang berubah, mengikuti invalidasi
+berbasis peristiwa pada Topik 1.
+
+\begin{enumerate}
+  \item Berapa \textit{hit ratio} dan TTFT pada beberapa ambang kemiripan,
+        dibandingkan tanpa \textit{cache} dan dengan \textit{cache}
+        kecocokan persis?
+  \item Berapa laju \textit{false hit}, dan berapa jawaban \textit{stale}
+        yang masih dilayani sesudah indeks ulang, dengan dan tanpa kunci
+        versi indeks?
+\end{enumerate}
+
+\textbf{Cara menjawab.} Kelompok menyusun himpunan pertanyaan dengan
+parafrasa terkendali, misalnya 100 pertanyaan dengan tiga parafrasa tiap
+pertanyaan, beserta tanda pasangan yang seharusnya berbagi jawaban. RQ1
+dijawab dengan mengirim himpunan itu dalam urutan acak yang sama, 30
+ulangan. RQ2 dijawab dengan mengubah satu dokumen korpus, mengindeks ulang,
+lalu mengirim ulang pertanyaan yang bergantung pada dokumen itu.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} Tiap pertanyaan kini
+membayar satu \textit{embedding} tambahan, dan \textit{cache} menyimpan isi
+pertanyaan pengguna. Lama \textit{embedding}, ukuran \textit{cache}, dan
+catatan privasinya dilaporkan, mengikuti Undang-Undang Pelindungan Data
+Pribadi (UU PDP) \cite{uu-pdp-2022}.
+
+\subsection*{Judul 4: Pertahanan Berlapis atas Keluaran Model}
+
+\textbf{Judul.} \textit{Defense in Depth for Model Output in RAG Front Ends:
+XSS Payloads That Survive One Failed Layer, With and Without CSP and Trusted
+Types}.
+
+\textbf{Masalah.} Jawaban model dan cuplikan dokumen hasil \textit{crawl}
+adalah masukan yang tidak dipercaya \cite{owasp-llm-top10}. Ketiga sistem
+sudah menjaganya dengan satu lapis. Jawaban dibersihkan DOMPurify, kartu
+sitasi meng-\textit{escape} tiap isiannya, dan tautan keluar hanya diambil
+bila berawalan \texttt{http} atau \texttt{https}. Lapis itu tunggal. Tidak
+ada header keamanan yang dipasang, sehingga satu \textit{escape} yang
+terlupa pada salah satu dari 24 \textit{sink} Exim sudah cukup untuk
+Cross-Site Scripting (XSS), seperti pada Bab 7.
+
+\textbf{Solusi A dan efek sampingnya.} \textit{Escape} manual pada tiap
+\textit{sink}, yaitu keadaan sekarang. Cara ini benar selama tiap penulis
+kode ingat, dan tiap \textit{sink} baru menambah satu tempat yang harus
+diingat.
+
+\textbf{Komponen B.} Content Security Policy (CSP) yang ketat, yaitu
+\texttt{script-src 'self'} tanpa \texttt{'unsafe-inline'} \cite{w3c-csp3},
+ditambah Trusted Types yang membuat browser menolak teks mentah yang
+dipasang ke \texttt{innerHTML} \cite{w3c-trusted-types}. CSP ketat murah
+dipasang di sini, karena \berkas{index.html} dan \berkas{landing.html} ketiga
+sistem tidak memuat skrip \textit{inline} maupun atribut \texttt{onclick}.
+
+\begin{enumerate}
+  \item Dari korpus \textit{payload} XSS yang disisipkan ke jawaban model
+        tiruan dan ke cuplikan dokumen, berapa yang tereksekusi bila satu
+        lapis dicabut, tanpa dan dengan CSP serta Trusted Types? Lapis yang
+        dicabut misalnya DOMPurify, atau satu \textit{escape} pada kartu
+        sitasi.
+  \item Berapa \textit{sink} yang dilaporkan Trusted Types dalam mode
+        \textit{report-only} dibandingkan hitungan \texttt{ukur-permukaan.py},
+        dan berapa tambahan waktu \textit{render} per pembaruan?
+\end{enumerate}
+
+\textbf{Cara menjawab.} RQ1 dijawab dengan Playwright, seperti pada Bab 6,
+yang membuka halaman untuk tiap \textit{payload} lalu memeriksa penanda
+global yang hanya terpasang bila skrip penyerang berjalan. RQ2 dijawab
+dengan mengumpulkan laporan pelanggaran Trusted Types selama seluruh
+pengujian ujung ke ujung berjalan, lalu mengukur waktu \textit{render}
+dengan cara pada Judul 1.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} Trusted Types menuntut tiap
+\textit{sink} lewat satu \textit{policy} yang diberi nama. Jumlah baris yang
+berubah dan tambahan waktu \textit{render} dilaporkan bersama jumlah
+\textit{payload} yang tertahan.
+
+\subsection*{Judul 5: Pencabutan Sesi Stateless}
+
+\textbf{Judul.} \textit{Revoking Stateless Session Tokens in a RAG Web
+Service: Revocation Delay, Per-Request Overhead, and Model Consumption After
+Logout}.
+
+\textbf{Masalah.} Sesi ketiga sistem berupa token dengan \textit{signature} HMAC
+dan dibawa \textit{cookie} \texttt{HttpOnly} \cite{rfc6265}. Server tidak
+menyimpan tabel sesi, sehingga \textit{restart} tidak mengeluarkan siapa pun.
+Akibatnya, logout hanya menghapus \textit{cookie} di browser. Token yang
+sudah dicuri atau disimpan tetap diterima sampai kedaluwarsa 12 jam
+kemudian, begitu pula sesudah kata sandinya diganti. Pada sistem RAG, token
+itu tetap dapat memakai waktu GPU dan membaca cuplikan dokumen. Open
+Worldwide Application Security Project (OWASP) menyebut risiko pemakaian
+model tanpa batas itu \textit{unbounded consumption} \cite{owasp-llm-top10}.
+
+\textbf{Solusi A dan efek sampingnya.} Token \textit{stateless} itu sendiri.
+Pemeriksaannya cukup satu \textit{signature}, tanpa perjalanan ke penyimpanan
+sesi, seperti pada Bab 10. Efek sampingnya adalah jendela pencabutan
+sepanjang sisa masa berlaku token.
+
+\textbf{Komponen B.} Nomor versi sesi per akun yang naik ketika logout atau
+ganti kata sandi, diperiksa di \textit{middleware} bersama \textit{signature}-nya,
+atau daftar cabut kecil di memori, mengikuti Topik 2. Pembandingnya adalah
+masa berlaku token yang dipendekkan dengan \textit{refresh}.
+
+\begin{enumerate}
+  \item Berapa lama token tetap diterima sesudah logout dan sesudah kata
+        sandi diganti, pada susunan sekarang dan sesudah komponen B?
+  \item Berapa tambahan waktu pemeriksaan sesi per \textit{request} dalam
+        mikrodetik, dan berapa pertanyaan yang masih dijawab dengan token
+        yang sudah dicabut selama beban uji?
+\end{enumerate}
+
+\textbf{Cara menjawab.} RQ1 dijawab dengan menyimpan \textit{cookie} sebelum
+logout, lalu mengirimkannya ulang ke \texttt{/api/auth/me} tiap detik sampai
+jawabannya berubah menjadi \texttt{signed\_in: false}. RQ2 dijawab dengan
+mengukur \textit{middleware} pada 10.000 \textit{request}, 30 ulangan, lalu
+mengirim pertanyaan dengan token lama di tengah beban pada klon lokal.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} Daftar cabut mengembalikan
+\textit{state} ke server. Daftar di memori hilang ketika server dimulai
+ulang, sedangkan daftar yang disimpan menambah satu bacaan per
+\textit{request}. Keduanya dilaporkan berangka.
+
+\subsection*{Judul 6: Gate Mutu Pencarian di CI}
+
+\textbf{Judul.} \textit{A Retrieval Quality and Latency Gate in CI for Three
+Clone-and-Own RAG Deployments}.
+
+\textbf{Masalah.} Ketiga repositori punya ratusan fungsi uji tetapi tidak
+punya \textit{workflow} CI. Fungsi uji yang ada memeriksa perilaku tiap
+fungsi, bukan mutu pencarian, yaitu apakah dokumen yang benar masuk ke
+sepuluh teratas. Perubahan pada ukuran potongan, konstanta penggabungan
+peringkat $k = 60$, atau penyusun \textit{query} kata kunci dapat menurunkan
+mutu jawaban tanpa satu uji pun gagal. Karena ketiganya
+\textit{clone-and-own}, perbaikan di satu sistem juga tidak sampai ke dua
+sistem lain.
+
+\textbf{Solusi A dan efek sampingnya.} Fungsi uji yang ada dijalankan di
+GitHub Actions pada tiap \textit{pull request} \cite{github-actions-syntax}.
+Regresi perilaku tertangkap, tetapi regresi mutu pencarian tetap lolos,
+karena tidak ada uji yang menilainya. Persoalan ini sama dengan uji yang
+lulus meski rencana \textit{query} memburuk pada Bab 6.
+
+\textbf{Komponen B.} \textit{Gate} mutu pencarian. Tiap sistem diberi
+himpunan pertanyaan emas, yaitu pertanyaan beserta dokumen yang seharusnya
+dikutip. \textit{Recall} pada sepuluh teratas dan \textit{latency} pencarian
+persentil ke-95 lalu dihitung pada korpus kecil di CI, dan \textit{merge}
+diblokir bila salah satunya melewati ambang. Rancangan ini mengikuti Topik
+6 dan \textit{gate} di \textit{pipeline} pada Bab 9.
+
+\begin{enumerate}
+  \item Dari regresi yang disuntikkan secara terkendali, berapa yang
+        tertangkap fungsi uji yang ada dan berapa yang tertangkap
+        \textit{gate} mutu, pada ketiga sistem? Regresinya misalnya
+        konstanta $k$ yang diubah, ukuran potongan yang diubah, atau satu
+        kolom indeks kata kunci yang dihapus.
+  \item Berapa tambahan durasi \textit{pipeline}, dan berapa laju alarm palsu
+        pada perubahan yang tidak berbahaya?
+\end{enumerate}
+
+\textbf{Cara menjawab.} Kelompok menyusun korpus perubahan berlabel,
+sedikitnya 30 perubahan yang terdiri atas regresi dan kontrol negatif, lalu
+menjalankan \textit{pipeline} untuk tiap perubahan. Durasi \textit{pipeline}
+diambil dari catatan GitHub Actions.
+
+\textbf{\textit{Tradeoff} yang wajib dilaporkan.} Model \textit{embedding} di
+CI memperlama \textit{pipeline}. Pilihannya korpus yang lebih kecil, atau
+vektor yang disimpan bersama pertanyaan emas. Keduanya membawa ancaman
+kesahihan sendiri yang wajib disebut.
+
+\section{Research Question dan Rancangan Pengukuran}
+
+RQ yang baik menyebut tiga hal sekaligus, yaitu
+apa yang diubah, apa yang diukur, dan pada keadaan mana. Pertanyaan yang
+hanya menyebut satu di antaranya tidak dapat dijawab dengan angka. Kalimat
+seperti ``apakah sistem ini lebih cepat'' belum memenuhi syarat, sebab tidak
+menyebut bagian yang diukur, ukurannya, maupun bebannya.
+
+Analoginya resep dokter. Resep yang baik menyebut obatnya, dosisnya, dan
+kapan diminum. Tulisan ``minum obat yang lebih baik'' bukan resep, meskipun
+maksudnya benar.
+
+Tiap kelompok menyusun sedikitnya dua RQ, dan keduanya tidak menanyakan hal
+yang sama dengan kata yang berbeda. Tabel~\ref{tab:rq15} memuat empat bentuk
+RQ yang dipakai keenam judul.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Empat bentuk \textit{research question} beserta bukti yang
+           menjawabnya}
+  \label{tab:rq15}
+  \begin{tabularx}{\textwidth}{lXX}
+    \hline
+    \textbf{Bentuk} & \textbf{Contoh pertanyaan} & \textbf{Bukti yang menjawabnya} \\
+    \hline
+    Lama pekerjaan & Berapa median dan persentil ke-95 lama satu pembaruan pada 1.536 token? & 30 ulangan pada beban yang sama \\
+    \hline
+    Ketahanan & Berapa peristiwa yang hilang ketika server dimulai ulang di tengah jawaban? & Kegagalan yang disuntikkan pada titik yang sama \\
+    \hline
+    Keamanan & Berapa \textit{payload} yang tereksekusi bila DOMPurify dimatikan? & Korpus \textit{payload} dan penanda eksekusi \\
+    \hline
+    Biaya perubahan & Berapa \textit{sink} yang masih menulis HTML mentah sesudah perubahan? & Keluaran \texttt{ukur-permukaan.py} pada dua komit \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Rancangannya memakai bentuk sebelum dan sesudah pada sistem yang sama.
+Keadaan awal diukur lebih dahulu lalu di-\textit{commit}, perubahan
+arsitekturnya diterapkan, kemudian keadaan akhir diukur dengan skrip yang
+sama persis. Gambar~\ref{fig:rancangan15} memperlihatkan urutannya.
+
+\begin{figure}[!htb]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\scriptsize,
+    kotak/.style={draw, rounded corners, minimum height=0.9cm,
+                  minimum width=2.4cm, align=center, font=\scriptsize\bfseries},
+    panah/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[kotak, fill=blue!8] (klon) at (0,0) {Klon\\{\tiny\mdseries satu komit}};
+    \node[kotak, fill=blue!8] (awal) at (3.3,0) {Pengukuran awal\\{\tiny\mdseries 30 ulangan, di-\textit{commit}}};
+    \node[kotak, fill=orange!12] (ubah) at (6.6,0) {Komponen B\\{\tiny\mdseries teknik dari bab}};
+    \node[kotak, fill=blue!8] (akhir) at (9.9,0) {Pengukuran akhir\\{\tiny\mdseries skrip yang sama}};
+    \node[kotak, fill=green!10] (banding) at (6.6,-2.0) {Perbandingan\\{\tiny\mdseries selisih lawan sebaran}};
+
+    \draw[panah] (klon) -- (awal);
+    \draw[panah] (awal) -- (ubah);
+    \draw[panah] (ubah) -- (akhir);
+    \draw[panah] (awal) |- (banding);
+    \draw[panah] (akhir) |- (banding);
+  \end{tikzpicture}}
+  \caption{Rancangan sebelum dan sesudah pada sistem yang sama, dengan skrip
+           pengukuran yang tidak diubah di antara keduanya}
+  \label{fig:rancangan15}
+\end{figure}
+
+Rancangan ini punya lima aturan, dan empat di antaranya sudah dipegang
+sepanjang buku ini. Pertama, tiap konfigurasi diulang sedikitnya 30 kali,
+mengikuti disiplin pada \berkas{README.md}. Kedua, yang dilaporkan adalah
+sebarannya, yaitu median, persentil ke-95 dan ke-99, serta nilai terbesar,
+karena antrean baru terlihat di ekor sebaran \cite{dean2013tail}. Ketiga,
+selisih yang lebih kecil daripada sebaran antar ulangan belum dapat disebut
+ada \cite{wohlin2012experimentation}. Keempat, keluaran program dikutip
+sebagaimana tercetak, termasuk kejanggalannya. Kelima, komit sistem yang
+diukur, versi seluruh dependensi, dan spesifikasi komputernya dicatat
+bersama angkanya.
+
+Pengukuran yang membaca kode mengikuti aturan yang berbeda. Angkanya tidak
+bersebaran, sehingga tidak perlu diulang. Yang wajib disebut justru
+definisinya. Contohnya baris \textit{sink} HTML pada
+Tabel~\ref{tab:permukaan15}. Penugasan \texttt{innerHTML} yang sudah
+di-\textit{escape} dengan benar tetap dihitung, karena yang dihitung adalah
+tempat yang harus dijaga, bukan tempat yang terbukti bocor.
+
+\section{Benchmark Pembanding}
+
+Angka hasil pengukuran tidak bermakna bila berdiri sendiri. TTFT 601,7
+milidetik cepat atau lambat hanya dapat dijawab bila ada pembandingnya.
+Karena itu tiap pengukuran disandingkan dengan sedikitnya satu
+\textit{benchmark}, dan \textit{benchmark} itu ditetapkan sebelum pengukuran
+dimulai. \textit{Benchmark} yang dipilih sesudah hasilnya keluar selalu
+menguntungkan penulisnya, dan penelaah mengenali pola itu.
+
+Analoginya nilai ujian. Nilai 75 dibandingkan dengan nilai sendiri semester
+lalu, dengan nilai teman sekelas, dan dengan nilai sempurna 100. Ketiganya
+menjawab tiga pertanyaan yang berbeda, yaitu apakah ada kemajuan, seberapa
+jauh dari yang lain, dan berapa ruang yang masih tersisa.
+
+Ketiga jenis \textit{benchmark} itu disebut dasar, tandingan, dan batas.
+Tabel~\ref{tab:benchmark15} memuat ketiganya untuk keenam judul.
+
+\begin{table}[!htb]
+  \centering
+  \caption{\textit{Benchmark} dasar, tandingan, dan batas untuk keenam judul}
+  \label{tab:benchmark15}
+  \begin{tabularx}{\textwidth}{lXXX}
+    \hline
+    \textbf{Judul} & \textbf{Dasar} & \textbf{Tandingan} & \textbf{Batas} \\
+    \hline
+    1 & \textit{Rendering} ulang penuh pada tiap token & Teks polos yang ditambahkan lewat \texttt{textContent} & \textit{Rendering} satu kali di akhir jawaban \\
+    \hline
+    2 & Catatan di memori, atau tanpa catatan pada Akreditasi & Jaminan \texttt{Last-Event-ID} menurut spesifikasi SSE & Nol peristiwa hilang \\
+    \hline
+    3 & Tanpa \textit{cache} & \textit{Cache} kecocokan persis seperti Bab 14 & TTFT sama dengan lama membaca \textit{cache} \\
+    \hline
+    4 & \textit{Escape} manual saja & CSP tanpa Trusted Types & Nol \textit{payload} tereksekusi \\
+    \hline
+    5 & Token 12 jam tanpa pencabutan & Masa berlaku pendek dengan \textit{refresh} & Token ditolak pada \textit{request} pertama sesudah logout \\
+    \hline
+    6 & Tanpa CI & Fungsi uji yang ada, dijalankan di CI & Seluruh regresi tertangkap tanpa alarm palsu \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Dua contoh dari Bab 14 memperlihatkan gunanya:
+\begin{enumerate}
+  \item Pada model tiruan Bab 14, \textit{streaming} memajukan token pertama
+        dari 2.983,8 menjadi 601,7 milidetik, tetapi jawaban tetap selesai
+        pada 3.003,4 milidetik. Tanpa \textit{benchmark} tanpa
+        \textit{streaming}, angka 601,7 terbaca sebagai perbaikan
+        menyeluruh, padahal yang maju hanya token pertamanya.
+  \item \textit{Cache} kecocokan persis di bab yang sama menjawab dalam 0,7
+        milidetik. Angka itu batas bagi Judul 3, karena \textit{semantic
+        cache} tidak mungkin lebih cepat daripada membaca \textit{cache}
+        ditambah satu \textit{embedding} pertanyaan.
+\end{enumerate}
+
+\textit{Benchmark} dasar wajib bagi seluruh judul, sebab tanpa keadaan awal
+tidak ada yang dapat dibandingkan. Pengukurannya memakai skrip yang sama
+persis dengan pengukuran sesudahnya. \textit{Benchmark} tandingan menjaga
+klaim agar tidak berputar pada dirinya sendiri, karena susunan yang baru
+selalu tampak lebih baik bila pembandingnya hanya susunan lama. Tandingan itu
+tidak harus dikalahkan, sebab yang dilaporkan adalah jaraknya.
+\textit{Benchmark} batas menunjukkan ruang perbaikan yang masih tersisa, dan
+angka itu menghentikan pekerjaan pada bagian yang sumbangannya terlalu kecil
+untuk terasa.
+
+\section{Struktur Makalah dan Aturan SAUCIS}
+
+Makalah ditulis dalam bahasa Indonesia lebih dahulu, lalu diterjemahkan ke
+bahasa Inggris sebelum dikirim, karena SAUCIS hanya menerima naskah
+berbahasa Inggris \cite{saucis2026rules}. Urutan seksinya ditetapkan, dan
+Tabel~\ref{tab:makalah15} memuat isi tiap seksi. Seksi Metode Penelitian
+menerangkan cara tiap RQ dijawab, dan seksi Hasil menjawabnya dengan urutan
+yang sama.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Struktur makalah beserta isi tiap seksinya}
+  \label{tab:makalah15}
+  \begin{tabularx}{\textwidth}{lX}
+    \hline
+    \textbf{Seksi} & \textbf{Isinya} \\
+    \hline
+    Pendahuluan & Latar belakang, celah yang ditutup, RQ, dan tujuan \\
+    \hline
+    Landasan Teori & Konsep dari bab buku ini yang dipakai, beserta istilahnya \\
+    \hline
+    Kajian Terkait & Pekerjaan orang lain pada masalah sejenis, beserta bedanya dengan pekerjaan ini \\
+    \hline
+    Metode Penelitian & Rancangan sebelum dan sesudah, ukuran, \textit{benchmark}, dan cara tiap RQ dijawab \\
+    \hline
+    Desain Solusi & Susunan komponen B, beserta alasan tiap keputusannya \\
+    \hline
+    Evaluasi & Lingkungan pengukuran, beban, jumlah ulangan, dan cara menghitung \\
+    \hline
+    Hasil & Angka apa adanya dalam tabel dan gambar, tanpa penafsiran \\
+    \hline
+    Pembahasan & Penafsiran angka, termasuk yang berlawanan dengan dugaan, beserta \textit{tradeoff}-nya \\
+    \hline
+    \textit{Threats to Validity} & Ancaman terhadap kesahihan beserta cara menekannya \\
+    \hline
+    Kesimpulan dan \textit{Future Work} & Jawaban ringkas tiap RQ dan pekerjaan lanjutan yang masuk akal \\
+    \hline
+    Daftar Pustaka & Rujukan bergaya Institute of Electrical and Electronics Engineers (IEEE) \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Seksi \textit{Threats to Validity} sering dilewati penulis pemula, padahal
+seksi itulah yang paling diperiksa penelaah \cite{runeson2009case}. Pada
+proyek ini, empat ancaman hampir selalu ada. Model tiruan bukan model
+sebenarnya, satu komputer bukan seluruh perangkat pengguna, satu komit bukan
+seluruh riwayat sistem, dan korpus kecil di CI bukan korpus sebenarnya.
+Tiap ancaman disebut beserta cara menekannya, misalnya mengulang pengukuran
+pada satu model sebenarnya untuk memastikan arah hasilnya sama.
+
+Naskah yang melanggar aturan penulisan tidak diteruskan ke penelaahan,
+sehingga aturannya dibaca sebelum menulis. Tabel~\ref{tab:saucis15} memuat
+aturan yang paling sering terlewat.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Aturan penulisan SAUCIS yang wajib dipenuhi}
+  \label{tab:saucis15}
+  \begin{tabularx}{\textwidth}{lX}
+    \hline
+    \textbf{Hal} & \textbf{Aturannya} \\
+    \hline
+    Bahasa & Bahasa Inggris, naskah berbahasa lain ditolak \\
+    \hline
+    File & Template LaTeX, dan file sumber LaTeX ikut diunggah \\
+    \hline
+    Kemiripan & Di bawah 20 persen, tidak termasuk daftar pustaka \\
+    \hline
+    Abstrak & Paling banyak 400 kata \\
+    \hline
+    Kata kunci & Tiga sampai lima kata kunci berbahasa Inggris, dipisah koma \\
+    \hline
+    Tabel & Di tengah, dengan label dan keterangan di atas tabel \\
+    \hline
+    Gambar & Di tengah, dengan label dan keterangan di bawah gambar \\
+    \hline
+    Sitasi & Gaya IEEE, bernomor dalam kurung siku \\
+    \hline
+    Panjang & Naskah eksperimental disarankan paling banyak 25 halaman dengan 7 gambar dan tabel \\
+    \hline
+    Unggahan & Portable Document Format (PDF) beridentitas, PDF anonim, formulir hak cipta, dan file sumber LaTeX \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Kuartil sebuah jurnal berubah tiap tahun. Status SAUCIS, atau jurnal lain
+yang dipilih kelompok, karena itu diperiksa di Scopus atau SCImago sebelum
+naskah dikirim, termasuk memeriksa daftar jurnal yang diragukan.
+
+\section{Tradeoff dan Peluang Diterima}
+
+Tiap perbaikan arsitektur membawa biayanya sendiri, dan makalah yang hanya
+melaporkan sisi yang membaik terbaca sebagai promosi. Karena itu tiap
+kelompok menyebut \textit{tradeoff} pekerjaannya di seksi Pembahasan,
+lengkap dengan angkanya. Biayanya sering muncul pada dimensi lain, dan kolom
+terakhir Tabel~\ref{tab:judul15} sudah menyebut dimensi yang dibayar tiap
+judul. Tabel~\ref{tab:tradeoff15} memuat cara mengukur biaya itu.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Perbaikan, biayanya, dan cara mengukur biaya itu pada keenam
+           judul}
+  \label{tab:tradeoff15}
+  \begin{tabularx}{\textwidth}{lXXX}
+    \hline
+    \textbf{Judul} & \textbf{Yang diperbaiki} & \textbf{Biayanya} & \textbf{Cara mengukur biayanya} \\
+    \hline
+    1 & \textit{Main thread} lebih longgar & Blok markdown yang terbelah dapat salah tampil & Jumlah jawaban uji yang tampil berbeda dari \textit{rendering} penuh \\
+    \hline
+    2 & Peristiwa selamat dari \textit{restart} & Satu tulisan tambahan per token & \textit{Latency} per peristiwa dan ukuran catatan per jawaban \\
+    \hline
+    3 & TTFT turun bila \textit{cache} kena & \textit{False hit} dan isi pertanyaan yang tersimpan & Laju \textit{false hit} dan ukuran \textit{cache} \\
+    \hline
+    4 & \textit{Payload} tertahan lapis kedua & Tiap \textit{sink} lewat \textit{policy} bernama & Baris yang berubah dan tambahan waktu \textit{render} \\
+    \hline
+    5 & Token dapat dicabut & \textit{State} kembali ke server & Tambahan waktu per \textit{request} dalam mikrodetik \\
+    \hline
+    6 & Regresi mutu tertangkap sebelum \textit{merge} & \textit{Pipeline} lebih lama & Tambahan durasi \textit{pipeline} dan laju alarm palsu \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Bentuk pelaporan yang kuat adalah titik impas. Misalnya, \textit{semantic
+cache} menguntungkan selama \textit{hit ratio}-nya melewati sekian persen,
+atau \textit{rendering} bertahap baru terasa sesudah jawaban melewati sekian
+token. Titik impas seperti itu lebih berguna bagi pembaca daripada pernyataan
+bahwa satu susunan lebih baik.
+
+Makalah yang hanya melaporkan satu sistem yang diperbaiki jarang lolos di
+jurnal bertingkat, dan sebabnya ada tiga. Objeknya tunggal, sehingga
+keberlakuan umumnya lemah. Hasilnya dapat ditebak, karena tidak ada penelaah
+yang meragukan bahwa \textit{cache} menurunkan TTFT. Artefaknya habis
+bersama naskahnya, sehingga tidak ada yang dapat dipakai ulang orang lain.
+
+Proyek ini punya jalan keluar untuk sebab pertama yang jarang dimiliki
+proyek lain. Ketiga sistem satu garis keturunan tetapi sudah menyimpang,
+sehingga satu perbaikan dapat diukur pada tiga objek dengan titik awal yang
+berbeda. Sebab kedua dijawab dengan melaporkan \textit{tradeoff} dan titik
+impasnya, sedangkan sebab ketiga dijawab dengan menerbitkan skrip ukur dan
+data mentahnya. Kebaruan yang layak diklaim tetap kombinasinya, konteks
+LLM-nya, dan kurva \textit{tradeoff} hasil pengukuran, sesuai kalibrasi
+kebaruan pada \berkas{README.md}.
+
+\ifajar
+\section{Kerja Kelompok dan Branch}
+
+Proyek dikerjakan berkelompok. Tiap kelompok mem-\textit{fork} repositori
+sistem yang dipilih, lalu bekerja di satu \textit{branch} dengan pola nama
+\texttt{capstone/<kelompok>-<judul-pendek>}. Judul yang diukur pada tiga
+sistem dikerjakan di \textit{fork} ketiganya dengan nama \textit{branch} yang
+sama. Isi \textit{branch} ditetapkan agar penilaian berjalan seragam, dan
+Tabel~\ref{tab:branch15} memuat isinya.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Isi \textit{branch} tiap kelompok}
+  \label{tab:branch15}
+  \begin{tabularx}{\textwidth}{lX}
+    \hline
+    \textbf{Jalur} & \textbf{Isinya} \\
+    \hline
+    \berkas{app/} & Perubahan kode di sisi server \\
+    \hline
+    \berkas{web/} & Perubahan kode di sisi browser \\
+    \hline
+    \berkas{tests/} & Pengujian yang membuktikan perilaku lama tidak berubah \\
+    \hline
+    \berkas{capstone/ukur/} & Skrip pengukuran beserta keluarannya apa adanya \\
+    \hline
+    \berkas{capstone/makalah/} & Naskah LaTeX berbahasa Indonesia dan terjemahan Inggrisnya \\
+    \hline
+    \berkas{capstone/README.md} & Judul, anggota kelompok, komit keadaan awal, dan cara menjalankan pengukurannya \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Satu aturan tambahan berlaku pada \textit{commit}. Pengukuran keadaan awal
+di-\textit{commit} sebelum perubahan kode dimulai, sehingga urutan waktunya
+terbukti dari riwayat. Keluaran pengukuran disimpan apa adanya, termasuk
+kejanggalannya, lalu kejanggalan itu dijelaskan di seksi Pembahasan.
+
+Pekerjaan dikumpulkan pada pertemuan terakhir, menurut jadwal Ujian Akhir
+Semester. Yang dinilai isi \textit{branch} pada saat itu, sehingga
+\textit{commit} yang datang sesudahnya tidak ikut dihitung. Riwayat itu pula
+yang memperlihatkan pekerjaan yang ditumpuk pada hari terakhir.
+\fi
+
+\section{Ringkasan}
+
+Bab ini memindahkan pelajaran empat belas bab ke tiga sistem RAG yang sudah
+berjalan, yaitu Exim, DJP, dan Akreditasi. Pada aplikasi contoh, tekniknya
+dipilih lebih dahulu lalu kodenya menyesuaikan. Pada sistem yang sudah
+berjalan, kodenya sudah ada, sehingga yang dapat dipilih hanya bagian mana
+yang diperbaiki dan dengan teknik apa.
+
+Keadaan awalnya dibaca dari kode. Ketiga \textit{frontend} me-\textit{render}
+ulang seluruh jawaban pada tiap token. Tidak satu pun dari enam header
+keamanan dipasang, padahal kodenya menulis HTML mentah di 24, 19, dan 19
+tempat. Akreditasi belum dapat menyambung aliran jawaban, token sesi
+ketiganya berlaku 12 jam tanpa pencabutan, dan tidak satu pun dari 510, 416,
+dan 372 fungsi uji dijalankan CI. Angka seperti itu yang membuat latar
+belakang makalah berpijak, karena siapa pun dapat menghitungnya ulang.
+
+Keenam judul diturunkan dari topik penelitian di \berkas{README.md} dan dari
+dimensi yang diajarkan Bab 2 sampai Bab 14. Judul 1 mengukur
+\textit{rendering} di browser, Judul 2 ketahanan aliran jawaban, Judul 3
+\textit{semantic cache}, Judul 4 pertahanan berlapis atas keluaran model,
+Judul 5 pencabutan sesi, dan Judul 6 \textit{gate} mutu pencarian di CI. Tiap
+judul membawa dua RQ dan satu \textit{tradeoff} yang wajib dilaporkan
+berangka.
+
+Kejujuran pengukuran dijaga lima aturan. Tiap konfigurasi diulang 30 kali,
+sebarannya dilaporkan, selisih dibandingkan dengan sebarannya, keluaran
+dikutip apa adanya, dan komit serta versinya dicatat. \textit{Benchmark}
+dasar, tandingan, dan batas ditetapkan sebelum pengukuran dimulai. Uji beban
+dan uji ketahanan hanya dijalankan pada klon sendiri, sedangkan layanan yang
+\textit{live} hanya diamati.
+
+Pesan utama bab ini adalah bahwa perbaikan arsitektur pada sistem nyata baru
+dapat diklaim bila ditunjukkan dengan angka yang dapat dihitung ulang orang
+lain. Angka itu disertai biaya yang ikut dibayar, dan biaya itulah yang
+membedakan laporan penelitian dari promosi.
+
+\ifajar
+  \input{latihan15}
+\fi

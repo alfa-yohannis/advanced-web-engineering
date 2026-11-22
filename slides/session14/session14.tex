@@ -139,6 +139,24 @@
   satu rencana kapasitas.}
 \end{frame}
 
+\begin{frame}{{\Large Kasusnya: Awal Semester di Toko Buku}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item Dua minggu pertama tiap semester, ribuan mahasiswa membuka katalog
+          dan memesan buku wajib pada jam yang hampir sama. Sisa tahunnya
+          bebannya biasa saja.
+    \item Pilihan yang tersedia terdengar jelas: menambah server, memecah
+          aplikasi, atau menaruh layanan lebih dekat ke penggunanya. Harganya
+          tidak sama, dan tidak semuanya menolong.
+    \item Pertanyaan yang harus dijawab: bagian mana yang penuh lebih
+          dahulu, dan berapa penambahan yang masih berguna sebelum sia-sia.
+  \end{itemize}
+  \vspace{8pt}
+  {\small Pertemuan ini menjawabnya dengan pengukuran, lalu menyusunnya
+  menjadi satu rencana kapasitas untuk beban 100 kali lipat.}
+\end{frame}
+
 \section{Penskalaan Vertikal dan Horizontal}
 
 \begin{frame}{\hfill}
@@ -146,8 +164,35 @@
   \Huge{\textbf{Penskalaan Vertikal\\dan Horizontal}}
 \end{frame}
 
+\begin{frame}{{\Large Penskalaan Vertikal dan Horizontal}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Penskalaan vertikal} berarti memperbesar satu mesin:
+          \textit{core} lebih banyak, memori lebih besar, \textit{disk} lebih
+          cepat.
+    \item \textbf{Penskalaan horizontal} berarti menambah replika, yaitu
+          salinan aplikasi yang sama, lalu membagi permintaan di antaranya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Satu proses Python yang terkunci \textit{Global Interpreter Lock}
+          tidak memakai \textit{core} tambahan, jadi memperbesar mesinnya
+          tidak menolong.
+    \item Replika hanya menolong bila bagian yang dipakai bersama masih
+          lapang. Begitu basis datanya penuh, replika tambahan hanya
+          memindahkan antrean.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Replika Tanpa State, Satu Basis Data}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Susunan demonya: alat ukur menekan penyeimbang, penyeimbang
+  membagi ke replika yang isinya sama, dan seluruh replika memakai satu
+  basis data tiruan.}
+  \vspace{4pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
@@ -182,6 +227,10 @@
 
 \begin{frame}[fragile]{{\Large Komponen Bersama Berkapasitas Tetap}}
   \vspace{2pt}
+  {\small Basis data tiruannya: tiap \textit{query} menahan satu slot
+  koneksi selama waktu yang tetap, sehingga kapasitasnya dapat dihitung
+  sebelum diukur.}
+  \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def baca_kesukaan(nomor_pengguna):
   with SLOT_KONEKSI:
@@ -197,7 +246,11 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Satu sampai Delapan Replika, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Beban yang sama dikirim ke satu, dua, empat, lalu delapan
+  replika. Efisiensi membandingkan hasilnya dengan harapan ideal, yaitu
+  lipat jumlah replikanya.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
@@ -234,7 +287,10 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Bottleneck yang Pindah}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Pengukuran yang sama diulang dengan kapasitas basis data
+  dinaikkan empat kali lipat, dari 4 koneksi menjadi 16.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
@@ -265,8 +321,33 @@ def baca_kesukaan(nomor_pengguna):
   \Huge{\textbf{Modular Monolith\\dan Microservices}}
 \end{frame}
 
+\begin{frame}{{\Large Modular Monolith dan Microservices}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Modular monolith}} adalah satu proses yang di
+          dalamnya dibagi menjadi modul berbatas jelas. Modul memanggil modul
+          lain sebagai pemanggilan fungsi biasa.
+    \item \textbf{\textit{Microservices}} memecah modul itu menjadi proses
+          sendiri-sendiri, dan pemanggilannya berubah menjadi permintaan
+          jaringan.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Modul harga dipanggil modul pesanan di dalam satu proses, dan
+          biayanya hampir tidak terukur.
+    \item Layanan harga yang terpisah dipanggil lewat jaringan, sehingga
+          dapat diskalakan sendiri, tetapi dapat pula gagal sendiri.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Satu Kebutuhan, Dua Bentuk}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Kebutuhan yang sama, yaitu modul pesanan menanyakan harga,
+  digambar dalam dua bentuk: satu proses, dan dua proses terpisah.}
+  \vspace{4pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
@@ -299,7 +380,10 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Sepuluh Panggilan Harga, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Sepuluh kali menanyakan harga, dengan tiga cara memanggil yang
+  berbeda, pada mesin yang sama.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
@@ -342,8 +426,32 @@ def baca_kesukaan(nomor_pengguna):
   \Huge{\textbf{Batas Layanan\\dan Trade-off}}
 \end{frame}
 
+\begin{frame}{{\Large Batas Layanan dan Bounded Context}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Batas layanan} adalah garis yang menentukan data dan
+          keputusan mana yang dimiliki satu layanan.
+    \item \textbf{\textit{Bounded context}} berarti batas itu mengikuti batas
+          makna: satu kata yang sama boleh berarti berbeda di dua layanan,
+          asal masing-masing jelas.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Kata buku di layanan katalog berarti judul yang dicari, sedangkan
+          di layanan pesanan berarti baris yang dibayar.
+    \item Harga tayang dimiliki katalog, sedangkan harga saat dibeli dimiliki
+          pesanan, dan keduanya memang tidak selalu sama.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Satu Istilah, Tiga Arti}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Kata buku dibaca tiga layanan, dan tiap layanan memaksudkan hal
+  yang berbeda beserta data yang dimilikinya sendiri.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{lYY}
@@ -365,7 +473,10 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Pilihan Menurut CAP dan PACELC}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Empat keadaan yang memaksa memilih, dua ketika jaringannya
+  terputus dan dua ketika normal, beserta akibatnya bagi pengguna.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{llY}
@@ -395,8 +506,32 @@ def baca_kesukaan(nomor_pengguna):
   \Huge{\textbf{Partisi dan\\Rencana Kapasitas}}
 \end{frame}
 
+\begin{frame}{{\Large Partisi dan Consistent Hashing}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Partisi} berarti memecah data menjadi beberapa bagian, dan
+          tiap bagian disimpan satu \textit{node}.
+    \item \textbf{\textit{Consistent hashing}} adalah cara memilih
+          \textit{node} yang membuat penambahan \textit{node} hanya
+          memindahkan sebagian kecil data, bukan hampir semuanya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Dengan modulo, menambah satu \textit{node} memindahkan hampir
+          seluruh kunci, karena pembaginya berubah.
+    \item Dengan \textit{consistent hashing}, yang pindah hanya kunci di
+          satu potongan lingkaran.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Lingkaran Hash}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Seluruh kunci dipetakan ke satu lingkaran, dan tiap \textit{node}
+  memegang potongan lingkaran di depannya.}
+  \vspace{4pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
@@ -495,8 +630,31 @@ def baca_kesukaan(nomor_pengguna):
   \Huge{\textbf{Multi-Region dan\\Edge Computing}}
 \end{frame}
 
+\begin{frame}{{\Large Multi-Region dan Edge Computing}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{\textit{Multi-region}} berarti menjalankan sistem di lebih
+          dari satu wilayah, sehingga penggunanya dilayani wilayah terdekat.
+    \item \textbf{\textit{Edge computing}} menjalankan sebagian kode di
+          titik yang jauh lebih dekat lagi ke penggunanya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Pengalihan ke wilayah terdekat memangkas waktu tempuh, tetapi
+          datanya jadi tersebar dan harus dicocokkan.
+    \item Kode di \textit{edge} tetap membayar jarak penuh bila masih harus
+          bertanya ke basis data di seberang samudra.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Jarak Tidak Dapat Ditawar dengan Kode}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Waktu tempuh terbaik yang mungkin dari Jakarta ke empat wilayah
+  server, dihitung dari jaraknya, bukan diukur dari jaringan nyata.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
@@ -539,8 +697,35 @@ def baca_kesukaan(nomor_pengguna):
   \Huge{\textbf{PWA dan Offline-First}}
 \end{frame}
 
-\begin{frame}{{\Large Service Worker di Tengah Jalan}}
+\begin{frame}{{\Large PWA, Service Worker, dan Offline-First}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Progressive Web App (PWA)} adalah aplikasi web yang dapat
+          dipasang seperti aplikasi biasa dan tetap berguna saat jaringannya
+          buruk.
+    \item \textbf{\textit{Service worker}} adalah skrip yang duduk di antara
+          halaman dan jaringan, dan memutuskan permintaan dilayani
+          \textit{cache} atau diteruskan.
+    \item \textbf{\textit{Offline-first}} berarti merancang halaman supaya
+          tetap berguna lebih dahulu tanpa jaringan.
+  \end{itemize}
   \vspace{6pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Kerangka halaman dilayani dari \textit{cache}, sehingga tampil
+          walaupun servernya mati.
+    \item Data katalog diminta ke jaringan lebih dahulu, dan \textit{copy}
+          terakhir dipakai hanya bila permintaannya gagal.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{{\Large Service Worker di Tengah Jalan}}
+  \vspace{2pt}
+  {\small Jalan satu permintaan pada demo ini: halaman tidak lagi berbicara
+  langsung ke server, melainkan lewat \textit{service worker}.}
+  \vspace{4pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
@@ -567,6 +752,10 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}[fragile]{{\Large Jaringan Dulu, Copy Bila Gagal}}
   \vspace{2pt}
+  {\small Aturan yang dipakai \textit{service worker} untuk data katalog:
+  mencoba jaringan lebih dahulu, dan memakai \textit{copy} tersimpan hanya
+  ketika permintaannya gagal.}
+  \vspace{2pt}
 \begin{lstlisting}[language=TypeScript]
 async function jaringanLebihDahulu(permintaan) {
   const cache = await caches.open(NAMA_CACHE);
@@ -586,7 +775,11 @@ async function jaringanLebihDahulu(permintaan) {
 \end{frame}
 
 \begin{frame}{{\Large Empat Kunjungan, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Halaman yang sama dibuka empat kali: dua kali dengan server
+  hidup, dua kali sesudah servernya dimatikan, pada profil browser lama dan
+  profil baru.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylllll}
@@ -616,8 +809,32 @@ async function jaringanLebihDahulu(permintaan) {
   \Huge{\textbf{WebAssembly dan Serverless}}
 \end{frame}
 
+\begin{frame}{{\Large WebAssembly dan Serverless Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{WebAssembly} adalah bentuk kode yang dijalankan browser
+          dengan kecepatan mendekati kode asli, dipakai untuk pekerjaan berat
+          di sisi klien.
+    \item \textbf{\textit{Serverless}} berarti kode dijalankan penyedia hanya
+          ketika dipanggil, dan yang dibayar waktu jalannya.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Pengolahan gambar di browser cocok untuk WebAssembly, sedangkan
+          mengisi \textit{form} tidak.
+    \item Fungsi \textit{serverless} yang jarang dipanggil membayar
+          \textit{cold start} tiap kali prosesnya dibangun lagi.
+  \end{enumerate}
+\end{frame}
+
 \begin{frame}{{\Large Kapan WebAssembly Layak Dipakai}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Tiga keadaan yang layak dan tiga yang tidak, dibaca berpasangan
+  per baris.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{YY}
@@ -638,7 +855,10 @@ async function jaringanLebihDahulu(permintaan) {
 \end{frame}
 
 \begin{frame}{{\Large Tiga Cara Memanggil, Diukur}}
-  \vspace{6pt}
+  \vspace{2pt}
+  {\small Fungsi yang sama dipanggil tiga cara: prosesnya sudah hidup,
+  prosesnya dibangun lagi, dan lewat jaringan.}
+  \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
@@ -664,6 +884,27 @@ async function jaringanLebihDahulu(permintaan) {
 \begin{frame}{\hfill}
   \centering
   \Huge{\textbf{Aplikasi Terintegrasi LLM}}
+\end{frame}
+
+\begin{frame}{{\Large Fitur Berbantuan LLM Itu Apa}}
+  \vspace{10pt}
+  \begin{itemize}
+    \itemsep=8pt
+    \item \textbf{Large Language Model (LLM)} dipakai sebagai layanan luar
+          yang dipanggil aplikasi, misalnya untuk menjawab pertanyaan tentang
+          katalog dengan bahasa biasa.
+    \item Dari sisi arsitektur, pemanggilannya sama seperti layanan luar
+          lain: lambat, dibayar per pemakaian, dan dapat gagal.
+  \end{itemize}
+  \vspace{8pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=4pt
+    \item Kunci API-nya hanya boleh ada di server, karena kunci yang dikirim
+          ke browser dapat dibaca siapa pun.
+    \item Pertanyaan yang jawabannya sudah pasti lebih murah dijawab tanpa
+          memanggil model sama sekali.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Kunci API Hanya di Server}}
@@ -740,6 +981,35 @@ async function jaringanLebihDahulu(permintaan) {
   untuk aplikasi LLM 2025.}
 \end{frame}
 
+\section{Ringkasan}
+
+\begin{frame}{\hfill}
+  \centering
+  \Huge{\textbf{Ringkasan}}
+\end{frame}
+
+\begin{frame}{{\Large Ringkasan}}
+  \vspace{8pt}
+  \begin{itemize}
+    \itemsep=4pt
+    \item Replika menolong hanya sampai bagian yang dipakai bersama penuh.
+          Sesudah itu, replika tambahan memindahkan antrean, bukan
+          menghilangkannya.
+    \item Memecah layanan mengubah pemanggilan fungsi menjadi permintaan
+          jaringan, dan selisih biayanya berorde ribuan kali.
+    \item Batas layanan yang baik mengikuti batas makna, bukan batas tabel,
+          dan pilihan saat jaringan terputus selalu menukar satu hal dengan
+          hal lain.
+    \item Cara membagi data menentukan berapa banyak yang harus pindah saat
+          kapasitasnya ditambah.
+    \item Jarak, \textit{cold start}, dan pemanggilan model bahasa tidak
+          dapat ditawar dengan kode, hanya dapat diatur letak dan
+          jadwalnya.
+    \item Tiap teknik penskalaan memindahkan \textit{bottleneck}, tidak
+          menghapusnya.
+  \end{itemize}
+\end{frame}
+
 \section{Persiapan Latihan}
 
 \begin{frame}{\hfill}
@@ -748,6 +1018,9 @@ async function jaringanLebihDahulu(permintaan) {
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Hanya Python 3 dan Chrome}}
+  \vspace{2pt}
+  {\small Seluruh latihan bab ini berjalan di komputer sendiri, tanpa
+  layanan awan dan tanpa basis data sungguhan.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 cd sources/chapter14
@@ -773,6 +1046,10 @@ google-chrome --version
 
 \begin{frame}[fragile]{{\Large Dua Kapasitas Basis Data}}
   \vspace{2pt}
+  {\small Latihan ini membuktikan letak \textit{bottleneck} menentukan
+  hasil penambahan replika, dengan mengulang pengukuran pada dua kapasitas
+  basis data.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 ukur-skala.py
 JUMLAH_KONEKSI=16 python3 ukur-skala.py
@@ -791,6 +1068,9 @@ JUMLAH_KONEKSI=16 python3 ukur-skala.py
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Dua Cara Membagi Data}}
+  \vspace{2pt}
+  {\small Latihan ini membuktikan cara membagi data menentukan berapa
+  banyak kunci yang harus pindah ketika satu \textit{node} ditambahkan.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 partisi.py
@@ -815,6 +1095,9 @@ python3 partisi.py
 
 \begin{frame}[fragile]{{\Large Rencana Kapasitas dari Angka Sendiri}}
   \vspace{2pt}
+  {\small Latihan ini menyusun rencana untuk beban 100 kali lipat memakai
+  angka hasil pengukuran sendiri, bukan angka dari buku ini.}
+  \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 rencana-kapasitas.py | tail -1
 
@@ -829,6 +1112,10 @@ python3 rencana-kapasitas.py | tail -1
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Mode Offline dan Cold Start}}
+  \vspace{2pt}
+  {\small Latihan ini membuktikan dua hal yang sering dijanjikan tanpa
+  diukur: halaman yang tetap hidup tanpa server, dan harga membangun ulang
+  proses yang sudah dingin.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 ukur-offline.py | tail -3
@@ -845,31 +1132,6 @@ python3 ukur-cold-start.py | tail -2
   \vspace{2pt}
   {\small Tiga dependensi tambahan menaikkan \textit{cold start} menjadi
   111,941 ms.}
-\end{frame}
-
-\section{Ringkasan}
-
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Ringkasan}}
-\end{frame}
-
-\begin{frame}{{\Large Ringkasan}}
-  \vspace{8pt}
-  \begin{itemize}
-    \item Satu ke dua replika: 106,8 ke 186,6 per detik. Empat dan delapan
-          berhenti di 198,2 dan 198,0, batas basis data. Dengan 16 koneksi,
-          delapan replika mencapai 347,8, efisiensi 41\%.
-    \item Sepuluh panggilan: 0,0012 ms sebagai fungsi, 1,4436 ms lewat HTTP.
-          Modulo memindahkan 80,2\% kunci, \textit{consistent hashing} 20,2\%.
-    \item Rencana 100 kali lipat: 28 replika, 15 \textit{node}, lima
-          \textit{shard} untuk pesanan. \textit{Cache} katalog menghemat 18
-          \textit{node}.
-    \item Server \textit{down}: delapan buku tetap tampil dalam 31 ms. \textit{Cold
-          start} 19,069 ms. Token pertama 601,7 ms, selesai tetap 3.003,4 ms.
-    \item Tiap teknik penskalaan memindahkan \textit{bottleneck}, tidak
-          menghapusnya.
-  \end{itemize}
 \end{frame}
 
 \end{document}
