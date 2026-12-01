@@ -132,7 +132,7 @@
     \item Memasang pertahanan bawaan di sisi server, lalu membuktikan
           terpasangnya dari \textit{response} yang dikirim aplikasi.
     \item Mengukur keamanan sebagai angka, yaitu jumlah syarat yang terpenuhi
-          dan jumlah kerentanan dependensi, lalu menegakkannya sebagai
+          dan jumlah kerentanan dependensi, lalu meng-\textit{enforce}-nya sebagai
           \textit{gate}.
   \end{itemize}
 \end{frame}
@@ -147,7 +147,7 @@
           biasa: masukan yang menyelinap ke halaman, ke \textit{query}, atau
           ke permintaan atas nama orang lain.
     \item Pertanyaan yang harus dijawab: pertahanan mana yang benar-benar
-          menahan serangan itu, dan bagaimana membuktikannya pada aplikasi
+          mem-\textit{block} serangan itu, dan bagaimana membuktikannya pada aplikasi
           sendiri.
   \end{itemize}
   \vspace{8pt}
@@ -256,7 +256,7 @@
           yang boleh dimuat halaman.
     \item \texttt{X-Content-Type-Options} menutup kebiasaan browser menebak
           jenis file dari isinya.
-    \item \texttt{Referrer-Policy} menahan alamat halaman asal agar tidak
+    \item \texttt{Referrer-Policy} mem-\textit{block} alamat halaman asal agar tidak
           ikut terkirim ke situs lain.
     \item \texttt{Permissions-Policy} mematikan kemampuan perangkat yang
           memang tidak dipakai: lokasi, kamera, mikrofon.
@@ -772,7 +772,7 @@ curl -s --get --data-urlencode 'nama=<b>Mahasiswa</b>' \
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Latihan 4\\Menegakkan Gate Keamanan}}
+  \Huge{\textbf{Latihan 4\\Meng-enforce Gate Keamanan}}
 \end{frame}
 
 \begin{frame}{{\Large Langkah Kerja}}

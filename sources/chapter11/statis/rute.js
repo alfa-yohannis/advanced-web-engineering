@@ -22,7 +22,7 @@ function alamatFragmen(alamat) {
 /**
  * Menampilkan pesan pengganti di dalam wilayah.
  *
- * Inilah batas error yang paling sederhana: kegagalan ditahan di satu
+ * Inilah batas error yang paling sederhana: kegagalan di-block di satu
  * wilayah, sehingga kerangka beserta navigasinya tetap dapat dipakai.
  * @param {string} pesan Pesan yang ditampilkan kepada pengguna.
  */

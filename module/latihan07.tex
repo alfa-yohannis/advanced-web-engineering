@@ -10,7 +10,7 @@
         \textit{escaping} keluaran, lalu membuktikan terpasangnya dari
         \textit{response} yang dikirim aplikasi.
   \item Mengukur keamanan sebagai angka, yaitu jumlah syarat yang terpenuhi
-        dan jumlah kerentanan dependensi, lalu menegakkannya sebagai
+        dan jumlah kerentanan dependensi, lalu meng-\textit{enforce}-nya sebagai
         \textit{gate} yang memblokir \textit{merge}.
 \end{itemize}
 
@@ -243,7 +243,7 @@ curl -s --get --data-urlencode 'nama=<b>Mahasiswa</b>' \
   \end{tabularx}
 \end{table}
 
-\subsection*{Latihan 4: Menegakkan Gate Keamanan}
+\subsection*{Latihan 4: Meng-enforce Gate Keamanan}
 
 Latihan ini memasang seluruh syarat di atas sebagai satu \textit{gate}, lalu
 membandingkan \textit{verdict}-nya pada dua sasaran.

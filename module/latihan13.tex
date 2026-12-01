@@ -3,13 +3,13 @@
 \subsection*{Tujuan Pembelajaran}
 \begin{itemize}
   \item Mengukur keterlambatan dan biaya \textit{polling}, SSE (Server-Sent
-        Events), serta WebSocket pada peristiwa yang sama, lalu memilih satu
+        Events), serta WebSocket pada \textit{event} yang sama, lalu memilih satu
         di antaranya beserta alasannya.
-  \item Merancang alur asinkron memakai antrean, \textit{worker}, dan
+  \item Merancang alur asinkron memakai \textit{queue}, \textit{worker}, dan
         \textit{webhook}, lalu menunjukkan jeda \textit{retry}-nya pada hasil
         pengukuran.
   \item Membedakan pengiriman \textit{at-least-once} dari pengiriman sekali
-        saja, lalu membuktikan \textit{consumer} yang idempoten menahan
+        saja, lalu membuktikan \textit{consumer} yang idempoten men-\textit{skip}
         duplikatnya.
 \end{itemize}
 
@@ -39,7 +39,7 @@ python3 websocket.py &
 
 \subsection*{Latihan 1: Membandingkan Tiga Transport}
 
-Latihan ini mengukur keterlambatan dan biaya ketiga transport pada peristiwa
+Latihan ini mengukur keterlambatan dan biaya ketiga transport pada \textit{event}
 yang sama, lalu memisahkan biaya yang terlihat dari biaya yang tersembunyi.
 
 \begin{enumerate}
@@ -48,7 +48,7 @@ yang sama, lalu memisahkan biaya yang terlihat dari biaya yang tersembunyi.
   \item Catat jumlah permintaan tiap transport, lalu hitung berapa permintaan
         yang \textit{response}-nya kosong pada varian \textit{polling}.
   \item Buka \texttt{http://127.0.0.1:8100/sse} dengan \texttt{curl -sN},
-        lalu terbitkan satu peristiwa dari terminal lain. Catat bentuk blok
+        lalu terbitkan satu \textit{event} dari terminal lain. Catat bentuk blok
         yang tiba.
   \item Isi Tabel \ref{tab:c13-lat1-hasil}. Tabel \ref{tab:c13-lat1-contoh}
         memperlihatkan contoh yang sudah terisi.
@@ -62,10 +62,10 @@ yang sama, lalu memisahkan biaya yang terlihat dari biaya yang tersembunyi.
 python3 ukur-transport.py
 
 # Keluarannya:
-#   Transport   Peristiwa  Tengah ms  Tertinggi     Byte  Permintaan
-#   polling            10      199.8      202.0      639          11
-#   sse                10        1.8        2.0      400           1
-#   websocket          10        1.9        2.1      490           1
+#   Transport       Event  Tengah ms  Tertinggi     Byte  Permintaan
+#   polling            10      200.4      201.2      555          11
+#   sse                10        1.7        1.8      360           1
+#   websocket          10        1.9        2.1      450           1
 \end{lstlisting}
 
 \begin{table}[!htb]
@@ -76,11 +76,11 @@ python3 ukur-transport.py
     \hline
     \textbf{Transport} & \textbf{Tengah ms} & \textbf{Byte} & \textbf{Permintaan} \\
     \hline
-    \textit{polling} 0,5 detik & 199,8 & 639 & 11 \\
+    \textit{polling} 0,5 detik & 200,4 & 555 & 11 \\
     \hline
-    SSE & 1,8 & 400 & 1 \\
+    SSE & 1,7 & 360 & 1 \\
     \hline
-    WebSocket & 1,9 & 490 & 1 \\
+    WebSocket & 1,9 & 450 & 1 \\
     \hline
   \end{tabularx}
 \end{table}
@@ -112,14 +112,14 @@ jedanya, dan bahwa memperkecil jeda membayar dengan jumlah permintaan.
         menjadi 0,1 lalu jalankan pengukurannya. Catat keterlambatan dan
         jumlah permintaannya.
   \item Ulangi dengan nilai 0,5 dan 1,0.
-  \item Bandingkan ketiganya dengan selisih jeda penerbitan peristiwa, yaitu
+  \item Bandingkan ketiganya dengan selisih jeda penerbitan \textit{event}, yaitu
         \texttt{JEDA\_ANTARPENERBITAN\_DETIK} yang bernilai 0,3 detik.
   \item Isi Tabel \ref{tab:c13-lat2-hasil}. Tabel \ref{tab:c13-lat2-contoh}
         memperlihatkan contoh yang sudah terisi.
   \item Jawab dua pertanyaan berikut. Pertama, mengapa keterlambatannya
         mendekati jeda \textit{polling} dikurangi jeda penerbitan, bukan
         setengah jeda \textit{polling}? Kedua, pada beban nyata dengan
-        peristiwa yang datang sembarang waktu, berapa keterlambatan rata-rata
+        \textit{event} yang datang sembarang waktu, berapa keterlambatan rata-rata
         yang pantas diharapkan?
 \end{enumerate}
 
@@ -173,34 +173,34 @@ Latihan ini memperlihatkan jeda \textit{retry} bekerja, dan membuktikan
 angkanya dapat dihitung sebelum diukur.
 
 \begin{enumerate}
-  \item Jalankan \berkas{ukur-antrean.py}, seperti pada Listing
+  \item Jalankan \berkas{ukur-queue.py}, seperti pada Listing
         \ref{lst:c13-lat3-jalan}, lalu catat keenam percobaannya beserta
         detiknya.
-  \item Hitung selisih detik antarpercobaan \texttt{kerja-0002}, lalu
+  \item Hitung selisih detik antarpercobaan \texttt{job-0002}, lalu
         bandingkan dengan \texttt{JEDA\_DASAR\_DETIK} di
-        \berkas{antrean.py}.
+        \berkas{job\_queue.py}.
   \item Ubah \texttt{JEDA\_DASAR\_DETIK} menjadi 1,0 lalu ulangi, dan catat
         detik percobaan kedua dan ketiganya.
   \item Isi Tabel \ref{tab:c13-lat3-hasil}. Tabel \ref{tab:c13-lat3-contoh}
         memperlihatkan contoh yang sudah terisi.
-  \item Jawab tiga pertanyaan berikut. Pertama, berapa lama satu pekerjaan
+  \item Jawab tiga pertanyaan berikut. Pertama, berapa lama satu \textit{job}
         bertahan sebelum percobaan kelimanya, bila jeda dasarnya 0,5 detik?
         Kedua, mengapa \textit{retry} tanpa jeda memperburuk keadaan? Ketiga,
-        ke mana pekerjaan yang tetap gagal sesudah batas percobaan pantas
+        ke mana \textit{job} yang tetap gagal sesudah batas percobaan pantas
         dipindahkan?
 \end{enumerate}
 
-\begin{lstlisting}[language=bash, caption={Menjalankan satu daur antrean, tersedia di \berkas{sources/chapter13/ukur-antrean.py}}, label={lst:c13-lat3-jalan}]
-python3 ukur-antrean.py | head -7
+\begin{lstlisting}[language=bash, caption={Menjalankan satu daur queue, tersedia di \berkas{sources/chapter13/ukur-queue.py}}, label={lst:c13-lat3-jalan}]
+python3 ukur-queue.py | head -7
 
 # Keluarannya:
-#   Pekerjaan    Jenis                 Ke   Detik  Hasil
-#   kerja-0001   kirim-laporan          1    0.01  terkirim dan di-ack
-#   kerja-0002   gagal-dua-kali         1    0.01  gagal, webhook 500
-#   kerja-0003   crash-setelah-kirim    1    0.01  terkirim, crash sebelum ack
-#   kerja-0002   gagal-dua-kali         2    0.51  gagal, webhook 500
-#   kerja-0003   crash-setelah-kirim    2    0.51  duplikat ditahan
-#   kerja-0002   gagal-dua-kali         3    1.52  terkirim dan di-ack
+#   Job          Jenis                 Ke   Detik  Hasil
+#   job-0001     kirim-laporan          1    0.00  terkirim dan di-ack
+#   job-0002     gagal-dua-kali         1    0.00  gagal, webhook 500
+#   job-0003     crash-setelah-kirim    1    0.00  terkirim, crash sebelum ack
+#   job-0002     gagal-dua-kali         2    0.51  gagal, webhook 500
+#   job-0003     crash-setelah-kirim    2    0.51  duplikat di-skip
+#   job-0002     gagal-dua-kali         3    1.52  terkirim dan di-ack
 \end{lstlisting}
 
 \begin{table}[!htb]
@@ -234,12 +234,12 @@ python3 ukur-antrean.py | head -7
 \subsection*{Latihan 4: Duplikat dan Consumer Idempoten}
 
 Latihan ini membuktikan bahwa pengiriman dapat terjadi dua kali, dan bahwa
-akibat gandanya hanya dapat ditahan \textit{consumer}.
+akibat gandanya hanya dapat di-\textit{block} \textit{consumer}.
 
 \begin{enumerate}
   \item Dari hasil Latihan 3, catat jumlah percobaan \textit{worker} dan
         jumlah pengiriman yang tiba di \textit{webhook}.
-  \item Catat pekerjaan mana yang dikirim dua kali oleh \textit{worker}
+  \item Catat \textit{job} mana yang dikirim dua kali oleh \textit{worker}
         tetapi hanya sekali tiba di \textit{webhook}.
   \item Matikan pemeriksaan duplikat dengan memberi komentar pada panggilan
         \texttt{sudah\_diproses} di \berkas{worker.py}, jalankan ulang, lalu
@@ -247,19 +247,19 @@ akibat gandanya hanya dapat ditahan \textit{consumer}.
   \item Pulihkan kembali pemeriksaannya.
   \item Isi Tabel \ref{tab:c13-lat4-hasil}. Tabel \ref{tab:c13-lat4-contoh}
         memperlihatkan contoh yang sudah terisi.
-  \item Jawab tiga pertanyaan berikut. Pertama, mengapa id pekerjaan harus
+  \item Jawab tiga pertanyaan berikut. Pertama, mengapa id \textit{job} harus
         tetap pada tiap percobaan? Kedua, mengapa pemeriksaan duplikat
-        diletakkan sebelum pengiriman, bukan sesudahnya? Ketiga, pekerjaan
+        diletakkan sebelum pengiriman, bukan sesudahnya? Ketiga, \textit{job}
         apa saja yang akibatnya memang tidak berubah walaupun dikerjakan dua
         kali?
 \end{enumerate}
 
-\begin{lstlisting}[language=bash, caption={Membandingkan percobaan dengan pengiriman yang tiba, tersedia di \berkas{sources/chapter13/ukur-antrean.py}}, label={lst:c13-lat4-jalan}]
-python3 ukur-antrean.py | tail -2
+\begin{lstlisting}[language=bash, caption={Membandingkan percobaan dengan pengiriman yang tiba, tersedia di \berkas{sources/chapter13/ukur-queue.py}}, label={lst:c13-lat4-jalan}]
+python3 ukur-queue.py | tail -2
 
 # Keluarannya:
 #   Percobaan worker: 6, pengiriman tiba: 5
-#   Pekerjaan tersisa: 0, ditandai diproses: 3
+#   Job tersisa: 0, ditandai diproses: 3
 \end{lstlisting}
 
 \begin{table}[!htb]
@@ -272,7 +272,7 @@ python3 ukur-antrean.py | tail -2
     \hline
     pemeriksaan duplikat hidup & 6 & 5 & tidak ada \\
     \hline
-    \texttt{kerja-0003} saja & 2 & 1 & tidak ada \\
+    \texttt{job-0003} saja & 2 & 1 & tidak ada \\
     \hline
   \end{tabularx}
 \end{table}

@@ -2,7 +2,7 @@
 """Mengukur lama satu GET ke Redis yang macet, dengan dan tanpa retry bawaan.
 
 Batas waktu 50 milidetik tampak menjamin bahwa cache yang macet tidak akan
-menahan permintaan lama. Kenyataannya, redis-py 8 melakukan retry sampai 10
+mem-block permintaan lama. Kenyataannya, redis-py 8 melakukan retry sampai 10
 kali untuk perintah yang gagal, dengan jeda acak yang makin panjang di
 antaranya. Skrip ini mengukur selisih kedua pengaturan tersebut.
 

@@ -1,22 +1,23 @@
 # Sumber Bab 13
 
 Dua bagian yang berjalan bersama: satu fitur *real-time* yang mengirim
-peristiwa ke klien dengan tiga cara, dan satu alur asinkron yang memakai
-antrean, *worker*, serta *webhook*. Seluruhnya Python pustaka standar,
+*event* ke klien dengan tiga cara, dan satu alur asinkron yang memakai
+*queue*, *worker*, serta *webhook*. Seluruhnya Python pustaka standar,
 termasuk WebSocket-nya.
 
 | File | Kegunaan |
 | --- | --- |
-| `aplikasi.py` | Server peristiwa di port 8100: `POST /kirim`, `GET /polling`, `GET /sse`, `GET /riwayat` |
+| `aplikasi.py` | Server *event* di port 8100: `POST /kirim`, `GET /polling`, `GET /sse`, `GET /history` |
 | `websocket_sederhana.py` | Jabat tangan dan frame teks WebSocket, dipakai server maupun alat ukur |
 | `websocket.py` | Server WebSocket di port 8101 yang mengikuti aliran SSE aplikasi lalu menyiarkannya |
 | `ukur-transport.py` | Membandingkan *polling*, SSE, dan WebSocket: keterlambatan, byte, dan jumlah permintaan |
-| `antrean.py` | Antrean satu file dengan *visibility timeout*, *backoff* berlipat, buku diproses, dan *dead letter* sesudah lima percobaan |
+| `job_queue.py` | *Queue* satu file dengan *visibility timeout*, *backoff* berlipat, buku diproses, dan *dead letter* sesudah lima percobaan |
 | `webhook.py` | Penerima *webhook* di port 8102 yang sengaja menolak dua percobaan pertama satu jenis pekerjaan |
 | `worker.py` | *Worker* idempoten: memeriksa duplikat, mengirim *webhook*, lalu meng-*ack* |
-| `ukur-antrean.py` | Menjalankan satu daur antrean dari ujung ke ujung, lalu mencetak percobaan dan pengirimannya |
+| `ukur-queue.py` | Menjalankan satu daur *queue* dari ujung ke ujung, lalu mencetak percobaan dan pengirimannya |
 
-File `antrean.json` dibuat sendiri oleh `antrean.py` dan tidak dilacak git,
+File `job_queue.json` dibuat sendiri oleh `job_queue.py` dan tidak dilacak
+git,
 karena isinya hasil percobaan, bukan sumber.
 
 ## Menjalankan
@@ -28,15 +29,15 @@ python3 webhook.py &
 python3 websocket.py &
 
 python3 ukur-transport.py
-python3 ukur-antrean.py
+python3 ukur-queue.py
 
 curl -s -X POST http://127.0.0.1:8100/kirim \
   -H 'Content-Type: application/json' -d '{"pesan":"uji"}'
 curl -s "http://127.0.0.1:8100/polling?sejak=0"
 ```
 
-Aliran SSE hanya mengirim peristiwa yang terbit sesudah klien tersambung.
-Perintah berikut menyambung selama dua detik, menerbitkan satu peristiwa di
+Aliran SSE hanya mengirim *event* yang terbit sesudah klien tersambung.
+Perintah berikut menyambung selama dua detik, menerbitkan satu *event* di
 tengahnya, lalu selesai sendiri:
 
 ```bash
@@ -46,7 +47,7 @@ curl -s -o /dev/null -X POST http://127.0.0.1:8100/kirim \
   -H 'Content-Type: application/json' -d '{"pesan":"uji-sse"}'
 wait
 
-# Keluarannya, nomor id bergantung pada jumlah peristiwa sebelumnya:
+# Keluarannya, nomor id bergantung pada jumlah *event* sebelumnya:
 # id: 32
 # data: {"pesan": "uji-sse"}
 #

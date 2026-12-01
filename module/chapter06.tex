@@ -362,7 +362,7 @@ pertama.
 
 \section{Quality Gate di CI}
 
-Seluruh pengukuran di atas baru berguna bila ada yang menegakkannya pada tiap
+Seluruh pengukuran di atas baru berguna bila ada yang meng-\textit{enforce}-nya pada tiap
 perubahan. Gambar \ref{fig:gate-mutu} memperlihatkan tempatnya bekerja.
 
 \begin{figure}[!htb]
@@ -459,7 +459,7 @@ dikira. Dua suite yang berbeda sama-sama mencetak 100 persen pada
 menjadi \texttt{>}. Angka \textit{coverage} menyatakan baris mana yang
 dijalankan, bukan apakah hasilnya benar-benar diperiksa.
 
-Seluruhnya baru berarti ketika ada yang menegakkannya. \textit{Gate} mutu membaca
+Seluruhnya baru berarti ketika ada yang meng-\textit{enforce}-nya. \textit{Gate} mutu membaca
 \berkas{mutu.json}, menilai waktu tiap lapisan, \textit{coverage}, temuan
 analisis statis, dan jumlah \textit{query} per alamat, lalu keluar dengan
 status 1 begitu satu batas dilanggar. Pada aplikasi bab ini, satu-satunya

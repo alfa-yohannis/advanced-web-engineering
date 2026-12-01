@@ -1,4 +1,4 @@
-// Contoh long task yang menahan main thread.
+// Contoh long task yang mem-block main thread.
 // Perulangan panjang ini tidak dapat dipotong di tengah jalan.
 
 type Pesanan = { harga: number; jenis: string };
@@ -13,7 +13,7 @@ function hitungPajakBerlapis(item: Pesanan): number {
 
 export function hitungTotal(pesanan: Pesanan[]): number {
   let total = 0;
-  // Perulangan panjang ini menahan main thread sampai selesai.
+  // Perulangan panjang ini mem-block main thread sampai selesai.
   for (const item of pesanan) {
     total += hitungPajakBerlapis(item); // proses berat per item
   }

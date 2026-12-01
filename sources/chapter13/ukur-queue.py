@@ -1,9 +1,9 @@
-"""Menjalankan satu daur antrean dari ujung ke ujung, lalu mencetak hasilnya.
+"""Menjalankan satu daur queue dari ujung ke ujung, lalu mencetak hasilnya.
 
-Tiga pekerjaan dimasukkan ke antrean. Yang pertama berjalan lancar, yang
+Tiga job dimasukkan ke queue. Yang pertama berjalan lancar, yang
 kedua ditolak webhook dua kali sehingga harus dicoba ulang dengan jeda
 berlipat, dan yang ketiga menirukan worker yang crash sesudah mengirim
-sehingga pekerjaannya terkirim dua kali.
+sehingga job-nya terkirim dua kali.
 
 Dua tabel dicetak. Tabel pertama memuat tiap percobaan yang dilakukan worker,
 beserta jarak waktu dari percobaan sebelumnya. Tabel kedua memuat pengiriman
@@ -14,14 +14,14 @@ Pengukuran ini bersifat mengamati dan hanya diarahkan ke layanan sendiri di
 127.0.0.1.
 
 Pemakaian (dari sources/chapter13, setelah webhook.py menyala):
-    python3 ukur-antrean.py
+    python3 ukur-job_queue.py
 """
 
 import json
 import time
 from http.client import HTTPConnection
 
-import antrean
+import job_queue
 import worker
 
 HOST_WEBHOOK = "127.0.0.1"
@@ -33,7 +33,7 @@ PEKERJAAN = [
     ("crash-setelah-kirim", {"tujuan": "gudang"}),
 ]
 # Dua puluh putaran memberi sekitar lima detik, cukup untuk percobaan ketiga
-# ketika JEDA_DASAR_DETIK di antrean.py dinaikkan menjadi 1,0 pada latihan.
+# ketika JEDA_DASAR_DETIK di job_queue.py dinaikkan menjadi 1,0 pada latihan.
 BATAS_PUTARAN = 20
 JEDA_PUTARAN_DETIK = 0.25
 LEBAR_ID = 12
@@ -65,7 +65,7 @@ def jalankan_daur():
   """Menjalankan worker beberapa putaran, lalu mengumpulkan tiap percobaan.
 
   Putarannya dibatasi, sehingga pengukuran berhenti sendiri walaupun ada
-  pekerjaan yang tidak pernah berhasil.
+  job yang tidak pernah berhasil.
   """
   catatan = []
   mulai = time.monotonic()
@@ -73,7 +73,7 @@ def jalankan_daur():
     for satu in worker.satu_putaran(True):
       satu["detik"] = time.monotonic() - mulai
       catatan.append(satu)
-    if antrean.ringkas()["tersisa"] == 0:
+    if job_queue.ringkas()["tersisa"] == 0:
       break
     time.sleep(JEDA_PUTARAN_DETIK)
   return catatan
@@ -81,7 +81,7 @@ def jalankan_daur():
 
 def cetak_percobaan(catatan):
   """Mencetak tiap percobaan worker beserta waktunya sejak awal ukur."""
-  print(f"  {'Pekerjaan':<{LEBAR_ID}} {'Jenis':<{LEBAR_JENIS}} "
+  print(f"  {'Job':<{LEBAR_ID}} {'Jenis':<{LEBAR_JENIS}} "
         f"{'Ke':>3} {'Detik':>7}  Hasil")
   for satu in catatan:
     print(f"  {satu['id']:<{LEBAR_ID}} {satu['jenis']:<{LEBAR_JENIS}} "
@@ -90,7 +90,7 @@ def cetak_percobaan(catatan):
 
 def cetak_pengiriman(pengiriman):
   """Mencetak pengiriman yang benar-benar tiba di webhook."""
-  print(f"  {'Pekerjaan':<{LEBAR_ID}} {'Jenis':<{LEBAR_JENIS}} "
+  print(f"  {'Job':<{LEBAR_ID}} {'Jenis':<{LEBAR_JENIS}} "
         f"{'Ke':>3} {'Status':>7}")
   for satu in pengiriman:
     print(f"  {satu['id']:<{LEBAR_ID}} {satu['jenis']:<{LEBAR_JENIS}} "
@@ -98,20 +98,20 @@ def cetak_pengiriman(pengiriman):
 
 
 def main():
-  """Menyiapkan antrean, menjalankan daurnya, lalu mencetak kedua tabelnya."""
-  antrean.kosongkan()
+  """Menyiapkan queue, menjalankan daurnya, lalu mencetak kedua tabelnya."""
+  job_queue.kosongkan()
   kosongkan_webhook()
   for jenis, isi in PEKERJAAN:
-    antrean.kirim(jenis, isi)
+    job_queue.kirim(jenis, isi)
   catatan = jalankan_daur()
   cetak_percobaan(catatan)
   print()
   cetak_pengiriman(ambil_pengiriman())
   print()
-  ringkasan = antrean.ringkas()
+  ringkasan = job_queue.ringkas()
   print(f"  Percobaan worker: {len(catatan)}, "
         f"pengiriman tiba: {len(ambil_pengiriman())}")
-  print(f"  Pekerjaan tersisa: {ringkasan['tersisa']}, "
+  print(f"  Job tersisa: {ringkasan['tersisa']}, "
         f"ditandai diproses: {ringkasan['diproses']}")
 
 

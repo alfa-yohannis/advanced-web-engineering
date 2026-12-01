@@ -43,7 +43,7 @@ python3 ukur-hidrasi.py
 
 Di browser, `http://127.0.0.1:8080/kerangka/katalog` memperlihatkan
 *routing*-nya: judul dan navigasi tidak dimuat ulang, dan tautan "Bagian yang
-gagal" memperlihatkan batas *error* menahan satu wilayah yang gagal.
+gagal" memperlihatkan batas *error* mem-block satu wilayah yang gagal.
 Menambahkan `?blokir_skrip=1` pada alamat mana pun membuat server memasang
 CSP penolak skrip, sehingga halaman terlihat seperti ketika file JavaScript
 gagal diunduh.

@@ -1,6 +1,6 @@
-"""Membandingkan polling, SSE, dan WebSocket pada peristiwa yang sama.
+"""Membandingkan polling, SSE, dan WebSocket pada event yang sama.
 
-Tiga hal diukur untuk tiap transport: keterlambatan dari saat peristiwa
+Tiga hal diukur untuk tiap transport: keterlambatan dari saat event
 diterbitkan sampai diterima klien, jumlah byte yang diterima klien, dan
 jumlah permintaan HTTP yang dipakai. Peristiwanya sama, jumlahnya sama, dan
 yang berbeda hanya cara mengirimnya.
@@ -38,9 +38,9 @@ LEBAR_NAMA = 11
 
 
 def terbitkan(nomor):
-  """Menerbitkan satu peristiwa, lalu mengembalikan waktu penerbitannya."""
+  """Menerbitkan satu event, lalu mengembalikan waktu penerbitannya."""
   koneksi = HTTPConnection(HOST, PORT, timeout=BATAS_WAKTU_DETIK)
-  badan = json.dumps({"pesan": f"peristiwa-{nomor}"}).encode()
+  badan = json.dumps({"pesan": f"event-{nomor}"}).encode()
   mulai = time.monotonic()
   koneksi.request("POST", "/kirim", body=badan,
                   headers={"Content-Type": "application/json",
@@ -51,18 +51,18 @@ def terbitkan(nomor):
 
 
 def nomor_awal():
-  """Mengambil nomor peristiwa terakhir, agar pengukuran dimulai dari sana."""
+  """Mengambil nomor event terakhir, agar pengukuran dimulai dari sana."""
   koneksi = HTTPConnection(HOST, PORT, timeout=BATAS_WAKTU_DETIK)
-  koneksi.request("GET", "/riwayat")
+  koneksi.request("GET", "/history")
   isi = json.loads(koneksi.getresponse().read())
   koneksi.close()
-  return isi["peristiwa"][-1]["nomor"] if isi["peristiwa"] else 0
+  return isi["event"][-1]["nomor"] if isi["event"] else 0
 
 
 def langganan_polling(keadaan):
-  """Mengambil peristiwa baru berulang kali dengan jeda tetap.
+  """Mengambil event baru berulang kali dengan jeda tetap.
 
-  Permintaan yang tidak membawa peristiwa apa pun ikut dihitung, karena
+  Permintaan yang tidak membawa event apa pun ikut dihitung, karena
   biaya itulah yang membedakan polling dari transport yang mendorong.
   """
   terakhir = keadaan["mulai_nomor"]
@@ -73,9 +73,9 @@ def langganan_polling(keadaan):
     koneksi.close()
     keadaan["byte"] += len(mentah)
     keadaan["permintaan"] += 1
-    for peristiwa in json.loads(mentah)["peristiwa"]:
-      terakhir = peristiwa["nomor"]
-      keadaan["terima"][peristiwa["nomor"]] = time.monotonic()
+    for event in json.loads(mentah)["event"]:
+      terakhir = event["nomor"]
+      keadaan["terima"][event["nomor"]] = time.monotonic()
     keadaan["berhenti"].wait(JEDA_POLLING_DETIK)
 
 
@@ -103,11 +103,11 @@ def langganan_websocket(keadaan):
   """Menyambung ke server WebSocket, lalu mencatat tiap frame yang tiba."""
   sambungan = socket.create_connection((HOST, PORT_WEBSOCKET),
                                        timeout=BATAS_WAKTU_DETIK)
-  kunci = base64.b64encode(os.urandom(16)).decode()
+  key = base64.b64encode(os.urandom(16)).decode()
   permintaan = (
       f"GET / HTTP/1.1\r\nHost: {HOST}:{PORT_WEBSOCKET}\r\n"
       "Upgrade: websocket\r\nConnection: Upgrade\r\n"
-      f"Sec-WebSocket-Key: {kunci}\r\nSec-WebSocket-Version: 13\r\n\r\n"
+      f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n"
   )
   sambungan.sendall(permintaan.encode())
   response = b""
@@ -119,33 +119,33 @@ def langganan_websocket(keadaan):
     if teks is None:
       break
     keadaan["byte"] += byte_terpakai
-    peristiwa = json.loads(teks)
-    keadaan["terima"][peristiwa["nomor"]] = time.monotonic()
+    event = json.loads(teks)
+    keadaan["terima"][event["nomor"]] = time.monotonic()
   sambungan.close()
 
 
-def tunggu_peristiwa(keadaan, nomor):
-  """Menunggu satu nomor peristiwa tiba, lalu mengembalikan waktu tibanya."""
+def tunggu_event(keadaan, nomor):
+  """Menunggu satu nomor event tiba, lalu mengembalikan waktu tibanya."""
   batas = time.monotonic() + BATAS_WAKTU_DETIK
   while time.monotonic() < batas:
     if nomor in keadaan["terima"]:
       return keadaan["terima"][nomor]
     time.sleep(JEDA_TUNGGU_DETIK)
-  raise SystemExit(f"peristiwa {nomor} tidak pernah tiba")
+  raise SystemExit(f"event {nomor} tidak pernah tiba")
 
 
-def ukur_transport(nama, pelanggan):
-  """Mengukur satu transport dengan menerbitkan sejumlah peristiwa."""
+def ukur_transport(nama, subscriber):
+  """Mengukur satu transport dengan menerbitkan sejumlah event."""
   keadaan = {"terima": {}, "byte": 0, "permintaan": 0,
              "berhenti": threading.Event(), "mulai_nomor": nomor_awal()}
-  utas = threading.Thread(target=pelanggan, args=(keadaan,), daemon=True)
+  utas = threading.Thread(target=subscriber, args=(keadaan,), daemon=True)
   utas.start()
   time.sleep(JEDA_POLLING_DETIK)
   keterlambatan = []
   for urutan in range(JUMLAH_PERISTIWA):
     nomor = keadaan["mulai_nomor"] + urutan + 1
     terbit = terbitkan(nomor)
-    keterlambatan.append((tunggu_peristiwa(keadaan, nomor) - terbit) * 1000)
+    keterlambatan.append((tunggu_event(keadaan, nomor) - terbit) * 1000)
     time.sleep(JEDA_ANTARPENERBITAN_DETIK)
   keadaan["berhenti"].set()
   return {
@@ -164,7 +164,7 @@ def main():
       ukur_transport("sse", langganan_sse),
       ukur_transport("websocket", langganan_websocket),
   ]
-  print(f"  {'Transport':<{LEBAR_NAMA}} {'Peristiwa':>9} {'Tengah ms':>10} "
+  print(f"  {'Transport':<{LEBAR_NAMA}} {'Event':>9} {'Tengah ms':>10} "
         f"{'Tertinggi':>10} {'Byte':>8} {'Permintaan':>11}")
   for satu in hasil:
     print(f"  {satu['nama']:<{LEBAR_NAMA}} {JUMLAH_PERISTIWA:>9} "

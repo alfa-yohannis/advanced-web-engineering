@@ -44,7 +44,7 @@ daripada yang ditemukan di tengah praktikum.
         memperlihatkan contoh yang sudah terisi.
   \item Jawab tiga pertanyaan berikut. Pertama, mengapa pemeriksaan Docker
         menanyai server, bukan hanya mencari perintah \texttt{docker}?
-        Kedua, bab mana yang tertahan bila port 8080 sudah terpakai, dan
+        Kedua, bab mana yang ter-\textit{block} bila port 8080 sudah terpakai, dan
         kapan kegagalannya akan muncul tanpa \textit{smoke test} ini?
         Ketiga, mengapa versi minimum ditulis di skrip, bukan hanya di
         naskah?
@@ -199,7 +199,7 @@ jauh lebih cepat daripada umur cabangnya.
 \subsection*{Latihan 3: Kerangka API dan CI yang Hijau}
 
 Latihan ini menyalakan kerangka Application Programming Interface (API) yang dipakai bab-bab berikutnya, lalu
-membuktikan bahwa CI menahan perubahan yang melanggar aturan bisnis.
+membuktikan bahwa CI mem-\textit{block} perubahan yang melanggar aturan bisnis.
 
 \begin{enumerate}
   \item Jalankan \berkas{ci-lokal.py}, lalu catat ketiga langkahnya beserta
@@ -283,7 +283,7 @@ curl -s -w ' %{http_code}\n' http://127.0.0.1:8050/buku/9
   \end{tabularx}
 \end{table}
 
-Kolom kode dirusak pada baris terakhir menunjukkan akibat yang ditahan CI.
+Kolom kode dirusak pada baris terakhir menunjukkan akibat yang di-\textit{block} CI.
 Pada kode yang dirusak, permintaan buku seharga nol dijawab 201, artinya buku
 gratis benar-benar masuk katalog. Karena itu \textit{route} dan
 \textit{repository} tidak cukup diuji sendiri-sendiri: aturan yang salah di

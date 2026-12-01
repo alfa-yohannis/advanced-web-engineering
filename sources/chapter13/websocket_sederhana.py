@@ -17,7 +17,7 @@ import os
 import struct
 
 # Nilai tetap dari RFC 6455, dipakai menghitung response jabat tangan.
-KUNCI_AJAIB = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+KEY_AJAIB = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 OPCODE_TEKS = 0x1
 OPCODE_TUTUP = 0x8
 BIT_FRAME_AKHIR = 0x80
@@ -29,14 +29,14 @@ BATAS_PANJANG_SEDANG = 65535
 PANJANG_MASK = 4
 
 
-def response_jabat_tangan(kunci_klien):
-  """Menghitung nilai Sec-WebSocket-Accept dari kunci yang dikirim klien.
+def response_jabat_tangan(key_klien):
+  """Menghitung nilai Sec-WebSocket-Accept dari key yang dikirim klien.
 
   Nilainya bukan rahasia dan bukan signature keamanan. Gunanya memastikan
   yang menjawab benar-benar paham WebSocket, bukan server HTTP biasa yang
   kebetulan menjawab 101.
   """
-  ringkasan = hashlib.sha1((kunci_klien + KUNCI_AJAIB).encode()).digest()
+  ringkasan = hashlib.sha1((key_klien + KEY_AJAIB).encode()).digest()
   return base64.b64encode(ringkasan).decode()
 
 
@@ -59,9 +59,9 @@ def susun_frame(teks, pakai_mask):
     bingkai.extend(struct.pack(">Q", len(isi)))
   if not pakai_mask:
     return bytes(bingkai + isi)
-  kunci_mask = os.urandom(PANJANG_MASK)
-  bingkai.extend(kunci_mask)
-  bingkai.extend(byte ^ kunci_mask[nomor % PANJANG_MASK]
+  key_mask = os.urandom(PANJANG_MASK)
+  bingkai.extend(key_mask)
+  bingkai.extend(byte ^ key_mask[nomor % PANJANG_MASK]
                  for nomor, byte in enumerate(isi))
   return bytes(bingkai)
 
@@ -101,12 +101,12 @@ def baca_frame(soket):
     return None, 2
   panjang = baca_panjang(soket, kepala[1])
   tambahan = 2 + (2 if (kepala[1] & 0x7F) == PANJANG_DUA_BYTE else 0)
-  kunci_mask = b""
+  key_mask = b""
   if kepala[1] & BIT_MASK:
-    kunci_mask = baca_tepat(soket, PANJANG_MASK)
+    key_mask = baca_tepat(soket, PANJANG_MASK)
     tambahan += PANJANG_MASK
   isi = baca_tepat(soket, panjang) or b""
-  if kunci_mask:
-    isi = bytes(byte ^ kunci_mask[nomor % PANJANG_MASK]
+  if key_mask:
+    isi = bytes(byte ^ key_mask[nomor % PANJANG_MASK]
                 for nomor, byte in enumerate(isi))
   return isi.decode(), tambahan + len(isi)

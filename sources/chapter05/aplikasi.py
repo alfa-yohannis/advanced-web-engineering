@@ -157,7 +157,7 @@ class PenanganKatalog(BaseHTTPRequestHandler):
   # bukan waktu membuka koneksi baru.
   protocol_version = "HTTP/1.1"
   # Header dan isi response ditulis sebagai dua segmen TCP. Tanpa baris ini,
-  # segmen kedua tertahan Nagle sampai ACK segmen pertama tiba, dan tiap
+  # segmen kedua ter-block Nagle sampai ACK segmen pertama tiba, dan tiap
   # response kecil menanggung tambahan sekitar 40 milidetik.
   disable_nagle_algorithm = True
 

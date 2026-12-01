@@ -11,7 +11,7 @@ Yang membuat lapisan ini sulit adalah biayanya tidak terlihat dari kode. Satu
 \textit{event} yang tampak sepele dapat berubah menjadi ratusan \textit{request}
 ke basis data. Satu kolom yang lupa diberi indeks tidak menimbulkan \textit{symptom} apa
 pun sampai tabelnya membesar. Satu transaksi yang batasnya kelewat lebar
-menahan baris yang dibutuhkan permintaan lain. Ketiganya lolos dari pengujian
+mem-\textit{block} baris yang dibutuhkan permintaan lain. Ketiganya lolos dari pengujian
 fungsional, karena hasilnya memang benar. Yang salah hanya biayanya.
 
 Pembahasan dimulai dari pemodelan data, lalu naik ke cara aplikasi mengaksesnya,
@@ -363,7 +363,7 @@ satu permintaan yang sama.
       {panggil pembayaran};
     \node[langkah, minimum width=1.4cm, fill=orange!25] at (5.8,0) {INSERT};
     \draw[kunci] (1.5,-0.5) -- (7.2,-0.5);
-    \node[ket] at (7.35,0) {kunci ditahan};
+    \node[ket] at (7.35,0) {lock di-hold};
 
     \node[baris] at (-0.15,-1.5) {Benar};
     \node[langkah, minimum width=1.5cm, fill=blue!8]    at (0,-1.5)   {validasi};
@@ -385,7 +385,7 @@ layanan luar, pengiriman surel, dan pengunggahan file dikeluarkan darinya.
 Alasannya, selama transaksi terbuka, baris yang disentuhnya terkunci bagi
 penulis lain. Panggilan jaringan yang biasanya 200 milidetik dapat menjadi 30
 detik ketika layanan tujuan sedang lambat, dan selama itu pula seluruh
-permintaan lain yang menyentuh baris tersebut ikut tertahan.
+permintaan lain yang menyentuh baris tersebut ikut ter-\textit{block}.
 
 Isolation adalah sifat yang paling jarang sempurna, karena isolasi penuh
 berarti transaksi dijalankan satu per satu, dan itu membuang seluruh manfaat
@@ -815,7 +815,7 @@ milidetik, dan seluruhnya masuk ke bagian \emph{Waiting} yang diukur pada Bab 2.
 
 Cara menemukannya bukan dengan membaca kode satu per satu, melainkan dengan
 menghitung. Jumlah \textit{query} per \textit{endpoint} dicatat saat uji integrasi
-berjalan, lalu ambang batasnya ditegakkan di \textit{Continuous Integration}.
+berjalan, lalu ambang batasnya di-\textit{enforce} di \textit{Continuous Integration}.
 \textit{Gate} semacam itu dibahas pada Bab 6 dan Bab 9.
 
 \section{Indexing dan Pembacaan Query Plan}
@@ -1233,7 +1233,7 @@ koneksi itu kembali ke PgBouncer dan dapat langsung dipakai instans lain.
     \hline
     \textbf{Mode} & \textbf{Koneksi dipinjamkan selama} & \textbf{Akibatnya} \\
     \hline
-    \texttt{session} & Klien masih terhubung & Paling aman, tetapi satu klien yang terhubung menahan satu koneksi server \\
+    \texttt{session} & Klien masih terhubung & Paling aman, tetapi satu klien yang terhubung mem-\textit{block} satu koneksi server \\
     \hline
     \texttt{transaction} & Satu transaksi berlangsung & Satu koneksi server melayani banyak klien bergantian, tetapi keadaan sesi tidak terbawa \\
     \hline
@@ -1340,7 +1340,7 @@ beberapa menit. Tabel \ref{tab:migrasi-kunci} merangkum yang perlu diwaspadai.
     \hline
     \texttt{ADD COLUMN} dengan nilai bawaan & Aman sejak PostgreSQL 11, karena tabelnya tidak ditulis ulang. \\
     \hline
-    \texttt{CREATE INDEX} & Berbahaya. Seluruh penulisan tertahan sampai indeks selesai dibangun. \\
+    \texttt{CREATE INDEX} & Berbahaya. Seluruh penulisan ter-\textit{block} sampai indeks selesai dibangun. \\
     \hline
     \texttt{CREATE INDEX CONCURRENTLY} & Aman, tetapi lebih lama, tidak boleh di dalam transaksi, dan dapat menyisakan indeks tak sah bila gagal. \\
     \hline
@@ -1380,7 +1380,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_pesanan_pelanggan_waktu
 
 Penyetelan \texttt{lock\_timeout} pada baris kedua adalah pengaman yang murah.
 Tanpa itu, migrasi yang menunggu kunci akan mengantre di belakang transaksi
-panjang, sekaligus menahan seluruh permintaan yang datang sesudahnya. Dengan
+panjang, sekaligus mem-\textit{block} seluruh permintaan yang datang sesudahnya. Dengan
 batas waktu, migrasi menyerah lebih dahulu dan dapat diulang pada saat yang
 lebih sepi.
 
@@ -1398,7 +1398,7 @@ melihat SQL yang benar-benar dikirim, karena dari situlah masalah N+1 dan
 indeks yang hilang ketahuan sebelum sampai ke produksi.
 
 Transaksi menjaga kebenaran, tetapi batasnya harus sempit. Panggilan jaringan
-di dalam transaksi menahan baris selama menunggu \textit{response} dari pihak lain. Pola
+di dalam transaksi mem-\textit{block} baris selama menunggu \textit{response} dari pihak lain. Pola
 baca lalu tulis tanpa pengaman kehilangan 350 dari 400 pembaruan pada
 pengukuran bab ini, dan pengaman termurahnya adalah menyerahkan perhitungan
 kepada basis data.

@@ -269,8 +269,8 @@ bab yang bersangkutan.
 
 Hasil itu punya dua konsekuensi praktis. Pertama, versi minimum ditulis
 eksplisit di skripnya, sehingga "sudah terpasang" berarti sama bagi seluruh
-mahasiswa. Kedua, satu hasil merah cukup untuk menahan praktikum, sama
-seperti CI yang menahan penggabungan kode: masalahnya diselesaikan lebih
+mahasiswa. Kedua, satu hasil merah cukup untuk mem-\textit{block} praktikum, sama
+seperti CI yang mem-\textit{block} penggabungan kode: masalahnya diselesaikan lebih
 dahulu, bukan diakali di tengah jalan.
 
 \section{Alur Kerja Rekayasa: Monorepo, Branching, dan Code Review}
@@ -529,7 +529,7 @@ Dua contoh dari tabel itu:
 Langkah uji API pada jalan kedua tidak dijalankan, padahal salah satu ujinya
 juga akan gagal karena memakai harga nol. Itulah maksud urutan dari yang
 termurah: kesalahan yang dapat ditemukan uji unit tidak perlu menunggu server
-dinyalakan. CI baru bermakna bila hasil merahnya menahan penggabungan, sehingga
+dinyalakan. CI baru bermakna bila hasil merahnya mem-\textit{block} penggabungan, sehingga
 cabang \texttt{main} dilindungi agar hanya menerima perubahan yang hijau.
 
 \section{Kerangka API Minimal: Route, Service, dan Repository}
@@ -667,7 +667,7 @@ ikut bertabrakan.
 
 CI menjalankan pemeriksaan termurah lebih dahulu dan berhenti di langkah
 pertama yang gagal. Kode utuh lolos dalam 0,20 detik, sedangkan kode yang
-dirusak tertahan di uji unit dalam 0,07 detik dengan nama uji yang gagal.
+dirusak ter-\textit{block} di uji unit dalam 0,07 detik dengan nama uji yang gagal.
 Kerangka API berpola \textit{route}, \textit{service}, dan \textit{repository}
 membuat aturan bisnis dapat diuji tanpa server: sepuluh uji selesai di bawah
 satu milidetik.

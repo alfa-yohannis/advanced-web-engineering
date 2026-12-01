@@ -45,7 +45,7 @@
   basicstyle=\ttfamily\scriptsize,
   morekeywords={with, as, yield, async, await, match, case},
   keywordstyle=\color{blue}\bfseries,
-  emph={queue, json, antrean},
+  emph={queue, json, \textit{queue}},
   emphstyle=\color{purple}\bfseries,
   commentstyle=\color{gray}\itshape,
   stringstyle=\color{red},
@@ -79,7 +79,7 @@
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Siapa yang berbicara lebih dahulu,\\server atau klien?}}
+  \Huge{\textbf{Bagaimana klien dan server berkomunikasi\\ketika jawabannya belum siap?}}
 \end{frame}
 
 \section{Tujuan dan Kerangka Bahasan}
@@ -93,12 +93,12 @@
   \vspace{10pt}
   \begin{itemize}
     \item Mengukur keterlambatan dan biaya \textit{polling}, Server-Sent Events (SSE), serta
-          WebSocket pada peristiwa yang sama.
-    \item Merancang alur asinkron memakai antrean, \textit{worker}, dan
+          WebSocket pada \textit{event} yang sama.
+    \item Merancang alur asinkron memakai \textit{queue}, \textit{worker}, dan
           \textit{webhook}, lalu menunjukkan jeda \textit{retry}-nya pada
           hasil pengukuran.
     \item Membedakan pengiriman \textit{at-least-once} dari sekali saja, lalu
-          membuktikan \textit{consumer} idempoten menahan duplikatnya.
+          membuktikan \textit{consumer} idempoten men-\textit{skip} duplikatnya.
   \end{itemize}
 \end{frame}
 
@@ -108,12 +108,12 @@
     \item Pengguna ingin melihat perubahan segera, tanpa menekan
           \textit{refresh}. Ini menuntut jalan dari server ke klien, padahal
           HyperText Transfer Protocol (HTTP) dirancang untuk arah sebaliknya.
-    \item Pekerjaan yang lama tidak boleh menahan \textit{response}. Ini menuntut
-          pekerjaan hidup lebih lama daripada permintaan yang memulainya.
+    \item \textit{Job} yang lama tidak boleh mem-\textit{block} \textit{response}. Ini menuntut
+          \textit{job} hidup lebih lama daripada permintaan yang memulainya.
   \end{itemize}
   \vspace{10pt}
-  {\small Demonya dua bagian: satu server peristiwa dengan tiga cara
-  pengiriman, dan satu alur asinkron berisi antrean, \textit{worker}, serta
+  {\small Demonya dua bagian: satu server \textit{event} dengan tiga cara
+  pengiriman, dan satu alur asinkron berisi \textit{queue}, \textit{worker}, serta
   penerima \textit{webhook}.}
 \end{frame}
 
@@ -124,16 +124,16 @@
     \item Toko buku kampus memasang papan status pesanan di layar kasir.
           Begitu satu pesanan berpindah keadaan, layar itu harus ikut
           berubah tanpa ditekan \textit{refresh}.
-    \item Tiap pesanan yang masuk juga memicu pekerjaan lain: mengabari
+    \item Tiap pesanan yang masuk juga memicu \textit{job} lain: mengabari
           sistem gudang, mengirim notifikasi, dan mencatat ke laporan.
-          Pekerjaan itu tidak boleh menahan jawaban untuk kasirnya.
-    \item Pertanyaan yang harus dijawab: lewat jalan mana peristiwa dikirim
-          ke layar, dan apa yang terjadi pada pekerjaan yang gagal di tengah
+          \textit{Job} itu tidak boleh mem-\textit{block} jawaban untuk kasirnya.
+    \item Pertanyaan yang harus dijawab: lewat jalan mana \textit{event} dikirim
+          ke layar, dan apa yang terjadi pada \textit{job} yang gagal di tengah
           jalan.
   \end{itemize}
   \vspace{8pt}
-  {\small Demonya dua bagian: satu server peristiwa dengan tiga cara
-  pengiriman, dan satu alur asinkron berisi antrean, \textit{worker}, serta
+  {\small Demonya dua bagian: satu server \textit{event} dengan tiga cara
+  pengiriman, dan satu alur asinkron berisi \textit{queue}, \textit{worker}, serta
   penerima \textit{webhook}.}
 \end{frame}
 
@@ -149,9 +149,9 @@
   \begin{itemize}
     \itemsep=6pt
     \item \textbf{\textit{Polling}}: klien bertanya berkala, dan sebagian
-          besar jawabannya kosong karena belum ada peristiwa baru.
+          besar jawabannya kosong karena belum ada \textit{event} baru.
     \item \textbf{Server-Sent Events (SSE)}: satu sambungan dibiarkan
-          terbuka, dan server mendorong peristiwa lewat sambungan itu, satu
+          terbuka, dan server mendorong \textit{event} lewat sambungan itu, satu
           arah.
     \item \textbf{WebSocket}: satu sambungan dua arah, sehingga klien juga
           dapat mengirim lewat sambungan yang sama.
@@ -166,7 +166,7 @@
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{{\Large Tiga Cara Membawa Peristiwa ke Klien}}
+\begin{frame}{{\Large Tiga Cara Membawa Event ke Klien}}
   \vspace{14pt}
   {\small Arah panah membedakan ketiganya: siapa yang memulai, dan berapa
   sambungannya.\par}
@@ -178,30 +178,31 @@
                   minimum width=2.2cm, align=center, font=\scriptsize\bfseries},
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
-    \node[kotak, fill=praditagreen!15, minimum height=2.6cm] (server) at (0,0) {Server\\peristiwa\\{\tiny\mdseries port 8100}};
-    \node[kotak, fill=gray!35] (polling) at (4.3,1.7) {Polling\\{\tiny\mdseries 11 permintaan}};
+    \node[kotak, fill=praditagreen!15, minimum height=3.2cm] (server) at (0,0) {Server\\\textit{event}\\{\tiny\mdseries port 8100}};
+    \node[kotak, fill=gray!35] (polling) at (4.3,1.3) {Polling\\{\tiny\mdseries 11 permintaan}};
     \node[kotak, fill=blue!8] (sse) at (4.3,0) {SSE\\{\tiny\mdseries 1 sambungan}};
-    \node[kotak, fill=orange!12] (ws) at (4.3,-1.7) {WebSocket\\{\tiny\mdseries 1 sambungan}};
+    \node[kotak, fill=orange!12] (ws) at (4.3,-1.3) {WebSocket\\{\tiny\mdseries 1 sambungan}};
 
     \draw[panah] (polling.west) -- node[font=\tiny, above] {tanya} (server.east |- polling);
     \draw[panah] (server.east |- polling) ++(0,-0.3) -- ++(2.1,0);
     \draw[panah] (server.east |- sse) -- node[font=\tiny, above] {dorong} (sse.west);
     \draw[panah] (server.east |- ws) -- node[font=\tiny, above] {dorong} (ws.west);
     \draw[panah] (ws.west) ++(0,-0.3) -- ++(-2.1,0);
-    \node[font=\tiny, gray, anchor=west] at (6.0,1.4) {\textit{response} sering kosong};
+    \node[font=\tiny, gray, anchor=west] at (6.0,1.0) {\textit{response} sering kosong};
     \node[font=\tiny, gray, anchor=west] at (6.0,0) {satu arah};
-    \node[font=\tiny, gray, anchor=west] at (6.0,-2.0) {dua arah};
+    \node[font=\tiny, gray, anchor=west] at (6.0,-1.6) {dua arah};
   \end{tikzpicture}
 
-  \vspace{2pt}
+  \vspace{4pt}
+  \raggedright
   {\small Analoginya menunggu nilai ujian: menengok papan tiap lima menit,
   menunggu di depan papan, atau berdiri di depan petugas.}
 \end{frame}
 
-\begin{frame}{{\Large Sepuluh Peristiwa yang Sama, Diukur}}
+\begin{frame}{{\Large Sepuluh Event yang Sama, Diukur}}
   \vspace{2pt}
-  {\small Sepuluh peristiwa yang sama dikirim lewat ketiga cara itu, lalu
-  keterlambatan tiap peristiwa, byte yang berpindah, dan jumlah permintaan
+  {\small Sepuluh \textit{event} yang sama dikirim lewat ketiga cara itu, lalu
+  keterlambatan tiap \textit{event}, byte yang berpindah, dan jumlah permintaan
   dicatat.}
   \vspace{4pt}
   \centering
@@ -210,11 +211,11 @@
     \hline
     \textbf{Transport} & \textbf{Tengah ms} & \textbf{Tertinggi ms} & \textbf{Byte} & \textbf{Permintaan} \\
     \hline
-    \textit{polling}, jeda 0,5 detik & 199,8 & 202,0 & 639 & 11 \\
+    \textit{polling}, jeda 0,5 detik & 200,4 & 201,2 & 555 & 11 \\
     \hline
-    SSE & 1,8 & 2,0 & 400 & 1 \\
+    SSE & 1,7 & 1,8 & 360 & 1 \\
     \hline
-    WebSocket & 1,9 & 2,1 & 490 & 1 \\
+    WebSocket & 1,9 & 2,1 & 450 & 1 \\
     \hline
   \end{tabularx}}
 
@@ -227,27 +228,27 @@
 
 \begin{frame}[fragile]{{\Large Satu Sambungan yang Tetap Terbuka}}
   \vspace{14pt}
-  {\small Server SSE menunggu peristiwa, dan menulis penanda hidup bila
+  {\small Server SSE menunggu \textit{event}, dan menulis penanda hidup bila
   jedanya habis.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
     try:
       while True:
         try:
-          peristiwa = antrean.get(timeout=JEDA_PENANDA_HIDUP_DETIK)
+          event = subscriber_queue.get(timeout=JEDA_PENANDA_HIDUP_DETIK)
         except queue.Empty:
           self.wfile.write(b": tetap hidup\n\n")
           self.wfile.flush()
           continue
-        blok = (f"id: {peristiwa['nomor']}\n"
-                f"data: {json.dumps(peristiwa['isi'])}\n\n")
+        blok = (f"id: {event['nomor']}\n"
+                f"data: {json.dumps(event['isi'])}\n\n")
         self.wfile.write(blok.encode())
         self.wfile.flush()
 \end{lstlisting}
   \vspace{2pt}
   {\small Penanda hidup bukan hiasan: sambungan yang lama menganggur dapat
-  ditutup perantara, dan klien baru tahu ketika peristiwa berikutnya tidak
-  tiba.}
+  ditutup perantara, dan klien baru tahu ketika \textit{event} berikutnya
+  tidak tiba.}
 \end{frame}
 
 \begin{frame}{{\Large Penentu Pilihan Tidak Ada di Tabel}}
@@ -275,8 +276,8 @@
 \begin{frame}{{\Large Publish/Subscribe Itu Apa}}
   \vspace{12pt}
   \textbf{\textit{Publish/subscribe}} berarti penerbit mengirim satu
-  peristiwa ke satu tempat, lalu tiap pelanggan menerima salinannya.
-  Penerbitnya tidak tahu siapa saja pelanggannya, dan jumlah pelanggan boleh
+  \textit{event} ke satu tempat, lalu tiap \textit{subscriber} menerima salinannya.
+  Penerbitnya tidak tahu siapa saja \textit{subscriber}-nya, dan jumlah \textit{subscriber} boleh
   berubah tanpa mengubah kode penerbitnya.
 
   \vspace{10pt}
@@ -284,50 +285,51 @@
   \begin{enumerate}
     \itemsep=6pt
     \item Satu pesanan masuk, dan tiga layar kasir yang sedang terbuka
-          menerima peristiwa yang sama.
-    \item Satu peristiwa yang sama dipakai dua pelanggan berbeda, yaitu
+          menerima \textit{event} yang sama.
+    \item Satu \textit{event} yang sama dipakai dua \textit{subscriber} berbeda, yaitu
           papan status dan pencatat laporan.
   \end{enumerate}
 \end{frame}
 
-\begin{frame}[fragile]{{\Large Satu Penerbitan, Banyak Pelanggan}}
+\begin{frame}[fragile]{{\Large Satu Penerbitan, Banyak Subscriber}}
   \vspace{8pt}
-  {\small Fungsi penerbitan di server: satu peristiwa dicatat ke riwayat,
-  lalu disalin ke antrean tiap pelanggan yang sedang tersambung.}
+  {\small Fungsi penerbitan di server: satu \textit{event} dicatat ke
+  \textit{history}, lalu disalin ke \textit{queue} tiap \textit{subscriber}
+  yang sedang tersambung.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def terbitkan(isi):
-  with KUNCI:
-    peristiwa = {"nomor": len(RIWAYAT) + 1, "isi": isi}
-    RIWAYAT.append(peristiwa)
-    for antrean in list(PELANGGAN):
-      if antrean.qsize() < BATAS_ANTREAN_PELANGGAN:
-        antrean.put(peristiwa)
-  return peristiwa
+  with LOCK:
+    event = {"nomor": len(HISTORY) + 1, "isi": isi}
+    HISTORY.append(event)
+    for subscriber_queue in list(SUBSCRIBER_QUEUE):
+      if subscriber_queue.qsize() < BATAS_QUEUE_SUBSCRIBER:
+        subscriber_queue.put(event)
+  return event
 \end{lstlisting}
   \vspace{2pt}
-  {\small Batas antrean menjawab pertanyaan berikutnya: pelanggan yang
-  membaca lebih lambat daripada kecepatan penerbitan kehilangan peristiwa,
+  {\small Batas \textit{queue} menjawab pertanyaan berikutnya: \textit{subscriber} yang
+  membaca lebih lambat daripada kecepatan penerbitan kehilangan \textit{event},
   dan kehilangan itu dipilih dengan sadar, bukan memori yang habis.}
 \end{frame}
 
-\section{Antrean, Worker, dan Webhook}
+\section{Queue, Worker, dan Webhook}
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Antrean, Worker, dan Webhook}}
+  \Huge{\textbf{Queue, Worker, dan Webhook}}
 \end{frame}
 
-\begin{frame}{{\Large Antrean, Worker, dan Webhook Itu Apa}}
+\begin{frame}{{\Large Queue, Worker, dan Webhook Itu Apa}}
   \vspace{14pt}
   \begin{itemize}\small
     \itemsep=6pt
-    \item \textbf{Antrean} adalah tempat menyimpan pekerjaan yang belum
+    \item \textbf{\textit{Queue}} adalah tempat menyimpan \textit{job} yang belum
           dikerjakan, sehingga permintaan dapat dijawab lebih dahulu.
     \item \textbf{\textit{Worker}} adalah proses terpisah yang mengambil
-          pekerjaan dari antrean lalu mengerjakannya.
+          \textit{job} dari \textit{queue} lalu mengerjakannya.
     \item \textbf{\textit{Webhook}} adalah alamat milik pihak lain yang
-          dipanggil ketika pekerjaan itu selesai atau perlu diteruskan.
+          dipanggil ketika \textit{job} itu selesai atau perlu diteruskan.
   \end{itemize}
   \vspace{6pt}
   Dua contoh:
@@ -340,9 +342,9 @@ def terbitkan(isi):
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{{\Large Masuk Antrean, Dikerjakan Worker}}
+\begin{frame}{{\Large Masuk Queue, Dikerjakan Worker}}
   \vspace{2pt}
-  {\small Jalan satu pekerjaan pada demo ini, dari pengirim sampai tujuan
+  {\small Jalan satu \textit{job} pada demo ini, dari pengirim sampai tujuan
   \textit{webhook}, beserta jalan kembalinya ketika gagal.}
   \vspace{4pt}
   \centering
@@ -352,8 +354,8 @@ def terbitkan(isi):
                   minimum width=2.2cm, align=center, font=\scriptsize\bfseries},
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
-    \node[kotak, fill=blue!8] (kirim) at (0,0) {Pengirim\\{\tiny\mdseries 3 pekerjaan}};
-    \node[kotak, fill=praditagreen!15, minimum height=1.1cm] (antrean) at (3.2,0) {Antrean\\{\tiny\mdseries siap\_pada}\\{\tiny\mdseries percobaan}};
+    \node[kotak, fill=blue!8] (kirim) at (0,0) {Pengirim\\{\tiny\mdseries 3 \textit{job}}};
+    \node[kotak, fill=praditagreen!15, minimum height=1.1cm] (antrean) at (3.2,0) {\textit{Queue}\\{\tiny\mdseries ready\_at}\\{\tiny\mdseries percobaan}};
     \node[kotak, fill=orange!12, minimum height=1.1cm] (worker) at (6.4,0) {Worker\\{\tiny\mdseries periksa duplikat}\\{\tiny\mdseries lalu kirim}};
     \node[kotak, fill=gray!35] (webhook) at (9.6,0.6) {Webhook\\{\tiny\mdseries port 8102}};
     \node[kotak, fill=red!22] (gagal) at (9.6,-0.9) {500\\{\tiny\mdseries dua kali}};
@@ -372,25 +374,25 @@ def terbitkan(isi):
 
 \begin{frame}[fragile]{{\Large Diambil Tidak Berarti Dihapus}}
   \vspace{2pt}
-  {\small Bagian antrean yang menyerahkan satu pekerjaan ke
-  \textit{worker}: pekerjaannya tidak dihapus, hanya digeser waktu
-  siapnya.}
+  {\small Dijalankan tiap kali satu \textit{worker} meminta \textit{job}
+  berikutnya. \textit{Job}-nya tidak dihapus dari \textit{queue}, hanya
+  di-\textit{shift} \textit{ready time}-nya.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
   keadaan = muat()
   pindahkan_yang_habis(keadaan, sekarang)
   for pesan in keadaan["pesan"]:
-    if pesan["siap_pada"] <= sekarang:
+    if pesan["ready_at"] <= sekarang:
       pesan["percobaan"] += 1
-      pesan["siap_pada"] = sekarang + jeda_backoff(pesan["percobaan"])
+      pesan["ready_at"] = sekarang + jeda_backoff(pesan["percobaan"])
       simpan(keadaan)
       return dict(pesan)
   return None
 \end{lstlisting}
   \vspace{2pt}
-  {\small Pergeseran waktu siap itu disebut \textit{visibility timeout}.
-  Akibatnya dua: pekerjaan tidak hilang ketika \textit{worker}-nya \textit{crash}, dan
-  pekerjaan dapat dikerjakan dua kali.}
+  {\small \textit{Shift} pada \textit{ready time} itu disebut \textit{visibility timeout}.
+  Akibatnya dua: \textit{job} tidak hilang ketika \textit{worker}-nya \textit{crash}, dan
+  \textit{job} dapat dikerjakan dua kali.}
 \end{frame}
 
 \section{Retry dan Exponential Backoff}
@@ -402,7 +404,7 @@ def terbitkan(isi):
 
 \begin{frame}{{\Large Retry dan Exponential Backoff Itu Apa}}
   \vspace{12pt}
-  \textbf{\textit{Retry}} berarti mencoba ulang pekerjaan yang gagal.
+  \textbf{\textit{Retry}} berarti mencoba ulang \textit{job} yang gagal.
   \textbf{\textit{Exponential backoff}} berarti jeda sebelum percobaan
   berikutnya dilipatkan tiap kali gagal, sehingga tujuan yang sedang
   bermasalah tidak ikut dibanjiri percobaan.
@@ -413,33 +415,34 @@ def terbitkan(isi):
     \itemsep=6pt
     \item Tujuan \textit{webhook} sedang \textit{restart}. Percobaan kedua
           menunggu 0,5 detik, dan yang ketiga menunggu 1,0 detik.
-    \item Pekerjaan yang tetap gagal sesudah batas percobaan dipindahkan ke
-          \textit{dead letter queue}, agar antreannya tidak tersumbat.
+    \item \textit{Job} yang tetap gagal sesudah batas percobaan dipindahkan ke
+          \textit{dead letter queue}, agar \textit{queue}-nya tidak
+          ter-\textit{block}.
   \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Enam Percobaan pada Satu Daur, Diukur}}
   \vspace{2pt}
-  {\small Tiga pekerjaan dikirim sekaligus, satu di antaranya sengaja
+  {\small Tiga \textit{job} dikirim sekaligus, satu di antaranya sengaja
   ditolak tujuannya dua kali. Kolom Detik dihitung sejak daurnya mulai.}
   \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{llYl}
     \hline
-    \textbf{Pekerjaan} & \textbf{Ke} & \textbf{Hasil} & \textbf{Detik} \\
+    \textbf{Job} & \textbf{Ke} & \textbf{Hasil} & \textbf{Detik} \\
     \hline
-    \texttt{kerja-0001} & 1 & terkirim dan di-\textit{ack} & 0,01 \\
+    \texttt{job-0001} & 1 & terkirim dan di-\textit{ack} & 0,01 \\
     \hline
-    \texttt{kerja-0002} & 1 & gagal, \textit{webhook} 500 & 0,01 \\
+    \texttt{job-0002} & 1 & gagal, \textit{webhook} 500 & 0,01 \\
     \hline
-    \texttt{kerja-0003} & 1 & terkirim, \textit{crash} sebelum \textit{ack} & 0,01 \\
+    \texttt{job-0003} & 1 & terkirim, \textit{crash} sebelum \textit{ack} & 0,01 \\
     \hline
-    \texttt{kerja-0002} & 2 & gagal, \textit{webhook} 500 & 0,51 \\
+    \texttt{job-0002} & 2 & gagal, \textit{webhook} 500 & 0,51 \\
     \hline
-    \texttt{kerja-0003} & 2 & duplikat ditahan & 0,51 \\
+    \texttt{job-0003} & 2 & duplikat di-\textit{skip} & 0,51 \\
     \hline
-    \texttt{kerja-0002} & 3 & terkirim dan di-\textit{ack} & 1,52 \\
+    \texttt{job-0002} & 3 & terkirim dan di-\textit{ack} & 1,52 \\
     \hline
   \end{tabularx}}
 
@@ -451,22 +454,22 @@ def terbitkan(isi):
 \begin{frame}[fragile]{{\Large Satu Baris Penahan Banjir Percobaan}}
   \vspace{2pt}
   {\small Fungsi yang menghitung jeda sebelum percobaan berikutnya, dipakai
-  antrean tiap kali satu pekerjaan diambil ulang.}
+  \textit{queue} tiap kali satu \textit{job} diambil ulang.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
 def jeda_backoff(percobaan):
   """Menghitung jeda sebelum percobaan berikutnya, berlipat dua tiap kali.
 
-  Jeda yang berlipat menahan worker dari membanjiri tujuan yang sedang
+  Jeda yang berlipat men-throttle percobaan, sehingga tujuan yang sedang
   bermasalah. Percobaan pertama memakai jeda dasar, yang kedua dua kali,
   yang ketiga empat kali, dan seterusnya.
   """
   return JEDA_DASAR_DETIK * (2 ** max(0, percobaan - 1))
 \end{lstlisting}
   \vspace{2pt}
-  {\small Pekerjaan yang tetap gagal sesudah batas percobaan pantas
-  dipindahkan ke \textit{dead letter queue}, agar antreannya tidak tersumbat
-  satu pekerjaan yang tidak akan pernah berhasil.}
+  {\small \textit{Job} yang tetap gagal sesudah batas percobaan pantas
+  dipindahkan ke \textit{dead letter queue}, agar \textit{queue}-nya tidak
+  ter-\textit{block} satu \textit{job} yang tidak akan pernah berhasil.}
 \end{frame}
 
 \section{Consumer Idempoten dan At-Least-Once}
@@ -480,11 +483,11 @@ def jeda_backoff(percobaan):
   \vspace{8pt}
   \begin{itemize}
     \itemsep=6pt
-    \item \textbf{\textit{At-least-once}} berarti tiap pekerjaan dijamin
+    \item \textbf{\textit{At-least-once}} berarti tiap \textit{job} dijamin
           sampai sekurangnya sekali, dan sebagai gantinya dapat sampai lebih
           dari sekali.
     \item \textbf{\textit{Consumer} idempoten} adalah penerima yang
-          mengenali pekerjaan yang sudah pernah diproses, lalu menahan
+          mengenali \textit{job} yang sudah pernah diproses, lalu men-\textit{skip}
           pengulangannya.
   \end{itemize}
   \vspace{6pt}
@@ -492,7 +495,7 @@ def jeda_backoff(percobaan):
   \begin{enumerate}
     \itemsep=4pt
     \item \textit{Worker} mati sesudah mengirim tetapi sebelum menandai
-          selesai, sehingga pekerjaan yang sama diambil lagi.
+          selesai, sehingga \textit{job} yang sama diambil lagi.
     \item Pengiriman kedua berhenti di pemeriksaan duplikat, sehingga
           tujuannya tetap menerima satu kali.
   \end{enumerate}
@@ -500,30 +503,35 @@ def jeda_backoff(percobaan):
 
 \begin{frame}{{\Large Enam Percobaan, Lima Pengiriman Tiba}}
   \vspace{2pt}
-  {\small Daur yang sama dibaca dari sisi tujuannya: berapa kali
-  \textit{worker} mencoba, berapa yang benar-benar tiba, dan berapa kali
-  akibatnya terjadi.}
+  \raggedright
+  {\small Daur yang sama dibaca dari sisi penerima \textit{webhook}, yaitu
+  sistem tujuan di port 8102.}
   \vspace{4pt}
   \centering
   {\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
-    \textbf{Pekerjaan} & \textbf{Percobaan} & \textbf{Tiba} & \textbf{Akibat di tujuan} \\
+    \textbf{Job} & \textbf{Percobaan} & \textbf{Tiba} & \textbf{Akibat di tujuan} \\
     \hline
-    \texttt{kerja-0001}, lancar & 1 & 1 & satu kali \\
+    \texttt{job-0001}, lancar & 1 & 1 & satu kali \\
     \hline
-    \texttt{kerja-0002}, ditolak dua kali & 3 & 3 & satu kali, pada percobaan ketiga \\
+    \texttt{job-0002}, ditolak dua kali & 3 & 3 & satu kali, pada percobaan ketiga \\
     \hline
-    \texttt{kerja-0003}, \textit{worker} \textit{crash} & 2 & 1 & satu kali \\
+    \texttt{job-0003}, \textit{worker} \textit{crash} & 2 & 1 & satu kali \\
     \hline
-    \textbf{Jumlah} & \textbf{6} & \textbf{5} & \textbf{3 pekerjaan tuntas} \\
+    \textbf{Jumlah} & \textbf{6} & \textbf{5} & \textbf{3 \textit{job} tuntas} \\
     \hline
   \end{tabularx}}
 
   \vspace{6pt}
-  {\small Baris ketiga memuat hasil yang dicari: dikirim dua kali oleh
-  \textit{worker}, tiba sekali di \textit{webhook}, karena pengiriman kedua
-  berhenti di pemeriksaan duplikat.}
+  \raggedright
+  {\small Kedua baris terakhir gagal karena sebab yang berbeda.
+  \texttt{job-0002} ditolak penerimanya dua kali, karena penerima demo ini
+  memang dibuat menolak dua percobaan pertama untuk jenis itu, lalu
+  percobaan ketiganya diterima. \texttt{job-0003} justru tiba sejak
+  percobaan pertama, tetapi \textit{worker}-nya \textit{crash} sebelum
+  meng-\textit{ack}, sehingga pengiriman keduanya di-\textit{skip}
+  pemeriksaan duplikat.}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Urutannya yang Menentukan}}
@@ -532,17 +540,17 @@ def jeda_backoff(percobaan):
   pemeriksaan duplikat di barisan paling depan.}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
-  if antrean.sudah_diproses(pesan["id"]):
-    antrean.selesai(pesan["id"])
-    return "duplikat ditahan"
+  if job_queue.sudah_diproses(pesan["id"]):
+    job_queue.selesai(pesan["id"])
+    return "duplikat di-skip"
   status = kirim_webhook(pesan)
   if status != 200:
     return f"gagal, webhook {status}"
-  antrean.tandai_diproses(pesan["id"])
+  job_queue.tandai_diproses(pesan["id"])
 \end{lstlisting}
   \vspace{2pt}
   {\small Pemeriksaan duplikat diletakkan sebelum pengiriman, karena di
-  sanalah duplikat masih dapat ditahan tanpa akibat. Kuncinya id pekerjaan
+  sanalah duplikat masih dapat di-\textit{skip} tanpa akibat. Kuncinya id \textit{job}
   yang tetap, bukan id yang dibuat ulang tiap percobaan.}
 \end{frame}
 
@@ -557,7 +565,7 @@ def jeda_backoff(percobaan):
   \vspace{8pt}
   \begin{itemize}
     \itemsep=6pt
-    \item \textbf{\textit{Scheduled job}} adalah pekerjaan yang dijalankan
+    \item \textbf{\textit{Scheduled job}} adalah \textit{job} yang dijalankan
           menurut jadwal, bukan karena ada permintaan masuk.
     \item \textbf{\textit{Eventual consistency}} berarti dua sistem akan
           sama pada akhirnya, tetapi belum tentu sama pada detik ini.
@@ -584,11 +592,11 @@ def jeda_backoff(percobaan):
     \hline
     \textbf{Detik} & \textbf{Sistem kita} & \textbf{Tujuan \textit{webhook}} \\
     \hline
-    0,00 & tiga pekerjaan diterima & belum menerima apa pun \\
+    0,00 & tiga \textit{job} diterima & belum menerima apa pun \\
     \hline
-    0,01 & dua tuntas, satu gagal & \texttt{kerja-0001} dan \texttt{kerja-0003} \\
+    0,01 & dua tuntas, satu gagal & \texttt{job-0001} dan \texttt{job-0003} \\
     \hline
-    0,51 & duplikat ditahan & masih belum tahu \texttt{kerja-0002} \\
+    0,51 & duplikat di-\textit{skip} & masih belum tahu \texttt{job-0002} \\
     \hline
     1,52 & tiga tuntas & ketiganya sudah diterima \\
     \hline
@@ -597,7 +605,7 @@ def jeda_backoff(percobaan):
   \vspace{6pt}
   {\small Dua akibat praktisnya: tampilan tidak boleh berjanji lebih
   daripada yang sudah terjadi, dan jarak waktunya harus dipantau, karena
-  antrean yang menumpuk tidak terlihat pada halaman mana pun.}
+  \textit{queue} yang menumpuk tidak terlihat pada halaman mana pun.}
 \end{frame}
 
 \section{Ringkasan}
@@ -617,12 +625,12 @@ def jeda_backoff(percobaan):
     \item Pilihan antara SSE dan WebSocket bukan soal angka, melainkan soal
           arah: satu arah dengan penyambungan ulang bawaan, atau dua arah
           yang diurus sendiri.
-    \item Antrean memindahkan pekerjaan lama keluar dari jalur permintaan,
+    \item \textit{Queue} memindahkan \textit{job} lama keluar dari jalur permintaan,
           sehingga jawabannya tidak ikut menunggu.
-    \item Pekerjaan yang diambil tidak langsung hilang dari antrean,
+    \item \textit{Job} yang diambil tidak langsung hilang dari \textit{queue},
           sehingga dapat terkirim lebih dari sekali.
-    \item Antrean hanya menjamin pekerjaan tidak hilang. Jaminan bahwa
-          akibatnya tidak terjadi dua kali ditegakkan \textit{consumer}.
+    \item \textit{Queue} hanya menjamin \textit{job} tidak hilang. Jaminan bahwa
+          akibatnya tidak terjadi dua kali di-\textit{enforce} \textit{consumer}.
   \end{itemize}
 \end{frame}
 
@@ -663,17 +671,17 @@ python3 websocket.py &
 
 \begin{frame}[fragile]{{\Large Mengukur Ketiga Transport}}
   \vspace{2pt}
-  {\small Latihan ini membuktikan ketiga cara mengantar peristiwa punya
-  biaya yang berbeda, dengan peristiwa yang sama persis.}
+  {\small Latihan ini membuktikan ketiga cara mengantar \textit{event} punya
+  biaya yang berbeda, dengan \textit{event} yang sama persis.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
 python3 ukur-transport.py
 
 # Keluarannya:
-#   Transport   Peristiwa  Tengah ms  Tertinggi     Byte  Permintaan
-#   polling            10      199.8      202.0      639          11
-#   sse                10        1.8        2.0      400           1
-#   websocket          10        1.9        2.1      490           1
+#   Transport       Event  Tengah ms  Tertinggi     Byte  Permintaan
+#   polling            10      200.4      201.2      555          11
+#   sse                10        1.7        1.8      360           1
+#   websocket          10        1.9        2.1      450           1
 \end{lstlisting}
   \vspace{2pt}
   {\small Lalu ubah \texttt{JEDA\_POLLING\_DETIK} menjadi 0,1 dan 1,0.
@@ -687,18 +695,18 @@ python3 ukur-transport.py
   \Huge{\textbf{Latihan 3 dan 4:\\Retry dan Duplikat}}
 \end{frame}
 
-\begin{frame}[fragile]{{\Large Satu Daur Antrean dari Ujung ke Ujung}}
+\begin{frame}[fragile]{{\Large Satu Daur Queue dari Ujung ke Ujung}}
   \vspace{2pt}
-  {\small Latihan ini membuktikan pekerjaan yang gagal dicoba lagi dengan
+  {\small Latihan ini membuktikan \textit{job} yang gagal dicoba lagi dengan
   jeda berlipat, dan pengulangannya tidak membuat akibatnya terjadi dua
   kali.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
-python3 ukur-antrean.py | tail -2
+python3 ukur-queue.py | tail -2
 
 # Keluarannya:
 #   Percobaan worker: 6, pengiriman tiba: 5
-#   Pekerjaan tersisa: 0, ditandai diproses: 3
+#   Job tersisa: 0, ditandai diproses: 3
 \end{lstlisting}
   \vspace{4pt}
   {\small Lalu matikan pemeriksaan duplikat di \texttt{worker.py}, jalankan

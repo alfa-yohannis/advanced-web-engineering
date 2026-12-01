@@ -836,7 +836,7 @@ seperti pada Tabel \ref{tab:dua-optimistis}.
     \hline
     Bila anggapannya salah & Tampilan dikembalikan ke keadaan sebelum klik & Penulisan ditolak, lalu diulang dari awal \\
     \hline
-    Tujuannya & Pengguna tidak menunggu \textit{response} server & Tidak ada gembok yang ditahan selama transaksi \\
+    Tujuannya & Pengguna tidak menunggu \textit{response} server & Tidak ada gembok yang di-\textit{hold} selama transaksi \\
     \hline
   \end{tabularx}
 \end{table}
@@ -885,7 +885,7 @@ sedangkan halaman profil yang dilihat orang lain boleh disimpan CDN.
 Panggilan ke layanan lain dapat gagal dengan cepat, misalnya koneksinya
 ditolak. Panggilan itu juga dapat gagal dengan lambat, yaitu tidak dijawab
 sama sekali. Kegagalan lambat lebih berbahaya. Setiap permintaan yang menunggu
-menahan satu \textit{worker}, dan ketika semua \textit{worker} menunggu, aplikasi berhenti
+mem-\textit{block} satu \textit{worker}, dan ketika semua \textit{worker} menunggu, aplikasi berhenti
 melayani, termasuk untuk halaman yang tidak memerlukan layanan yang lambat itu.
 Nygard \cite{nygard2018releaseit} memakai tiga alat untuk mencegahnya: batas
 waktu (\textit{timeout}), \textit{retry}, dan \textit{circuit breaker}.
@@ -900,17 +900,17 @@ untuk teman lain, lalu mencoba sekali lagi setelah satu jam lewat.
 Keempat cara diukur memakai dua file. File
 \berkas{sources/chapter04/layanan-lambat.py} adalah layanan biaya kirim tiruan
 yang biasanya menjawab dalam 20 milidetik, tetapi sebagian \textit{response}-nya sengaja
-ditahan 2 detik. File \berkas{sources/chapter04/resilience.py} menjalankan
+di-\\textit{delay} 2 detik. File \berkas{sources/chapter04/resilience.py} menjalankan
 10 \textit{worker} yang bersama-sama mengirim 100 permintaan, dengan empat cara:
 tanpa batas waktu, batas waktu 300 milidetik, batas waktu ditambah \textit{retry}
 sampai tiga percobaan, dan semua itu ditambah \textit{circuit breaker}. Kedua
 file hanya
 dijalankan terhadap layanan milik sendiri. Tabel \ref{tab:hasil-sesekali}
-memuat hasil ketika satu dari lima \textit{response} ditahan.
+memuat hasil ketika satu dari lima \textit{response} di-\textit{block}.
 
 \begin{table}[!htb]
   \centering
-  \caption{Layanan sesekali lambat, 20 persen \textit{response} ditahan 2 detik, waktu
+  \caption{Layanan sesekali lambat, 20 persen \textit{response} di-\\textit{delay} 2 detik, waktu
            dalam milidetik, hasil pengukuran nyata}
   \label{tab:hasil-sesekali}
   \begin{tabularx}{\textwidth}{Xrrrrr}
@@ -934,16 +934,16 @@ batas waktu, p95 turun menjadi 301,4 milidetik, dengan harga 18 permintaan yang
 menyerah. Dengan \textit{retry}, seluruh 100 permintaan berhasil kembali, dan
 layanan menerima 123 panggilan, yaitu 23 persen lebih banyak. Menurut hitungan
 peluang, \textit{retry} sampai tiga percobaan seharusnya berhasil 99,2 persen,
-karena ketiga percobaan harus sama-sama tertahan agar gagal. Hasil 100 persen
-berarti tidak ada permintaan yang tertahan tiga kali berturut-turut. Pada 100
+karena ketiga percobaan harus sama-sama ter-\textit{block} agar gagal. Hasil 100 persen
+berarti tidak ada permintaan yang ter-\textit{block} tiga kali berturut-turut. Pada 100
 permintaan, hal itu wajar terjadi karena undian acak.
 
-Tabel \ref{tab:hasil-lambat} memuat hasil ketika seluruh \textit{response} ditahan,
+Tabel \ref{tab:hasil-lambat} memuat hasil ketika seluruh \textit{response} di-\textit{block},
 yaitu keadaan layanan yang sedang kewalahan.
 
 \begin{table}[!htb]
   \centering
-  \caption{Layanan seluruhnya lambat, semua \textit{response} ditahan 2 detik, waktu
+  \caption{Layanan seluruhnya lambat, semua \textit{response} di-\\textit{delay} 2 detik, waktu
            dalam milidetik, hasil pengukuran nyata}
   \label{tab:hasil-lambat}
   \begin{tabularx}{\textwidth}{Xrrrrr}

@@ -200,7 +200,7 @@ def jalankan_satu_cara(cara, jumlah_permintaan, pool_koneksi, cache):
   """Melepas seluruh permintaan serentak, lalu mencetak satu baris hasil."""
   siapkan_keadaan_kedaluwarsa(cara, pool_koneksi, cache)
   penghitung_query = PenghitungQuery()
-  # Barrier menahan semua utas sampai lengkap, lalu melepasnya bersamaan.
+  # Barrier mem-block semua utas sampai lengkap, lalu melepasnya bersamaan.
   aba_aba_mulai = threading.Barrier(jumlah_permintaan)
   daftar_lama_ms = []
   daftar_utas = [

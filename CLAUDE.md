@@ -34,6 +34,11 @@ sebagai satu suara.
   `\textit{bucket}`, `\textit{signature}`, `\textit{signed token}`,
   `\textit{endpoint}`, `\textit{tenant}`, `\textit{token family}`,
   `\textit{resource server}`, `\textit{encryption}`, `\textit{session id}`,
+  `\textit{queue}`, `\textit{event}`, `\textit{subscriber}`,
+  `\textit{history}`, `\textit{lock}`, `\textit{ready time}`,
+  `\textit{shift}`, `\textit{job}`, `\textit{block}`,
+  `\textit{hold}`, `\textit{delay}`, `\textit{skip}`,
+  `\textit{throttle}`, `\textit{enforce}`,
   bukan kolam,
   pemutus sirkuit, pengulangan, balapan, sumber kebenaran, pemanggilan,
   kunci-nilai, dimampatkan, papan pemantauan, jaringan pertemanan,
@@ -44,7 +49,12 @@ sebagai satu suara.
   \textit{response} HTTP, anggaran, latensi, gejala,
   tanda tangan, token bertanda tangan, penyewa, keluarga penanda,
   server sumber, penyandian, penanda dalam arti kredensial sesi atau
-  \textit{refresh token}, alamat dalam arti
+  \textit{refresh token}, antrean pekerjaan, peristiwa dalam arti
+  \textit{event} sistem, pelanggan dalam arti \textit{subscriber},
+  riwayat peristiwa, kunci dalam arti penguncian utas, tersumbat, waktu siap,
+  digeser dalam arti menunda waktu siap, pekerjaan dalam arti satuan
+  kerja di antrean, menahan dan ditahan dan tertahan dalam arti
+  menghalangi pekerjaan lain, ditegakkan, alamat dalam arti
   \textit{endpoint},
   batasan
   dalam arti \textit{constraint} basis data, atau rentang dalam arti

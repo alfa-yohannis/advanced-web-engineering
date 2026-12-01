@@ -1,12 +1,12 @@
-"""Satu aplikasi dengan tiga cara mengirim peristiwa ke browser.
+"""Satu aplikasi dengan tiga cara mengirim event ke browser.
 
 Alamat yang dilayani:
-    POST /kirim          menerbitkan satu peristiwa ke seluruh pelanggan
-    GET  /polling?sejak= mengembalikan peristiwa sesudah nomor tertentu
+    POST /kirim          menerbitkan satu event ke seluruh subscriber
+    GET  /polling?sejak= mengembalikan event sesudah nomor tertentu
     GET  /sse            aliran Server-Sent Events yang tetap terbuka
-    GET  /riwayat        seluruh peristiwa yang pernah terbit
+    GET  /history        seluruh event yang pernah terbit
 
-Ketiga cara membaca peristiwa yang sama, sehingga perbedaan biayanya memang
+Ketiga cara membaca event yang sama, sehingga perbedaan biayanya memang
 berasal dari cara pengirimannya, bukan dari isinya. WebSocket dilayani proses
 terpisah di websocket.py, karena protokolnya berbeda sejak jabat tangan.
 
@@ -25,51 +25,51 @@ PORT = 8100
 JENIS_ISI_JSON = "application/json"
 JENIS_ISI_SSE = "text/event-stream"
 BATAS_ISI_BYTE = 2048
-# Batas antrean tiap pelanggan SSE. Pelanggan yang tidak sanggup mengikuti
-# tidak boleh membuat server menyimpan peristiwa tanpa batas.
-BATAS_ANTREAN_PELANGGAN = 100
+# Batas queue tiap subscriber SSE. Subscriber yang tidak sanggup mengikuti
+# tidak boleh membuat server menyimpan event tanpa batas.
+BATAS_QUEUE_SUBSCRIBER = 100
 # Jeda pengiriman baris penanda hidup. Tanpa itu, sambungan yang lama
-# menganggur dapat ditutup perantara di tengah jalan, dan pelanggannya baru
-# tahu ketika peristiwa berikutnya tidak pernah tiba.
+# menganggur dapat ditutup perantara di tengah jalan, dan subscriber-nya baru
+# tahu ketika event berikutnya tidak pernah tiba.
 JEDA_PENANDA_HIDUP_DETIK = 15.0
 
-# Seluruh peristiwa yang pernah terbit, dipakai cara polling, beserta
-# daftar antrean milik tiap pelanggan SSE yang sedang tersambung.
-RIWAYAT = []
-PELANGGAN = []
-KUNCI = threading.Lock()
+# Seluruh event yang pernah terbit, dipakai cara polling, beserta
+# daftar queue milik tiap subscriber SSE yang sedang tersambung.
+HISTORY = []
+SUBSCRIBER_QUEUE = []
+LOCK = threading.Lock()
 
 
 def terbitkan(isi):
-  """Mencatat satu peristiwa, lalu menitipkannya ke tiap pelanggan SSE.
+  """Mencatat satu event, lalu menitipkannya ke tiap subscriber SSE.
 
-  Pencatatan dan penitipan dilakukan di dalam satu kunci, agar nomor
-  peristiwa tidak pernah terlewat atau terbalik ketika dua penerbit datang
+  Pencatatan dan penitipan dilakukan di dalam satu lock, agar nomor
+  event tidak pernah terlewat atau terbalik ketika dua penerbit datang
   bersamaan.
   """
-  with KUNCI:
-    peristiwa = {"nomor": len(RIWAYAT) + 1, "isi": isi}
-    RIWAYAT.append(peristiwa)
-    for antrean in list(PELANGGAN):
-      if antrean.qsize() < BATAS_ANTREAN_PELANGGAN:
-        antrean.put(peristiwa)
-  return peristiwa
+  with LOCK:
+    event = {"nomor": len(HISTORY) + 1, "isi": isi}
+    HISTORY.append(event)
+    for subscriber_queue in list(SUBSCRIBER_QUEUE):
+      if subscriber_queue.qsize() < BATAS_QUEUE_SUBSCRIBER:
+        subscriber_queue.put(event)
+  return event
 
 
 def sesudah(nomor):
-  """Mengambil seluruh peristiwa yang nomornya lebih besar dari nomor itu."""
-  with KUNCI:
-    return [satu for satu in RIWAYAT if satu["nomor"] > nomor]
+  """Mengambil seluruh event yang nomornya lebih besar dari nomor itu."""
+  with LOCK:
+    return [satu for satu in HISTORY if satu["nomor"] > nomor]
 
 
-class PenanganPeristiwa(BaseHTTPRequestHandler):
-  """Melayani penerbitan peristiwa serta kedua cara membacanya."""
+class PenanganEvent(BaseHTTPRequestHandler):
+  """Melayani penerbitan event serta kedua cara membacanya."""
 
   protocol_version = "HTTP/1.1"
   disable_nagle_algorithm = True
 
   def do_POST(self):
-    """Menerima satu peristiwa baru, lalu menerbitkannya."""
+    """Menerima satu event baru, lalu menerbitkannya."""
     if urlparse(self.path).path != "/kirim":
       self.kirim_json(404, {"pesan": "alamat tidak dikenal"})
       return
@@ -79,14 +79,14 @@ class PenanganPeristiwa(BaseHTTPRequestHandler):
     self.kirim_json(201, terbitkan(isi))
 
   def do_GET(self):
-    """Melayani polling, aliran SSE, dan riwayat peristiwa."""
+    """Melayani polling, aliran SSE, dan history event."""
     alamat = urlparse(self.path)
     if alamat.path == "/polling":
       nomor = int(parse_qs(alamat.query).get("sejak", ["0"])[0])
-      self.kirim_json(200, {"peristiwa": sesudah(nomor)})
+      self.kirim_json(200, {"event": sesudah(nomor)})
       return
-    if alamat.path == "/riwayat":
-      self.kirim_json(200, {"peristiwa": sesudah(0)})
+    if alamat.path == "/history":
+      self.kirim_json(200, {"event": sesudah(0)})
       return
     if alamat.path == "/sse":
       self.layani_sse()
@@ -94,15 +94,15 @@ class PenanganPeristiwa(BaseHTTPRequestHandler):
     self.kirim_json(404, {"pesan": "alamat tidak dikenal"})
 
   def layani_sse(self):
-    """Membuka satu aliran SSE, lalu mengirim tiap peristiwa yang terbit.
+    """Membuka satu aliran SSE, lalu mengirim tiap event yang terbit.
 
     Sambungannya tidak ditutup sampai kliennya pergi. Karena itu panjang
-    isinya tidak dapat disebutkan lebih dahulu, dan tiap peristiwa dikirim
+    isinya tidak dapat disebutkan lebih dahulu, dan tiap event dikirim
     sebagai satu blok data yang diakhiri baris kosong.
     """
-    antrean = queue.Queue()
-    with KUNCI:
-      PELANGGAN.append(antrean)
+    subscriber_queue = queue.Queue()
+    with LOCK:
+      SUBSCRIBER_QUEUE.append(subscriber_queue)
     self.send_response(200)
     self.send_header("Content-Type", JENIS_ISI_SSE)
     self.send_header("Cache-Control", "no-store")
@@ -111,20 +111,20 @@ class PenanganPeristiwa(BaseHTTPRequestHandler):
     try:
       while True:
         try:
-          peristiwa = antrean.get(timeout=JEDA_PENANDA_HIDUP_DETIK)
+          event = subscriber_queue.get(timeout=JEDA_PENANDA_HIDUP_DETIK)
         except queue.Empty:
           self.wfile.write(b": tetap hidup\n\n")
           self.wfile.flush()
           continue
-        blok = (f"id: {peristiwa['nomor']}\n"
-                f"data: {json.dumps(peristiwa['isi'])}\n\n")
+        blok = (f"id: {event['nomor']}\n"
+                f"data: {json.dumps(event['isi'])}\n\n")
         self.wfile.write(blok.encode())
         self.wfile.flush()
     except (BrokenPipeError, ConnectionResetError):
       pass
     finally:
-      with KUNCI:
-        PELANGGAN.remove(antrean)
+      with LOCK:
+        SUBSCRIBER_QUEUE.remove(subscriber_queue)
 
   def kirim_json(self, status, isi):
     """Mengirim satu response JSON beserta panjang isinya."""
@@ -140,8 +140,8 @@ class PenanganPeristiwa(BaseHTTPRequestHandler):
 
 
 def main():
-  """Menyalakan server peristiwa sampai dihentikan dengan Ctrl+C."""
-  server = ThreadingHTTPServer((HOST, PORT), PenanganPeristiwa)
+  """Menyalakan server event sampai dihentikan dengan Ctrl+C."""
+  server = ThreadingHTTPServer((HOST, PORT), PenanganEvent)
   print(f"Melayani di http://{HOST}:{PORT}/sse dan /polling"
         "  (Ctrl+C untuk berhenti)")
   server.serve_forever()

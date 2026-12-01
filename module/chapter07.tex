@@ -105,7 +105,7 @@ membatasi dari mana skrip dan gambar boleh dimuat, sehingga kode yang
 berhasil diselipkan ke halaman tetap tidak punya tempat mengambil
 perintahnya \cite{w3c-csp3}. \texttt{X-Content-Type-Options} menutup
 kebiasaan browser menebak jenis file dari isinya. \texttt{Referrer-Policy}
-menahan alamat halaman asal agar tidak ikut bocor ke situs lain.
+mem-\textit{block} alamat halaman asal agar tidak ikut bocor ke situs lain.
 \texttt{Permissions-Policy} mematikan kemampuan perangkat yang memang tidak
 dipakai, yaitu lokasi, kamera, dan mikrofon.
 
@@ -169,7 +169,7 @@ pengunjung yang belum dikenal.
 
 \textit{Cross-Origin Resource Sharing} (CORS) sering disalahpahami sebagai
 pengaman server, padahal yang dilindunginya adalah pembaca
-\cite{whatwg-fetch}. Browser menahan halaman dari satu situs untuk membaca
+\cite{whatwg-fetch}. Browser mem-\textit{block} halaman dari satu situs untuk membaca
 \textit{response} milik situs lain, kecuali situs pemilik \textit{response}
 itu menyatakan izin lewat header.
 

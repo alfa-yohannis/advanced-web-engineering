@@ -130,7 +130,7 @@
   \vspace{10pt}
   \begin{itemize}
     \item Menetapkan \textit{budget} performa berupa angka, yaitu p95 tiap alamat,
-          \textit{response size}, dan ambang Core Web Vitals, lalu menegakkannya
+          \textit{response size}, dan ambang Core Web Vitals, lalu meng-\textit{enforce}-nya
           sebagai \textit{gate} otomatis.
     \item Mengukur aplikasi di bawah beban memakai \textit{load generator},
           lalu membaca titik jenuh dari hubungan antara konkurensi,
@@ -538,7 +538,7 @@ def ulangi_pekerjaan(pekerjaan, pool_koneksi, jumlah_ulangan):
     \draw[fill=red!22] (0.7,-0.15) rectangle (9.3,0.45);
     \draw[fill=green!10] (9.3,-0.15) rectangle (10,0.45);
     \node[font=\tiny, align=center] at (5,0.15)
-      {segmen kedua tertahan Nagle sampai ACK tiba, sekitar 40 ms};
+      {segmen kedua ter-\textit{block} Nagle sampai ACK tiba, sekitar 40 ms};
 
     \node[font=\tiny, anchor=north] at (0.35,-0.25) {kerja};
     \node[font=\tiny, anchor=north] at (0.35,-0.62) {0,58 ms};
@@ -558,7 +558,7 @@ def ulangi_pekerjaan(pekerjaan, pool_koneksi, jumlah_ulangan):
   \begin{itemize}
     \item \textbf{Algoritma Nagle} mencegah jaringan dibanjiri paket kerdil.
           Data satu byte tetap menanggung sekitar 40 byte header, jadi
-          tulisan kecil ditahan sampai data sebelumnya menerima Acknowledge (ACK), atau
+          tulisan kecil di-\textit{block} sampai data sebelumnya menerima Acknowledge (ACK), atau
           sampai terkumpul satu segmen penuh.
     \item \textbf{Delayed ACK} menekan jumlah paket tanda terima. Penerima
           menunda ACK sampai sekitar 40 milidetik, berharap dapat
@@ -574,7 +574,7 @@ def ulangi_pekerjaan(pekerjaan, pool_koneksi, jumlah_ulangan):
   \begin{itemize}
     \item Header dan isi \textit{response} ditulis sebagai dua segmen Transmission
           Control Protocol (TCP) yang terpisah.
-    \item Nagle menahan segmen kecil kedua sampai ACK segmen pertama tiba,
+    \item Nagle mem-\textit{block} segmen kecil kedua sampai ACK segmen pertama tiba,
           sedangkan penerima sengaja menunda ACK itu. Penundaannya keputusan
           penerima, bukan akibat jaringan.
     \item Keduanya saling menunggu, dan tiap \textit{response} kecil menanggung
@@ -1235,11 +1235,11 @@ python aplikasi.py
   Yang dilaporkan adalah pola perbandingannya, bukan angka persisnya.}
 \end{frame}
 
-\section{Latihan 1: Menegakkan Budget}
+\section{Latihan 1: Meng-enforce Budget}
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Latihan 1\\Menegakkan \textit{Budget} Performa}}
+  \Huge{\textbf{Latihan 1\\Meng-\textit{enforce} \textit{Budget} Performa}}
 \end{frame}
 
 \begin{frame}{{\Large Langkah Kerja}}
@@ -1257,7 +1257,7 @@ python aplikasi.py
   \end{enumerate}
   \vspace{4pt}
   {\footnotesize Latihan ini membuktikan bahwa \textit{budget} hanya berguna bila
-  ada yang menegakkannya, dan bahwa \textit{verdict}-nya dapat dibaca mesin.}
+  ada yang meng-\textit{enforce}-nya, dan bahwa \textit{verdict}-nya dapat dibaca mesin.}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Menjalankan Gate}}

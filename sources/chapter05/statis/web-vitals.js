@@ -48,7 +48,7 @@ function catatCls(daftar) {
     }
 }
 /**
- * Mengirim laporan sekali saja, memakai sendBeacon agar tidak menahan halaman.
+ * Mengirim laporan sekali saja, memakai sendBeacon agar tidak mem-block halaman.
  */
 function kirimLaporan() {
     if (sudahDikirim) {

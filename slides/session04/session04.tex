@@ -1008,7 +1008,7 @@ async function tekanSuka(
     \hline
     Bila anggapannya salah & Tampilan dikembalikan ke keadaan sebelum klik & Penulisan ditolak, lalu diulang dari awal \\
     \hline
-    Tujuannya & Pengguna tidak menunggu \textit{response} server & Tidak ada gembok yang ditahan selama transaksi \\
+    Tujuannya & Pengguna tidak menunggu \textit{response} server & Tidak ada gembok yang di-\textit{hold} selama transaksi \\
     \hline
   \end{tabularx}}
 \end{frame}
@@ -1062,7 +1062,7 @@ async function tekanSuka(
     \item Panggilan ke layanan lain dapat gagal dengan cepat, misalnya koneksi
           ditolak, atau gagal dengan lambat, yaitu tidak dijawab sama sekali.
     \item Kegagalan lambat lebih berbahaya. Setiap permintaan yang menunggu
-          menahan satu \textit{worker}.
+          mem-\textit{block} satu \textit{worker}.
     \item Ketika semua \textit{worker} menunggu, aplikasi berhenti melayani, termasuk
           halaman yang tidak memerlukan layanan yang lambat itu.
   \end{itemize}
@@ -1076,7 +1076,7 @@ async function tekanSuka(
   \vspace{10pt}
   \begin{itemize}
     \item \texttt{layanan-lambat.py}: layanan biaya kirim tiruan yang biasanya
-          menjawab dalam 20 milidetik, tetapi sebagian \textit{response}-nya ditahan 2
+          menjawab dalam 20 milidetik, tetapi sebagian \textit{response}-nya di-\textit{block} 2
           detik.
     \item \texttt{resilience.py}: 10 \textit{worker} bersama-sama mengirim 100
           permintaan, dengan empat cara.
@@ -1108,7 +1108,7 @@ async function tekanSuka(
   \end{tabularx}}
 
   \vspace{6pt}
-  {\footnotesize 20 persen \textit{response} ditahan 2 detik, waktu dalam milidetik.
+  {\footnotesize 20 persen \textit{response} di-\\textit{delay} 2 detik, waktu dalam milidetik.
   Tanpa batas waktu, p95-nya 2.002,3 milidetik. Dengan batas waktu, p95 turun
   menjadi 301,4 milidetik, dengan harga 18 permintaan yang menyerah.
   \textit{Retry} mengembalikan keberhasilan ke 100 persen dengan 123
@@ -1134,7 +1134,7 @@ async function tekanSuka(
   \end{tabularx}}
 
   \vspace{6pt}
-  {\footnotesize Semua \textit{response} ditahan 2 detik, yaitu keadaan layanan yang
+  {\footnotesize Semua \textit{response} di-\\textit{delay} 2 detik, yaitu keadaan layanan yang
   sedang kewalahan. Waktu dalam milidetik.}
 \end{frame}
 

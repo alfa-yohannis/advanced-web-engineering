@@ -36,7 +36,7 @@ class PenanganPesanan(BaseHTTPRequestHandler):
   """Melayani permintaan HTTP untuk halaman demo dan alamat pesanan.
 
   Header dan isi response ditulis sebagai dua segmen TCP. Tanpa baris
-  disable_nagle_algorithm, segmen kedua tertahan sampai ACK segmen pertama
+  disable_nagle_algorithm, segmen kedua ter-block sampai ACK segmen pertama
   tiba, dan tiap response kecil menanggung tambahan sekitar 40 milidetik.
   """
 

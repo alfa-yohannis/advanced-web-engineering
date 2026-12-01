@@ -2,8 +2,8 @@
 """Layanan biaya kirim tiruan yang kadang lambat, untuk latihan resilience.
 
 Tiap permintaan GET /ongkir dijawab setelah 20 milidetik. Sebagian permintaan
-sengaja ditahan 2 detik sebelum dijawab, meniru layanan pihak lain yang
-sedang kewalahan. Besarnya bagian yang ditahan dikirim klien lewat
+sengaja di-delay 2 detik sebelum dijawab, meniru layanan pihak lain yang
+sedang kewalahan. Besarnya bagian yang di-block dikirim klien lewat
 parameter peluang_lambat, agar satu skrip pengujian dapat memperagakan
 beberapa skenario tanpa menyalakan ulang layanan ini.
 
@@ -47,7 +47,7 @@ class ServerOngkir(ThreadingHTTPServer):
     self.gembok_pengacak = threading.Lock()
 
   def undi_apakah_lambat(self, peluang_lambat):
-    """Mengundi apakah permintaan ini ditahan lama, sesuai peluang yang diminta."""
+    """Mengundi apakah permintaan ini di-block lama, sesuai peluang yang diminta."""
     with self.gembok_pengacak:
       return self.pengacak.random() < peluang_lambat
 
@@ -65,7 +65,7 @@ class PenanganOngkir(BaseHTTPRequestHandler):
   """Menjawab /ongkir, kadang cepat, kadang sengaja lambat."""
 
   def do_GET(self):
-    """Menahan response sesuai hasil undian, lalu mengirim biaya kirim."""
+    """Mem-block response sesuai hasil undian, lalu mengirim biaya kirim."""
     bagian_alamat = urlsplit(self.path)
     if bagian_alamat.path != "/ongkir":
       self.send_error(404)

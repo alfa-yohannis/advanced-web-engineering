@@ -122,7 +122,7 @@ def test_harga_item_terbaca_sebagai_bilangan_bulat(koneksi, id_pesanan_uji):
 
 def test_tulisan_pengujian_tidak_terlihat_koneksi_lain(koneksi,
                                                        id_pesanan_uji):
-  """Perubahan di dalam pengujian tertahan di transaksinya sendiri.
+  """Perubahan di dalam pengujian ter-block di transaksinya sendiri.
 
   Sifat inilah yang membuat urutan pengujian tidak menentukan hasilnya.
   Koneksi kedua dibuka sengaja, untuk membuktikan bahwa data uji di luar

@@ -425,7 +425,7 @@ curl -o /dev/null -s -w @format-curl.txt https://www.pradita.ac.id/
     \item Data dipecah menjadi \textit{frame} biner, lalu diselang-seling
           dalam satu koneksi. Cara ini disebut \textit{multiplexing}.
     \item Header di-\textit{compress} memakai HPACK lewat tabel statis dan dinamis.
-    \item Sisa masalahnya: satu paket hilang menahan seluruh koneksi TCP.
+    \item Sisa masalahnya: satu paket hilang mem-\textit{block} seluruh koneksi TCP.
   \end{itemize}
 \end{frame}
 
@@ -538,7 +538,7 @@ curl -o /dev/null -s -w @format-curl.txt https://www.pradita.ac.id/
     \hline
     Pekerjaan baru saat berjalan & Menunggu putaran berikutnya & Ikut dikerjakan pada putaran yang sama \\
     \hline
-    Penggambaran layar & Boleh terjadi sesudahnya & Ditahan sampai antrean kosong \\
+    Penggambaran layar & Boleh terjadi sesudahnya & Di-\textit{block} sampai antrean kosong \\
     \hline
   \end{tabularx}}
 \end{frame}
@@ -1005,7 +1005,7 @@ cd sources/chapter02
           memisahkan tiap aliran.
     \item Tugas JavaScript berjalan sampai selesai, dan penggambaran layar
           adalah tahap dalam putaran \textit{event loop} yang sama.
-    \item CSS menahan penggambaran, dan skrip tanpa \texttt{defer} menahan
+    \item CSS mem-\textit{block} penggambaran, dan skrip tanpa \texttt{defer} mem-\textit{block}
           \textit{parsing}.
     \item Core Web Vitals dibaca pada persentil ke-75, dan optimasi tanpa
           \textit{baseline} tidak dapat dibuktikan.

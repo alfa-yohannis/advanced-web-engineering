@@ -130,7 +130,7 @@
           \textbf{\textit{refresh token}} beserta \textbf{rotasinya}, lalu
           membuktikan \textbf{pemakaian ulang} \textit{refresh token} lama
           tertangkap.
-    \item Menegakkan hak akses dengan \textbf{Role-Based Access Control
+    \item Meng-\textit{enforce} hak akses dengan \textbf{Role-Based Access Control
           (RBAC)} dan \textbf{Attribute-Based Access Control (ABAC)}
           sekaligus, lalu mengukurnya sebagai \textbf{matriks pengguna lawan
           \textit{endpoint}}.
@@ -218,7 +218,7 @@
     \itemsep=8pt
     \item \textbf{\texttt{HttpOnly}} menutup \textit{cookie} itu dari
           JavaScript, sehingga skrip yang menyusup tidak dapat membacanya.
-    \item \textbf{\texttt{SameSite=Lax}} menahan \textit{cookie} pada
+    \item \textbf{\texttt{SameSite=Lax}} mem-\textit{block} \textit{cookie} pada
           permintaan dari situs lain, kecuali saat penggunanya mengklik
           tautan menuju situs ini.
     \item \textbf{\texttt{Path=/}} membuatnya ikut terkirim ke seluruh
@@ -482,7 +482,7 @@ curl -s -X POST \
     \item \textbf{\textit{Refresh token}} tidak pernah dipakai untuk
           mengambil data. Gunanya satu: menukar \textit{access token} yang
           umurnya habis dengan yang baru, di satu alamat khusus.
-    \item Tujuan pasangan itu menahan dua hal sekaligus. Umur
+    \item Tujuan pasangan itu mem-\textit{block} dua hal sekaligus. Umur
           \textit{access token} dibuat pendek agar yang bocor cepat tidak
           berlaku, dan penggunanya tetap tidak perlu memasukkan kata sandi
           lagi tiap kali umur itu habis.

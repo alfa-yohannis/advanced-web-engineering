@@ -652,7 +652,7 @@ export interface Pesanan {
           klien punya \textit{bucket} token, satu permintaan memakai satu
           token, dan isinya pulih dengan laju tetap.
     \item \textbf{\textit{Gateway}} adalah satu pintu di depan aplikasi
-          yang menegakkan aturan itu.
+          yang meng-\textit{enforce} aturan itu.
   \end{itemize}
   \vspace{8pt}
   Dua contoh:
@@ -800,7 +800,7 @@ export interface Pesanan {
           biasa, bukan menjadi pesanan ganda.
     \item Kompatibilitas dapat diperiksa mesin. Server yang menjawab dengan
           status berhasil belum berarti kesepakatannya utuh.
-    \item Batas laju ditegakkan di satu pintu di depan aplikasinya.
+    \item Batas laju di-\textit{enforce} di satu pintu di depan aplikasinya.
   \end{itemize}
 \end{frame}
 

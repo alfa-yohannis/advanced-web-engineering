@@ -9,7 +9,7 @@
         bagian yang diuji dari layanan lain, lalu membuktikan pilihannya lewat
         pengujian yang berjalan tanpa layanan itu menyala.
   \item Mengukur mutu kode lewat \textit{coverage}, analisis statis, dan
-        jumlah \textit{query} per alamat, lalu menegakkannya sebagai
+        jumlah \textit{query} per alamat, lalu meng-\textit{enforce}-nya sebagai
         \textit{quality gate} yang memblokir \textit{merge}.
 \end{itemize}
 
@@ -259,7 +259,7 @@ docker compose exec -T db psql -U admin -d toko -c \
   \end{tabularx}
 \end{table}
 
-\subsection*{Latihan 4: Menegakkan Quality Gate}
+\subsection*{Latihan 4: Meng-enforce Quality Gate}
 
 Latihan ini memasang seluruh pengukuran di atas sebagai satu \textit{gate} yang
 \textit{verdict}-nya dapat dibaca mesin.

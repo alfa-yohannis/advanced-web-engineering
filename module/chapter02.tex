@@ -258,7 +258,7 @@ router di sisi pengguna, jaringan akses milik penyedia internet, titik
 pertukaran trafik, kabel serat optik darat, kabel laut bila tujuannya lintas
 negara, jaringan penyedia di negara tujuan, lalu perangkat di dalam pusat data.
 Tiap perangkat perantara membaca alamat tujuan, menentukan jalur berikutnya,
-dan sering menahan paket sebentar di antrean. Satu lintasan seperti ini biasa
+dan sering mem-\textit{block} paket sebentar di antrean. Satu lintasan seperti ini biasa
 melewati belasan sampai puluhan perangkat.
 
 Batas bawahnya ditentukan fisika. Cahaya di dalam serat optik merambat sekitar
@@ -386,7 +386,7 @@ berupa \texttt{app.js}, C berupa \texttt{logo.png}, dan D berupa
 \texttt{foto.jpg}. Lebar tiap kotak menggambarkan lama pengunduhannya.
 
 Analoginya seperti loket pembayaran uang kuliah dengan enam jendela. Satu
-mahasiswa dengan berkas bermasalah menahan seluruh antrean di jendelanya,
+mahasiswa dengan berkas bermasalah mem-\textit{block} seluruh antrean di jendelanya,
 walaupun jendela lain tetap berjalan.
 
 \begin{figure}[!htb]
@@ -443,9 +443,9 @@ berkali-kali.
 
 Gambar \ref{fig:http2} menunjukkan hasilnya. Kembali ke analogi loket. Berkas
 setiap mahasiswa dipotong menjadi lembaran kecil, lalu petugas memproses
-lembaran itu bergantian. Tidak ada satu berkas yang menahan berkas lain sampai
+lembaran itu bergantian. Tidak ada satu berkas yang mem-\textit{block} berkas lain sampai
 selesai. Meski begitu, karena semua \textit{frame} berjalan di atas satu
-koneksi TCP, satu paket yang hilang menahan seluruh koneksi sampai paket
+koneksi TCP, satu paket yang hilang mem-\textit{block} seluruh koneksi sampai paket
 tersebut dikirim ulang.
 
 \begin{figure}[!htb]
@@ -490,17 +490,17 @@ Gambar \ref{fig:http3} menggambarkan perbedaannya dengan HTTP/2.
 
 Perbedaan itu berakar pada cara tiap versi menangani paket yang hilang. TCP
 menyerahkan data ke aplikasi secara urut. Ketika satu paket hilang, seluruh
-paket yang tiba sesudahnya ditahan di \textit{buffer} sampai paket tersebut
+paket yang tiba sesudahnya di-\textit{block} di \textit{buffer} sampai paket tersebut
 selesai dikirim ulang, karena TCP tidak tahu paket itu milik permintaan yang
 mana. Pada HTTP/1.1, penahanan tersebut hanya menyangkut satu koneksi, dan
 permintaan lain di koneksi berbeda tetap berjalan. Pada HTTP/2, seluruh permintaan justru
-berbagi satu koneksi TCP, sehingga satu paket yang hilang menahan
+berbagi satu koneksi TCP, sehingga satu paket yang hilang mem-\textit{block}
 \textit{frame} milik semua permintaan sekaligus. \textit{Symptom} ini disebut
 \textit{head-of-line blocking} di tingkat TCP.
 
 QUIC memindahkan pencatatan urutan dari tingkat koneksi ke tingkat aliran.
 Tiap aliran punya nomor urut dan \textit{buffer} sendiri, dan QUIC mengetahui
-tiap paket milik aliran yang mana. Paket yang hilang pada aliran B hanya menahan
+tiap paket milik aliran yang mana. Paket yang hilang pada aliran B hanya mem-\textit{block}
 aliran B, sedangkan aliran A dan C tetap diserahkan ke browser. Pada Gambar
 \ref{fig:http3}, hal ini terlihat dari kotak X di aliran B yang tidak
 menghentikan barisan kotak A dan C.
@@ -552,7 +552,7 @@ ketiga versi tersebut.
       node[anchor=north east, font=\footnotesize] {waktu};
   \end{tikzpicture}
   \caption{HTTP/3 memisahkan tiap permintaan menjadi aliran mandiri, sehingga
-           paket yang hilang pada satu aliran tidak menahan aliran lain.
+           paket yang hilang pada satu aliran tidak mem-\textit{block} aliran lain.
            A: \texttt{style.css}, B: \texttt{app.js}, C: \texttt{logo.png},
            X: paket yang hilang}
   \label{fig:http3}
@@ -639,7 +639,7 @@ eksekusinya. Setelah satu tugas selesai, \textbf{seluruh} antrean
 yang lahir di tengah proses itu, dan baru setelah itu browser boleh menggambar
 ulang layar serta mengambil tugas berikutnya. Aturan itu menjaga urutan
 \textit{promise} tetap terduga, tetapi juga berarti rantai \textit{promise}
-yang tidak habis-habis dapat menahan penggambaran layar. Tabel
+yang tidak habis-habis dapat mem-\textit{block} penggambaran layar. Tabel
 \ref{tab:antrean} merangkum perbedaan perlakuan kedua antrean tersebut, dan
 Listing \ref{lst:urutan} membuktikan urutannya lewat contoh kode.
 
@@ -657,7 +657,7 @@ Listing \ref{lst:urutan} membuktikan urutannya lewat contoh kode.
     \hline
     Pekerjaan baru saat berjalan & Menunggu putaran berikutnya & Ikut dikerjakan pada putaran yang sama \\
     \hline
-    Penggambaran layar & Boleh terjadi sesudahnya & Ditahan sampai antrean kosong \\
+    Penggambaran layar & Boleh terjadi sesudahnya & Di-\textit{block} sampai antrean kosong \\
     \hline
   \end{tabularx}
 \end{table}
@@ -676,7 +676,7 @@ Dua hal perlu ditegaskan. Pertama, tahap penggambaran tidak dijalankan pada
 tiap putaran. Browser hanya menggambar mengikuti laju \textit{refresh} layar, umumnya
 60 kali per detik, sehingga jatahnya sekitar 16,7 milidetik per \textit{frame}.
 Bila tidak ada yang berubah, tahap itu dilewati. Kedua, karena berbagi satu
-utas, JavaScript dan penggambaran saling menahan. Tugas yang berjalan 200
+utas, JavaScript dan penggambaran saling mem-\textit{block}. Tugas yang berjalan 200
 milidetik membuat browser melewatkan sekitar dua belas kesempatan menggambar,
 dan animasi pun tersendat. Satu-satunya bagian yang benar-benar terpisah adalah
 penggabungan lapisan di proses GPU, dan itulah sebabnya animasi
@@ -726,10 +726,10 @@ dari 50 milidetik disebut \textit{long task}, dan itulah sumber utama
 antarmuka yang terasa berat. Listing \ref{lst:longtask} memberi satu
 contohnya.
 
-\begin{lstlisting}[language=TypeScript, caption={Tugas berat yang menahan seluruh antarmuka, tersedia di \berkas{sources/chapter02/tugas-berat.ts}}, label={lst:longtask}]
+\begin{lstlisting}[language=TypeScript, caption={Tugas berat yang mem-\textit{block} seluruh antarmuka, tersedia di \berkas{sources/chapter02/tugas-berat.ts}}, label={lst:longtask}]
 export function hitungTotal(pesanan: Pesanan[]): number {
   let total = 0;
-  // Perulangan panjang ini menahan main thread sampai selesai.
+  // Perulangan panjang ini mem-block main thread sampai selesai.
   for (const item of pesanan) {
     total += hitungPajakBerlapis(item); // proses berat per item
   }
@@ -794,14 +794,14 @@ Dua hal menghambat rangkaian ini:
 \begin{enumerate}
   \item \textbf{CSS bersifat \textit{render blocking}.} Halaman tidak digambar
         sebelum seluruh CSS diunduh dan di-\textit{parse}. File CSS berukuran 400 KB
-        pada jaringan lambat menahan tampilan meski HTML sudah siap.
+        pada jaringan lambat mem-\textit{block} tampilan meski HTML sudah siap.
   \item \textbf{Script tanpa penanda bersifat \textit{parser blocking}.} Tag
         \texttt{script} biasa di dalam \texttt{head} menghentikan \textit{parsing}
         HTML sampai file selesai diunduh dan dijalankan.
 \end{enumerate}
 
-\begin{lstlisting}[language=html, caption={Script yang menahan \textit{parsing} dan perbaikannya, tersedia di \berkas{sources/chapter02/defer-async.html}}, label={lst:defer}]
-    <!-- Menahan parsing HTML sampai file selesai diunduh dan dijalankan. -->
+\begin{lstlisting}[language=html, caption={Script yang mem-\textit{block} \textit{parsing} dan perbaikannya, tersedia di \berkas{sources/chapter02/defer-async.html}}, label={lst:defer}]
+    <!-- Mem-block parsing HTML sampai file selesai diunduh dan dijalankan. -->
     <script src="/js/analytics.js"></script>
 
     <!-- Diunduh paralel dengan parsing, dijalankan setelah parsing selesai,
@@ -853,7 +853,7 @@ Tabel \ref{tab:penanggung-jawab-render} merangkumnya.
 
 Dua baris pertama pada tabel tersebut menjelaskan hampir seluruh masalah
 performa tampilan. Baris pertama berbagi utas dengan JavaScript, sehingga tugas
-yang berat langsung menahan perhitungan \textit{style} dan tata letak. Baris
+yang berat langsung mem-\textit{block} perhitungan \textit{style} dan tata letak. Baris
 kedua berjalan pada utas terpisah, sehingga \textit{scroll} biasanya tetap
 lancar walaupun \textit{main thread} sedang sibuk. Begitu animasi menyentuh
 properti yang mengubah tata letak, pekerjaannya kembali ke \textit{main thread},
@@ -1042,14 +1042,14 @@ Ketiga versi HTTP menangani beban itu dengan cara berbeda. HTTP/1.1 melayani
 satu permintaan per koneksi, sehingga browser terpaksa membuka banyak koneksi
 sekaligus. HTTP/2 menyelang-nyeling \textit{frame} milik banyak permintaan di
 atas satu koneksi. HTTP/3 memisahkan tiap permintaan menjadi aliran mandiri,
-sehingga satu paket yang hilang tidak lagi menahan permintaan lain.
+sehingga satu paket yang hilang tidak lagi mem-\textit{block} permintaan lain.
 
 Setelah \textit{response} tiba, giliran \textit{main thread} yang menjadi penentu. Tugas
 JavaScript berjalan sampai selesai tanpa dapat dipotong, sehingga tugas panjang
 membuat antarmuka berhenti menanggapi. Penggambaran layar pun bukan proses
 terpisah, melainkan salah satu tahap dalam putaran \textit{event loop} yang
-sama. Di sisi file, CSS menahan penggambaran, dan skrip tanpa \texttt{defer}
-menahan \textit{parsing} HTML.
+sama. Di sisi file, CSS mem-\textit{block} penggambaran, dan skrip tanpa \texttt{defer}
+mem-\textit{block} \textit{parsing} HTML.
 
 Seluruh \textit{symptom} tersebut diringkas oleh Core Web Vitals menjadi tiga angka yang
 mewakili pengalaman pengguna, dan angka itu dibaca pada persentil ke-75 agar

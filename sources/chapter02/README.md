@@ -6,7 +6,7 @@
 | `kumpulkan-aset.sh` | Mengumpulkan alamat aset sebuah halaman ke `aset.txt` |
 | `banding-http.sh` | Membandingkan empat skenario pengambilan aset, memisahkan konkurensi dari jumlah koneksi |
 | `urutan-event-loop.js` | Membuktikan urutan macrotask dan microtask |
-| `tugas-berat.ts` | Contoh long task yang menahan main thread |
+| `tugas-berat.ts` | Contoh long task yang mem-block main thread |
 | `preconnect.html` | Contoh preconnect dan dns-prefetch |
 | `defer-async.html` | Perbandingan script biasa, defer, dan async |
 | `skrip-beban.js` | Skrip k6 terhadap API Bab 1 di port 8050, hanya untuk sistem sendiri atau yang sudah berizin |

@@ -64,7 +64,7 @@ function catatCls(daftar: PerformanceObserverEntryList): void {
 }
 
 /**
- * Mengirim laporan sekali saja, memakai sendBeacon agar tidak menahan halaman.
+ * Mengirim laporan sekali saja, memakai sendBeacon agar tidak mem-block halaman.
  */
 function kirimLaporan(): void {
   if (sudahDikirim) {

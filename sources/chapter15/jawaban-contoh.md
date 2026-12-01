@@ -16,5 +16,5 @@ Untuk mengekspor satu jenis barang, eksportir menyiapkan dokumen pabean dan meme
 | Pos B | menurut ketentuan | tidak ada | dokumen [4] |
 | Pos C | menurut ketentuan | izin instansi | dokumen [6] |
 
-Barang yang **tidak** memenuhi ketentuan pembatasan dapat tertahan di pelabuhan muat [3]. Rincian tarif preferensi ada pada perjanjian *perdagangan* yang dirujuk surat keterangan asal [5].
+Barang yang **tidak** memenuhi ketentuan pembatasan dapat ter-block di pelabuhan muat [3]. Rincian tarif preferensi ada pada perjanjian *perdagangan* yang dirujuk surat keterangan asal [5].
 

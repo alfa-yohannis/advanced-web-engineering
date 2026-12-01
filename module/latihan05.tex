@@ -3,7 +3,7 @@
 \subsection*{Tujuan Pembelajaran}
 \begin{itemize}
   \item Menetapkan \textit{budget} performa berupa angka, yaitu p95 tiap alamat,
-        \textit{response size}, dan ambang Core Web Vitals, lalu menegakkannya sebagai
+        \textit{response size}, dan ambang Core Web Vitals, lalu meng-\textit{enforce}-nya sebagai
         \textit{gate} otomatis.
   \item Mengukur aplikasi di bawah beban memakai \textit{load generator},
         lalu membaca titik jenuh dari hubungan antara konkurensi,
@@ -52,10 +52,10 @@ python aplikasi.py
 # Melayani di http://127.0.0.1:8010/  (Ctrl+C untuk berhenti)
 \end{lstlisting}
 
-\subsection*{Latihan 1: Menegakkan Budget Performa}
+\subsection*{Latihan 1: Meng-enforce Budget Performa}
 
 Latihan ini membuktikan bahwa \textit{budget} hanya berguna bila ada yang
-menegakkannya, dan bahwa \textit{verdict}-nya dapat dibaca mesin.
+meng-\textit{enforce}-nya, dan bahwa \textit{verdict}-nya dapat dibaca mesin.
 
 \begin{enumerate}
   \item Baca \berkas{sources/chapter05/budget.json}, lalu tulis dugaan

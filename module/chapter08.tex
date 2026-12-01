@@ -369,7 +369,7 @@ tetap di \textit{origin}.
 Tiga nama ini menjawab pertanyaan yang berbeda dari lima varian sebelumnya,
 yaitu bagaimana kode sisi server dibagi. \textit{Monolith} menaruh semuanya
 dalam satu aplikasi yang digelar sekali jalan. \textit{Modular monolith}
-tetap satu aplikasi, tetapi dengan batas modul yang ditegakkan.
+tetap satu aplikasi, tetapi dengan batas modul yang di-\textit{enforce}.
 \textit{Backend for Frontend} (BFF) menambahkan satu lapisan tipis di depan,
 khusus untuk satu jenis klien \cite{newman-bff}.
 
@@ -389,7 +389,7 @@ Gambar \ref{fig:bentuk-backend} memperlihatkan ketiganya.
     \node[kotak, fill=orange!12, minimum width=2.6cm] (modular) at (3.6,0)
       {Modular monolith};
     \node[font=\tiny, anchor=north, align=center] at (3.6,-0.5)
-      {satu aplikasi,\\batas modul ditegakkan};
+      {satu aplikasi,\\batas modul di-\textit{enforce}};
 
     \node[kotak, fill=green!10] (bff1) at (7.6,0.55) {BFF web};
     \node[kotak, fill=green!10] (bff2) at (7.6,-0.55) {BFF mobile};

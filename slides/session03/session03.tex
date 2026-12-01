@@ -149,7 +149,7 @@
     \begin{itemize}
       \item satu \textit{event} menjadi ratusan \textit{request} ke basis data, 
       \item satu kolom tanpa indeks tidak menunjukkan \textit{symptom} perlambatan sampai tabelnya membesar,
-      \item satu transaksi besar menahan \textit{request} lain.
+      \item satu transaksi besar mem-\textit{block} \textit{request} lain.
     \end{itemize}
   \end{itemize}
   \vspace{6pt}
@@ -589,7 +589,7 @@ def lewat_sql_langsung():
       {panggil pembayaran};
     \node[langkah, minimum width=1.4cm, fill=orange!25] at (5.8,0) {INSERT};
     \draw[kunci] (1.5,-0.5) -- (7.2,-0.5);
-    \node[ket] at (7.35,0) {kunci ditahan};
+    \node[ket] at (7.35,0) {lock di-hold};
     \node[baris] at (-0.15,-1.5) {Benar};
     \node[langkah, minimum width=1.5cm, fill=blue!8]    at (0,-1.5)   {validasi};
     \node[langkah, minimum width=2.9cm, fill=blue!8]    at (1.5,-1.5)
@@ -1065,7 +1065,7 @@ def ambil_dengan_dua_query(koneksi, id_pelanggan, batas):
   \vspace{6pt}
   {\footnotesize Cara menemukannya bukan membaca kode satu per satu, melainkan
   menghitung jumlah \textit{query} per \textit{endpoint} saat uji integrasi, lalu
-  menegakkan ambang batasnya di \textit{Continuous Integration}.}
+  meng-\textit{enforce} ambang batasnya di \textit{Continuous Integration}.}
 \end{frame}
 
 \section{Indexing dan Query Plan}
@@ -1543,7 +1543,7 @@ CREATE INDEX IF NOT EXISTS idx_buku_judul_trgm
     \hline
     \textbf{Mode} & \textbf{Koneksi dipinjamkan selama} & \textbf{Akibatnya} \\
     \hline
-    \texttt{session} & Klien masih terhubung & Paling aman, tetapi satu klien yang terhubung menahan satu koneksi server \\
+    \texttt{session} & Klien masih terhubung & Paling aman, tetapi satu klien yang terhubung mem-\textit{block} satu koneksi server \\
     \hline
     \texttt{transaction} & Satu transaksi berlangsung & Satu koneksi server melayani banyak klien bergantian, tetapi keadaan sesi tidak terbawa \\
     \hline
@@ -1646,7 +1646,7 @@ CREATE INDEX IF NOT EXISTS idx_buku_judul_trgm
     \hline
     \texttt{ADD COLUMN} dengan nilai bawaan & Aman sejak PostgreSQL 11, karena tabelnya tidak ditulis ulang. \\
     \hline
-    \texttt{CREATE INDEX} & Berbahaya. Seluruh penulisan tertahan sampai indeks selesai dibangun. \\
+    \texttt{CREATE INDEX} & Berbahaya. Seluruh penulisan ter-\textit{block} sampai indeks selesai dibangun. \\
     \hline
     \texttt{CREATE INDEX CONCURRENTLY} & Aman, tetapi lebih lama, tidak boleh di dalam transaksi, dan dapat menyisakan indeks tak sah bila gagal. \\
     \hline
@@ -1679,7 +1679,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_pesanan_pelanggan_waktu
     \item Ditulis tanpa \texttt{BEGIN}, karena \texttt{CREATE INDEX
           CONCURRENTLY} tidak boleh berada di dalam blok transaksi.
     \item \texttt{lock\_timeout} membuat migrasi menyerah lebih dahulu,
-          alih-alih mengantre di belakang transaksi panjang sambil menahan
+          alih-alih mengantre di belakang transaksi panjang sambil mem-\textit{block}
           seluruh \textit{request} sesudahnya.
   \end{itemize}
 \end{frame}

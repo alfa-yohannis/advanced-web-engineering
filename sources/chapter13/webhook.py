@@ -1,4 +1,4 @@
-"""Penerima webhook yang sengaja gagal dua kali untuk satu jenis pekerjaan.
+"""Penerima webhook yang sengaja gagal dua kali untuk satu jenis job.
 
 Alamat yang dilayani:
     POST /webhook      menerima satu pengiriman dari worker
@@ -21,7 +21,7 @@ HOST = "127.0.0.1"
 PORT = 8102
 JENIS_ISI_JSON = "application/json"
 BATAS_ISI_BYTE = 2048
-# Jenis pekerjaan yang dua percobaan pertamanya ditolak, lalu diterima.
+# Jenis job yang dua percobaan pertamanya ditolak, lalu diterima.
 JENIS_GAGAL_AWAL = "gagal-dua-kali"
 JUMLAH_GAGAL_AWAL = 2
 
@@ -32,7 +32,7 @@ PERCOBAAN = defaultdict(int)
 def catat(isi):
   """Mencatat satu pengiriman, lalu memutuskan status response-nya.
 
-  Keputusannya hanya bergantung pada jenis pekerjaan dan nomor percobaannya,
+  Keputusannya hanya bergantung pada jenis job dan nomor percobaannya,
   sehingga hasil pengukuran dapat diulang dengan angka yang sama.
   """
   id_pesan = isi.get("id", "tanpa-id")
