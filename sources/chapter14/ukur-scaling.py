@@ -1,23 +1,23 @@
-"""Mengukur penskalaan horizontal pada 1, 2, 4, dan 8 replika.
+"""Mengukur horizontal scaling pada 1, 2, 4, dan 8 replika.
 
-Untuk tiap jumlah replika, skrip ini menyalakan replika dan penyeimbang beban
+Untuk tiap jumlah replika, skrip ini menyalakan replika dan load balancer
 sebagai proses terpisah, lalu melepas sejumlah worker yang mengirim
-permintaan berurutan lewat penyeimbang. Basis data tiruan dinyalakan sekali
+permintaan berurutan lewat load balancer. Mock database dinyalakan sekali
 untuk seluruh pengukuran, karena dialah komponen bersama yang sengaja tidak
 ikut bertambah.
 
-Bentuk bebannya closed loop, sama seperti Bab 5: tiap worker menunggu response
+Bentuk load-nya closed loop, sama seperti Bab 5: tiap worker menunggu response
 sebelum mengirim permintaan berikutnya. Yang dilaporkan jumlah permintaan per
 detik, p50, p95, dan efisiensi, yaitu throughput dibagi jumlah replika kali
 throughput satu replika.
 
-Peringatan: skrip ini sengaja membebani. Seluruh prosesnya dinyalakan sendiri
+Peringatan: skrip ini sengaja memberi load berat. Seluruh prosesnya dinyalakan sendiri
 di komputer ini pada 127.0.0.1, dan tidak boleh diarahkan ke sistem milik
 orang lain.
 
 Pemakaian (dari sources/chapter14):
-    python3 ukur-skala.py
-    JUMLAH_KONEKSI=16 python3 ukur-skala.py
+    python3 ukur-scaling.py
+    JUMLAH_KONEKSI=16 python3 ukur-scaling.py
 """
 
 import os
@@ -69,7 +69,7 @@ def jalankan_worker(nomor_worker, keadaan):
   koneksi.close()
 
 
-def ukur_beban():
+def ukur_load():
   """Melepas seluruh worker, lalu menghitung hasil di jendela pengukuran."""
   keadaan = {"berhenti": threading.Event(), "catatan": []}
   daftar_utas = [
@@ -94,7 +94,7 @@ def ukur_beban():
 
 
 def ukur_satu_jumlah(jumlah_replika):
-  """Menyalakan sejumlah replika dan penyeimbangnya, mengukur, lalu mematikan."""
+  """Menyalakan sejumlah replika dan load balancer-nya, mengukur, lalu mematikan."""
   daftar_port = [PORT_REPLIKA_PERTAMA + urutan for urutan in range(jumlah_replika)]
   daftar_proses = [pengukur.nyalakan("layanan.py", {"PORT": str(port)})
                    for port in daftar_port]
@@ -102,10 +102,10 @@ def ukur_satu_jumlah(jumlah_replika):
     pengukur.tunggu_port(port)
   daftar_replika = ",".join(str(port) for port in daftar_port)
   daftar_proses.append(
-      pengukur.nyalakan("penyeimbang.py", {"REPLIKA": daftar_replika}))
+      pengukur.nyalakan("load_balancer.py", {"REPLIKA": daftar_replika}))
   pengukur.tunggu_port(PORT_PENYEIMBANG)
   try:
-    return ukur_beban()
+    return ukur_load()
   finally:
     pengukur.matikan(daftar_proses)
 
@@ -113,9 +113,9 @@ def ukur_satu_jumlah(jumlah_replika):
 def main():
   """Mengukur seluruh jumlah replika, lalu mencetak hasilnya sebagai tabel."""
   koneksi_basis_data = os.environ.get("JUMLAH_KONEKSI", "4")
-  basis_data = pengukur.nyalakan("basis_data_tiruan.py")
+  basis_data = pengukur.nyalakan("mock_database.py")
   pengukur.tunggu_port(PORT_BASIS_DATA)
-  print(f"  {JUMLAH_WORKER} worker, basis data tiruan {koneksi_basis_data} "
+  print(f"  {JUMLAH_WORKER} worker, mock database {koneksi_basis_data} "
         f"koneksi, {LAMA_UKUR_DETIK:.0f} detik tiap baris\n")
   print(f"  {'Replika':>7} {'Permintaan/detik':>17} {'p50 ms':>8} "
         f"{'p95 ms':>8} {'Efisiensi':>10}")

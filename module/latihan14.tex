@@ -1,12 +1,12 @@
-\section{Bab 14: Skalabilitas, Sistem Web Terdistribusi, dan Emerging Web}
+\section{Bab 14: Scalability, Sistem Web Terdistribusi, dan Emerging Web}
 
 \subsection*{Tujuan Pembelajaran}
 \begin{itemize}
-  \item Mengukur penskalaan horizontal sampai satu komponen bersama menjadi
+  \item Mengukur \textit{horizontal scaling} sampai satu komponen bersama menjadi
         \textit{bottleneck}, lalu menunjukkan pergeseran
         \textit{bottleneck}-nya dari angka hasil pengukuran.
-  \item Merancang rencana kapasitas untuk beban 100 kali lipat yang mencakup
-        batas layanan, replikasi, partisi, dan biaya.
+  \item Merancang rencana kapasitas untuk \textit{load} 100 kali lipat yang mencakup
+        \textit{service boundary}, replikasi, partisi, dan biaya.
   \item Membandingkan manfaat dan biaya tiga teknologi yang sedang tumbuh,
         yaitu mode \textit{offline} Progressive Web App (PWA), \textit{cold
         start} pada \textit{serverless}, dan fitur berbantuan Large Language
@@ -19,7 +19,8 @@ Latihan ini hanya membutuhkan Python 3 dan Google Chrome atau Chromium, tanpa
 Docker dan tanpa pustaka tambahan. Skrip pengukur menyalakan dan mematikan
 sendiri proses yang diukurnya.
 
-\berkas{ukur-skala.py} sengaja membebani, tetapi yang dibebaninya hanya
+\berkas{ukur-scaling.py} sengaja memberi \textit{load} berat, tetapi yang
+diberi \textit{load} hanya
 proses yang dinyalakannya sendiri di 127.0.0.1. Seluruh alat ukur lain
 bersifat mengamati. Angka \textit{throughput} bergantung pada jumlah \textit{core} dan
 batas daya komputer, sehingga hasil tiap mahasiswa akan berbeda,
@@ -40,14 +41,14 @@ google-chrome --version
 # Google Chrome 157.0.8103.38
 \end{lstlisting}
 
-\subsection*{Latihan 1: Penskalaan Horizontal dan Bottleneck yang Pindah}
+\subsection*{Latihan 1: Horizontal Scaling dan Bottleneck yang Pindah}
 
 Latihan ini membuktikan bahwa menambah replika berhenti menolong ketika
 komponen bersamanya penuh, lalu memperlihatkan \textit{bottleneck} pindah
 ketika komponen itu dibesarkan.
 
 \begin{enumerate}
-  \item Jalankan \berkas{ukur-skala.py}, seperti pada Listing
+  \item Jalankan \berkas{ukur-scaling.py}, seperti pada Listing
         \ref{lst:c14-lat1-jalan}, lalu catat keempat barisnya.
   \item Kalikan \textit{throughput} dengan p50 dalam detik pada tiap baris,
         lalu bandingkan hasilnya dengan jumlah \textit{worker}, yaitu 32.
@@ -63,9 +64,9 @@ ketika komponen itu dibesarkan.
         bila tiap replika berjalan di mesin terpisah?
 \end{enumerate}
 
-\begin{lstlisting}[language=bash, caption={Mengukur penskalaan dengan dua kapasitas basis data, tersedia di \berkas{sources/chapter14/ukur-skala.py}}, label={lst:c14-lat1-jalan}]
-python3 ukur-skala.py
-JUMLAH_KONEKSI=16 python3 ukur-skala.py
+\begin{lstlisting}[language=bash, caption={Mengukur \textit{scaling} dengan dua kapasitas basis data, tersedia di \berkas{sources/chapter14/ukur-scaling.py}}, label={lst:c14-lat1-jalan}]
+python3 ukur-scaling.py
+JUMLAH_KONEKSI=16 python3 ukur-scaling.py
 
 # Keluarannya, baris tabel saja, 4 koneksi lalu 16 koneksi:
 #   Replika  Permintaan/detik   p50 ms   p95 ms  Efisiensi
@@ -195,9 +196,9 @@ Angka pada latihan ini dihitung, bukan diukur dengan jam, sehingga akan sama
 persis pada komputer mana pun. Yang dilaporkan tetap pola perbandingannya,
 karena angka itulah yang menjadi dasar memilih cara bagi.
 
-\subsection*{Latihan 3: Rencana Kapasitas untuk Beban 100 Kali Lipat}
+\subsection*{Latihan 3: Rencana Kapasitas untuk Load 100 Kali Lipat}
 
-Latihan ini menyusun rencana penskalaan dari angka hasil pengukuran sendiri,
+Latihan ini menyusun rencana \textit{scaling} dari angka hasil pengukuran sendiri,
 lalu memperlihatkan komponen mana yang paling mahal dan mana yang pertama kali
 melewati batas.
 
@@ -210,15 +211,15 @@ melewati batas.
         \ref{lst:c14-lat3-jalan}, lalu catat baris totalnya.
   \item Ubah \texttt{hit\_ratio\_cache} katalog menjadi 0,0, jalankan ulang,
         catat totalnya, lalu kembalikan menjadi 0,9.
-  \item Ubah \texttt{kelipatan\_beban} menjadi 200, jalankan ulang, catat
+  \item Ubah \texttt{kelipatan\_load} menjadi 200, jalankan ulang, catat
         pemeriksaan koneksi yang gagal, lalu kembalikan menjadi 100.
   \item Isi Tabel \ref{tab:c14-lat3-hasil}. Tabel \ref{tab:c14-lat3-contoh}
         memperlihatkan contoh yang sudah terisi.
   \item Jawab tiga pertanyaan berikut. Pertama, mengapa pesanan membutuhkan
-        lima \textit{shard} sedangkan katalog cukup satu, padahal beban
+        lima \textit{shard} sedangkan katalog cukup satu, padahal \textit{load}
         katalog empat kali lebih besar? Kedua, berapa \textit{node} basis data dan
         berapa rupiah per bulan yang dihemat \textit{cache} katalog? Ketiga,
-        pada beban 200 kali lipat, batas apa yang pertama kali terlewati, dan
+        pada \textit{load} 200 kali lipat, batas apa yang pertama kali terlewati, dan
         komponen apa yang menjawabnya?
 \end{enumerate}
 
@@ -226,7 +227,7 @@ melewati batas.
 python3 rencana-kapasitas.py
 
 # Keluarannya:
-#   Beban 100 kali lipat, utilisasi maksimum 60%
+#   Load 100 kali lipat, utilisasi maksimum 60%
 #
 #   Layanan   Target Replika  Baca/s Tulis/s Shard Node BD Juta Rp
 #   katalog     1200      19   235.2    48.0     1       3     9.3

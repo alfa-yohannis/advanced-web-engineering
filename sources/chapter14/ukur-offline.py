@@ -15,7 +15,7 @@ menebak lamanya.
 
 Skrip ini menyalakan dan mematikan sendiri aplikasinya, karena yang diukur
 justru keadaan ketika servernya down. Seluruhnya di 127.0.0.1, dan sifatnya
-mengamati, bukan membebani.
+mengamati, bukan memberi load berat.
 
 Pemakaian (dari sources/chapter14):
     python3 ukur-offline.py

@@ -6,14 +6,14 @@ CPU penuh, sehingga satu replika paling banyak memakai satu core, dan menambah
 replika berarti menambah core yang bekerja.
 
 Replika tidak menyimpan apa pun di antara dua permintaan. Karena itu
-permintaan mana pun boleh dilayani replika mana pun, dan penyeimbang beban
+permintaan mana pun boleh dilayani replika mana pun, dan load balancer
 tidak perlu mengingat siapa melayani siapa.
 
 Alamat yang dilayani:
     GET /rekomendasi/<nomor>   satu query, lalu menghitung skor 20.000 buku
     GET /harga?jumlah=&satuan= menghitung harga satu pesanan, tanpa query
 
-Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-skala.py:
+Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-scaling.py:
     PORT=8111 python3 layanan.py
 """
 
@@ -60,7 +60,7 @@ def sambungan_basis_data():
 
 
 def baca_kesukaan(nomor_pengguna):
-  """Menanyakan kategori kesukaan satu pengguna ke basis data tiruan.
+  """Menanyakan kategori kesukaan satu pengguna ke mock database.
 
   Bila sambungannya sudah ditutup pihak lain, sambungan dibuka ulang satu kali.
   Kegagalan kedua dibiarkan naik, karena itu tanda basis datanya memang down.

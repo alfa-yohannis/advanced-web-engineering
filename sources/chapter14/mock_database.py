@@ -1,16 +1,16 @@
-"""Basis data tiruan: satu komponen bersama dengan kapasitas tetap.
+"""Mock database: satu komponen bersama dengan kapasitas tetap.
 
 Setiap replika layanan bertanya ke sini satu kali per permintaan. Kapasitasnya
 sengaja dibatasi: paling banyak JUMLAH_KONEKSI query dikerjakan bersamaan, dan
 tiap query memakan WAKTU_QUERY_DETIK. Dengan angka bawaan, batas atasnya 200
 query per detik, berapa pun jumlah replika yang bertanya.
 
-Yang ditirukan hanya satu sifat yang menentukan hasil penskalaan horizontal,
+Yang ditirukan hanya satu sifat yang menentukan hasil horizontal scaling,
 yaitu adanya komponen bersama yang tidak ikut bertambah ketika replika
 ditambah. Isi response-nya tidak penting, dan memang dibuat kecil.
 
-Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-skala.py:
-    python3 basis_data_tiruan.py
+Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-scaling.py:
+    python3 mock_database.py
 """
 
 import json
@@ -79,10 +79,10 @@ class PenanganQuery(BaseHTTPRequestHandler):
 
 
 def main():
-  """Menyalakan basis data tiruan sampai dihentikan dengan Ctrl+C."""
+  """Menyalakan mock database sampai dihentikan dengan Ctrl+C."""
   server = ThreadingHTTPServer((HOST, PORT), PenanganQuery)
   kapasitas = JUMLAH_KONEKSI / WAKTU_QUERY_DETIK
-  print(f"Basis data tiruan di http://{HOST}:{PORT}/kesukaan/<nomor>, "
+  print(f"Mock database di http://{HOST}:{PORT}/kesukaan/<nomor>, "
         f"{JUMLAH_KONEKSI} koneksi, kapasitas {kapasitas:.0f} query/detik",
         flush=True)
   server.serve_forever()

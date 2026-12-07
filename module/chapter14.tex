@@ -1,11 +1,11 @@
-\chapter{Skalabilitas, Sistem Web Terdistribusi, dan Emerging Web}
+\chapter{Scalability, Sistem Web Terdistribusi, dan Emerging Web}
 \label{ch:skala}
 
 \section{Pendahuluan}
 
 Bab-bab sebelumnya membangun satu aplikasi lalu mengukurnya di satu mesin.
 Pertanyaan yang tersisa justru yang paling sering diajukan: apa yang terjadi
-ketika bebannya naik 100 kali lipat? Dua jawaban cepat sama-sama menyesatkan.
+ketika \textit{load}-nya naik 100 kali lipat? Dua jawaban cepat sama-sama menyesatkan.
 Membeli server yang lebih besar ada batasnya, dan memecah aplikasi menjadi
 banyak layanan menambah jaringan di antara bagian yang dahulu cukup saling
 memanggil.
@@ -19,28 +19,28 @@ masing-masing memindahkan tempat \textit{latency}, biaya, privasi, dan keamanan
 ditentukan.
 
 Referensi utamanya adalah Kleppmann untuk replikasi dan partisi
-\cite{kleppmann2017ddia}, Newman untuk batas layanan
+\cite{kleppmann2017ddia}, Newman untuk \textit{service boundary}
 \cite{newman2021microservices}, spesifikasi Service Workers dari World Wide
 Web Consortium (W3C) \cite{w3c-service-workers}, tinjauan Berkeley tentang
 \textit{serverless} \cite{jonas2019serverless}, dan daftar risiko aplikasi
 LLM dari Open Worldwide Application Security Project (OWASP)
 \cite{owasp-llm-top10}.
 
-\section{Penskalaan Vertikal dan Horizontal}
+\section{Vertical dan Horizontal Scaling}
 
-Penskalaan vertikal berarti memindahkan aplikasi ke mesin yang lebih besar:
+\textit{Vertical scaling} berarti memindahkan aplikasi ke mesin yang lebih besar:
 core lebih banyak, memori lebih besar, \textit{disk} lebih cepat. Kodenya
-tidak berubah sama sekali. Penskalaan horizontal berarti menjalankan beberapa
-\textit{copy} aplikasi, disebut replika, di belakang satu penyeimbang beban yang
+tidak berubah sama sekali. \textit{Horizontal scaling} berarti menjalankan beberapa
+\textit{copy} aplikasi, disebut replika, di belakang satu \textit{load balancer} yang
 membagi permintaan di antara mereka.
 
 Analoginya seperti warung dengan satu kasir yang antreannya mengular.
-Penskalaan vertikal berarti mengganti kasirnya dengan yang lebih cepat.
-Penskalaan horizontal berarti membuka kasir kedua, ketiga, dan seterusnya.
+\textit{Vertical scaling} berarti mengganti kasirnya dengan yang lebih cepat.
+\textit{Horizontal scaling} berarti membuka kasir kedua, ketiga, dan seterusnya.
 Namun seluruh kasir itu tetap mengambil pesanan dari satu dapur, dan ketika
 dapurnya penuh, kasir tambahan hanya memindahkan antrean ke depan dapur.
 
-Penskalaan horizontal punya satu syarat: replika tidak boleh menyimpan
+\textit{Horizontal scaling} punya satu syarat: replika tidak boleh menyimpan
 \textit{state} di dalam prosesnya. Sesi pengguna disimpan di luar proses
 atau diganti \textit{signed token} seperti pada Bab 10, dan \textit{cache}
 di Redis seperti pada Bab 4, sehingga
@@ -56,42 +56,64 @@ Gambar \ref{fig:skala14} memperlihatkan susunan demo bab ini.
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
     \node[kotak, fill=blue!8] (worker) at (0,0) {32 worker\\{\tiny\mdseries closed loop}};
-    \node[kotak, fill=praditagreen!15] (penyeimbang) at (3.0,0) {Penyeimbang\\{\tiny\mdseries port 8110}};
+    \node[kotak, fill=praditagreen!15] (loadbalancer) at (3.0,0) {Load balancer\\{\tiny\mdseries port 8110}};
     \node[kotak, fill=blue!8] (replika1) at (6.2,1.3) {Replika 1\\{\tiny\mdseries port 8111}};
     \node[kotak, fill=blue!8] (replika2) at (6.2,0.1) {Replika 2\\{\tiny\mdseries port 8112}};
     \node[kotak, fill=blue!8] (replika8) at (6.2,-1.5) {Replika 8\\{\tiny\mdseries port 8118}};
     \node at (6.2,-0.6) {$\vdots$};
-    \node[kotak, fill=red!22, minimum height=1.4cm] (basisdata) at (9.6,0) {Basis data\\tiruan\\{\tiny\mdseries 4 koneksi, 20 ms}};
+    \node[kotak, fill=red!22, minimum height=1.4cm] (basisdata) at (9.6,0) {Mock\\database\\{\tiny\mdseries 4 koneksi, 20 ms}};
 
-    \draw[panah] (worker) -- (penyeimbang);
-    \draw[panah] (penyeimbang.east) -- (replika1.west);
-    \draw[panah] (penyeimbang.east) -- (replika2.west);
-    \draw[panah] (penyeimbang.east) -- (replika8.west);
+    \draw[panah] (worker) -- (loadbalancer);
+    \draw[panah] (loadbalancer.east) -- (replika1.west);
+    \draw[panah] (loadbalancer.east) -- (replika2.west);
+    \draw[panah] (loadbalancer.east) -- (replika8.west);
     \draw[panah] (replika1.east) -- (basisdata.west);
     \draw[panah] (replika2.east) -- (basisdata.west);
     \draw[panah] (replika8.east) -- (basisdata.west);
     \node[font=\tiny, gray] at (3.0,-0.75) {bergiliran};
     \node[font=\tiny, gray] at (9.6,-1.05) {paling banyak 200 query/detik};
+    \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, dashed, gray]
+      (0,-2.45) -- (9.6,-2.45);
+    \node[font=\tiny, align=center] at (4.8,-2.75)
+      {lama satu permintaan dihitung di worker, sejak dikirim\\
+       sampai seluruh \textit{response} selesai dibaca};
   \end{tikzpicture}
-  \caption{Replika tanpa \textit{state} di belakang satu penyeimbang, semuanya
+  \caption{Replika tanpa \textit{state} di belakang satu \textit{load balancer}, semuanya
            bertanya ke satu basis data bersama}
   \label{fig:skala14}
 \end{figure}
 
+Replika di sini satu proses \berkas{layanan.py} yang sama persis, dijalankan
+beberapa kali dengan port yang berbeda, yaitu 8111 sampai 8118. Yang
+direplikasi hanya prosesnya: kodenya satu, basis datanya satu, dan tidak ada
+data pengguna yang tersimpan di dalam proses. Delapan replika berarti delapan
+proses pada komputer yang sama, bukan delapan mesin, sehingga yang terukur
+murni akibat menambah proses di depan satu basis data.
+
 Tiap replika mengerjakan dua hal untuk satu permintaan: satu \textit{query}
-ke basis data tiruan, lalu menghitung skor 20.000 buku di dalam proses selama
+ke \textit{mock database}, lalu menghitung skor 20.000 buku di dalam proses selama
 sekitar 8 milidetik. Perhitungan itu Python murni, sehingga memegang Global
 Interpreter Lock (GIL) sepanjang jalannya. Akibatnya satu proses tidak dapat
 memakai lebih dari satu core untuk pekerjaan ini. Menambah core pada mesin
 yang sama tidak menolong satu proses seperti itu, sedangkan menambah proses
 menolong.
 
-Basis data tiruannya sengaja dibatasi, seperti pada Listing
+Yang dipakai di sini \textit{mock database}, bukan basis data sungguhan,
+dan itu disengaja. Basis data sungguhan membawa banyak hal yang tidak sedang
+diukur, misalnya \textit{cache} internal, rencana \textit{query}, dan
+pekerjaan latar belakangnya, sehingga angkanya sulit diramalkan.
+\textit{Mock database} ini hanya menirukan satu sifat yang menentukan hasil
+\textit{horizontal scaling}, yaitu adanya komponen bersama yang kapasitasnya
+tidak ikut bertambah ketika replika ditambah.
+
+Kapasitasnya sengaja dibatasi, seperti pada Listing
 \ref{lst:basisdata14}. Paling banyak empat \textit{query} dikerjakan
 bersamaan, masing-masing 20 milidetik, sehingga batas atasnya 200
-\textit{query} per detik, berapa pun jumlah replika di depannya.
+\textit{query} per detik, berapa pun jumlah replika di depannya. Batas itu
+dapat dihitung sebelum diukur, dan karena itulah hasil pengukurannya dapat
+diperiksa, bukan sekadar dipercaya.
 
-\begin{lstlisting}[style=PythonStyle, caption={Komponen bersama berkapasitas tetap, tersedia di \berkas{sources/chapter14/basis_data_tiruan.py}}, label={lst:basisdata14}]
+\begin{lstlisting}[style=PythonStyle, caption={Komponen bersama berkapasitas tetap, tersedia di \berkas{sources/chapter14/mock_database.py}}, label={lst:basisdata14}]
 def baca_kesukaan(nomor_pengguna):
   """Mengembalikan kategori kesukaan satu pengguna, menirukan satu query.
 
@@ -105,12 +127,12 @@ def baca_kesukaan(nomor_pengguna):
           for langkah in range(KATEGORI_PER_PENGGUNA)]
 \end{lstlisting}
 
-Penyeimbangnya sendiri sederhana. Listing \ref{lst:giliran14} memperlihatkan
-seluruh keputusannya: replika berikutnya mendapat giliran, tanpa mengingat
-siapa pengguna yang datang. Penyeimbang dapat sebodoh itu hanya karena
-replikanya tanpa \textit{state}.
+\textit{Load balancer}-nya sendiri sederhana. Listing \ref{lst:giliran14}
+memperlihatkan seluruh keputusannya: replika berikutnya mendapat giliran,
+tanpa mengingat siapa pengguna yang datang. \textit{Load balancer} dapat
+sebodoh itu hanya karena replikanya tanpa \textit{state}.
 
-\begin{lstlisting}[style=PythonStyle, caption={Pembagian bergiliran, tersedia di \berkas{sources/chapter14/penyeimbang.py}}, label={lst:giliran14}]
+\begin{lstlisting}[style=PythonStyle, caption={Pembagian bergiliran, tersedia di \berkas{sources/chapter14/load_balancer.py}}, label={lst:giliran14}]
 def pilih_replika():
   """Memilih port replika berikutnya secara bergiliran."""
   with KUNCI_GILIRAN:
@@ -119,14 +141,29 @@ def pilih_replika():
 \end{lstlisting}
 
 Tabel \ref{tab:skala14} memuat hasilnya. Tiga puluh dua \textit{worker}
-mengirim permintaan berurutan selama lima detik untuk tiap jumlah replika.
-Efisiensi dihitung sebagai \textit{throughput} dibagi jumlah replika kali
-\textit{throughput} satu replika, sehingga 100\% berarti tiap replika
-tambahan bekerja sepenuhnya.
+mengirim permintaan berurutan untuk tiap jumlah replika: tiap
+\textit{worker} menunggu \textit{response}-nya selesai dibaca sebelum
+mengirim permintaan berikutnya. Detik pertama dibuang sebagai
+\textit{warmup}, lalu lima detik berikutnya dihitung. Keempat kolomnya
+dibaca begini:
+\begin{enumerate}
+  \item Kolom per detik adalah jumlah permintaan yang selesai di seluruh
+        sistem dibagi lima detik, bukan angka per replika. Baris terakhir,
+        198,0 permintaan per detik dari delapan replika, berarti tiap
+        replika hanya menyelesaikan sekitar 24,8 permintaan per detik.
+  \item Kolom p50 dan p95 adalah lama satu permintaan diukur di
+        \textit{worker}, sejak permintaan dikirim ke port 8110 sampai
+        seluruh \textit{response} selesai dibaca. Antrean di
+        \textit{load balancer}, di replika, dan di basis data semuanya ikut
+        terhitung.
+  \item Kolom efisiensi adalah \textit{throughput} dibagi jumlah replika
+        kali \textit{throughput} satu replika, sehingga 100\% berarti tiap
+        replika tambahan bekerja sepenuhnya.
+\end{enumerate}
 
 \begin{table}[!htb]
   \centering
-  \caption{Penskalaan horizontal di depan basis data berkapasitas 200
+  \caption{\textit{Horizontal scaling} di depan basis data berkapasitas 200
            \textit{query} per detik, hasil pengukuran nyata}
   \label{tab:skala14}
   \begin{tabularx}{\textwidth}{Xllll}
@@ -148,18 +185,25 @@ Dua contoh dari tabel itu:
 \begin{enumerate}
   \item Dari satu ke dua replika, \textit{throughput} naik dari 106,8 menjadi
         186,6 permintaan per detik, dan p50 turun dari 286,1 menjadi 161,4
-        milidetik. Penambahan replika masih bekerja.
+        milidetik. Kenaikannya datang dari core kedua: perhitungan skor
+        memegang GIL, sehingga satu proses hanya memakai satu core, dan
+        proses kedua menambah core kedua. Turunnya p50 mengikuti kenaikan
+        itu, karena jumlah permintaan yang sedang dikerjakan tetap 32.
   \item Dari empat ke delapan replika, \textit{throughput} tidak bergerak:
         198,2 lalu 198,0. Empat replika tambahan tidak menambah apa pun,
         karena keduanya sudah menyentuh batas 200 \textit{query} per detik di
-        basis data.
+        basis data. Permintaannya tetap 32 di dalam sistem, jadi p50 pun
+        berhenti di 161,4 milidetik.
 \end{enumerate}
 
 Tabel itu punya dua konsekuensi praktis. Pertama, bagian yang tidak ikut
 bertambah menentukan batas seluruh sistem, persis seperti hukum Amdahl untuk
 bagian program yang tidak dapat dibagi \cite{amdahl1967validity}. Kedua,
 menambah replika di depan komponen yang penuh justru menambah biaya tanpa
-menambah kapasitas, sehingga 8 replika pada baris terakhir hanya bekerja 23\%.
+menambah kapasitas. Angka efisiensinya memperlihatkan hal itu sebagai
+perbandingan: delapan replika seharusnya mencapai 8 $\times$ 106,8 = 854,4
+permintaan per detik, sedangkan yang terukur 198,0, yaitu 23\%. Tujuh replika
+terakhir dibayar penuh dan hampir seluruhnya menunggu.
 
 Kolom p50 juga dapat dihitung tanpa diukur. Hukum Little menyatakan jumlah
 permintaan di dalam sistem sama dengan \textit{throughput} dikali lama tiap
@@ -181,10 +225,18 @@ Dengan 16 koneksi, batasnya menjadi 800 \textit{query} per detik, dan
 delapan replika mencapai 347,8 permintaan per detik. Efisiensinya tetap hanya
 41\%, karena \textit{bottleneck}-nya pindah ke komputer itu sendiri.
 Pengukuran bab ini dilakukan pada laptop dengan Intel Core i9-11900H, delapan
-core dan enam belas utas, yang mencapai 4,9 GHz bila hanya satu core bekerja
-tetapi melambat bila seluruh core bekerja. Penyeimbang dan \textit{worker} pun
-berbagi core yang sama. Pada mesin terpisah, batas itu hilang, tetapi batas
-lain muncul, misalnya jaringan atau penyeimbangnya sendiri.
+core dan enam belas utas.
+
+Melambatnya punya dua sebab yang dapat dipisahkan. Pertama, kecepatan 4,9 GHz
+pada spesifikasi prosesor itu adalah kecepatan ketika hanya satu core bekerja.
+Batas daya dan batas suhu laptop tidak mengizinkan kecepatan itu dipakai
+seluruh core sekaligus, sehingga begitu delapan replika bekerja bersamaan,
+tiap core berjalan lebih lambat daripada ketika satu replika bekerja sendiri.
+Kedua, delapan replika bukan satu-satunya yang membutuhkan core. \textit{Load
+balancer}, \textit{mock database}, dan 32 \textit{worker} alat ukur berjalan
+pada laptop yang sama, sehingga delapan replika tidak pernah memperoleh
+delapan core penuh. Pada mesin terpisah, kedua sebab itu hilang, tetapi batas
+lain muncul, misalnya jaringan atau \textit{load balancer}-nya sendiri.
 
 \section{Dari Modular Monolith menuju Microservices}
 
@@ -312,14 +364,30 @@ nanti di bab ini membutuhkan 19 replika untuk katalog tetapi hanya 4 untuk akun.
 Pada \textit{monolith}, keduanya ikut berlipat bersama. Karena itu pemecahan
 yang masuk akal dimulai dari \textit{monolith} yang modular
 \cite{fowler-monolith-first}, lalu satu modul dipindahkan ke layanan sendiri
-hanya ketika ada alasan terukur, misalnya beban atau laju perubahannya yang
-jauh berbeda. Pemindahannya dilakukan bertahap lewat \textit{reverse proxy}
+hanya ketika ada alasan terukur. Alasan terukur berarti ada angka yang sudah
+dicatat sebelum pemecahan diputuskan, bukan dugaan. Tiga angka yang biasa
+dipakai:
+\begin{enumerate}
+  \item Selisih \textit{load}. Rencana kapasitas bab ini membutuhkan 19
+        replika katalog dan 4 replika akun. Pada \textit{monolith}, modul akun
+        ikut dijalankan 19 kali tanpa dibutuhkan.
+  \item Selisih laju perubahan, yaitu jumlah \textit{deploy} modul itu
+        dibandingkan jumlah \textit{deploy} seluruh aplikasi dalam rentang
+        waktu yang sama. Modul yang berubah hampir tiap hari memaksa seluruh
+        aplikasi di-\textit{deploy} ulang sesering itu.
+  \item Selisih kebutuhan mesin, misalnya modul yang membutuhkan memori jauh
+        lebih besar atau sambungan yang terbuka lama seperti pada Bab 13.
+        Modul seperti itu menentukan ukuran mesin untuk seluruh aplikasi.
+\end{enumerate}
+
+Pemindahannya dilakukan bertahap lewat \textit{reverse proxy}
 atau \textit{gateway} dari Bab 9 dan Bab 12: satu alamat dialihkan ke layanan
 baru, sementara sisanya tetap dilayani yang lama.
 
-\section{Penentuan Batas Layanan dan Trade-off Sistem Terdistribusi}
+\section{Penentuan Service Boundary dan Trade-off Sistem Terdistribusi}
 
-Batas layanan yang baik mengikuti batas makna, bukan batas tabel. Evans
+\textit{Service boundary} yang baik mengikuti batas makna, bukan batas
+tabel. Evans
 menyebutnya \textit{bounded context}: wilayah tempat satu istilah punya satu
 arti yang disepakati \cite{evans2003ddd}. Di luar wilayah itu, istilah yang
 sama boleh berarti lain, dan memaksakan satu arti untuk seluruh sistem justru
@@ -333,7 +401,12 @@ wajib suatu mata kuliah. Ketiganya membicarakan benda yang sama tanpa pernah
 saling mengganggu, karena tiap bagian menyimpan datanya sendiri.
 
 Tabel \ref{tab:batas14} memperlihatkan hal yang sama pada toko buku kampus
-yang diskalakan di bab ini.
+yang diskalakan di bab ini. Kolom terakhirnya memuat pemisahan yang paling
+sering diperdebatkan, yaitu harga. \textit{Display price} adalah harga yang
+tampil di katalog dan boleh berubah kapan saja, misalnya ketika diskon awal
+semester dimulai. Harga saat dibeli disimpan layanan pesanan dan tidak
+berubah lagi sesudah pembayaran, sehingga diskon yang berganti tidak
+mengubah pesanan yang sudah jadi.
 
 \begin{table}[!htb]
   \centering
@@ -343,7 +416,8 @@ yang diskalakan di bab ini.
     \hline
     \textbf{Layanan} & \textbf{Arti "buku"} & \textbf{Data yang dimilikinya} \\
     \hline
-    katalog & judul yang dicari dan dibaca & judul, sinopsis, harga tayang \\
+    katalog & judul yang dicari dan dibaca & judul, sinopsis,
+      \textit{display price} \\
     \hline
     pesanan & baris pesanan yang dibayar & harga saat dibeli, jumlah, status \\
     \hline
@@ -414,8 +488,34 @@ Replikasi menolong pembacaan, karena tiap replika baca dapat menjawab
 \textit{query} baca. Penulisan tidak tertolong dengan cara yang sama, karena
 tiap tulisan harus masuk ke satu \textit{primary}. Ketika tulisan melebihi kapasitas
 satu \textit{node}, datanya harus dibagi menjadi beberapa partisi, disebut juga
-\textit{shard}, masing-masing dengan \textit{primary} sendiri \cite{kleppmann2017ddia}.
-Pertanyaannya, kunci mana yang disimpan di \textit{node} mana.
+\textit{shard} \cite{kleppmann2017ddia}.
+
+\textit{Shard} adalah sebagian baris dari satu tabel yang disimpan di
+\textit{node} sendiri, dengan \textit{primary} sendiri, dan baris mana yang
+masuk ke \textit{shard} mana ditentukan satu kolom yang disebut kunci partisi.
+Seluruh \textit{shard} memakai susunan tabel yang sama, sehingga yang terbagi
+datanya, bukan rancangannya. Karena tiap \textit{shard} punya
+\textit{primary} sendiri, lima \textit{shard} menerima tulisan pada lima
+\textit{node} sekaligus, dan di situlah kapasitas tulis bertambah. Dua
+contoh dari toko buku kampus:
+\begin{enumerate}
+  \item Tabel pesanan dibagi lima \textit{shard} menurut nomor pesanan. Dua
+        pesanan yang berbeda umumnya jatuh di \textit{shard} berbeda,
+        sehingga keduanya ditulis bersamaan tanpa saling menunggu.
+  \item Tabel katalog tidak dibagi sama sekali, cukup satu \textit{shard},
+        karena tulisannya hanya 48 per detik pada rencana di seksi ini.
+        Bacaannya diperbesar dengan replika baca, bukan dengan
+        \textit{shard}.
+\end{enumerate}
+
+Harga pembagian itu muncul pada \textit{query} yang melintasi
+\textit{shard}. Menghitung penjualan seluruh toko berarti bertanya ke lima
+\textit{node} lalu menjumlahkan hasilnya, dan \textit{constraint} unik untuk
+seluruh tabel tidak lagi dijamin satu \textit{node}. Karena itu kunci
+partisi dipilih agar \textit{query} yang paling sering dipakai cukup
+menyentuh satu \textit{shard}.
+
+Pertanyaannya kemudian, kunci mana yang disimpan di \textit{node} mana.
 
 Analoginya seperti loket pembayaran uang kuliah yang dibagi menurut digit
 akhir nomor induk mahasiswa. Dengan empat loket, aturannya sisa bagi empat.
@@ -472,6 +572,29 @@ def petakan(cara, jumlah_node, daftar_nilai):
           for nilai in daftar_nilai]
 \end{lstlisting}
 
+Satu kunci dapat ditelusuri sampai selesai, dan angkanya dihitung
+\berkas{partisi.py} sehingga sama di tiap komputer. Posisi di sini
+dinyatakan sebagai persen putaran lingkaran, yaitu nilai hash dibagi
+$2^{64}$. Dengan satu titik per \textit{node}, empat \textit{node}
+menempati 39,4\%, 70,4\%, 83,4\%, dan 90,1\%. Urutannya ditentukan hash nama
+\textit{node}, bukan nomornya, sehingga node-3 berada sebelum node-2.
+Langkahnya begini:
+\begin{enumerate}
+  \item Kunci \texttt{pelanggan-000002} menghasilkan posisi 66,0\%.
+        Pemiliknya titik pertama searah putaran sesudahnya, yaitu node-1 di
+        70,4\%.
+  \item \textit{Node} kelima ditambahkan. Titiknya jatuh di 85,5\%, yaitu di
+        antara node-3 di 83,4\% dan node-2 di 90,1\%. Kunci
+        \texttt{pelanggan-000002} tidak bergerak, karena titik pertama
+        sesudah 66,0\% tetap node-1.
+  \item Yang berpindah hanya kunci di busur 83,4\% sampai 85,5\%, dan
+        semuanya berpindah dari node-2 ke node-4. Contohnya
+        \texttt{pelanggan-000041} di 85,4\%.
+  \item Lebar busur itu 2,2\% dari lingkaran, dan 2.069 dari 100.000 kunci
+        jatuh di sana. Itulah asal angka 2,1\% pada baris
+        \textit{consistent hashing} satu titik di Tabel \ref{tab:partisi14}.
+\end{enumerate}
+
 Tabel \ref{tab:partisi14} memuat hasilnya untuk 100.000 kunci pelanggan yang
 dibagi ke empat \textit{node}, lalu ke lima \textit{node}. Kolom terberat menurut permintaan
 memakai sebaran Zipf: pelanggan peringkat pertama datang dua kali lebih sering
@@ -514,14 +637,14 @@ hampir tidak membawa kunci apa pun, sedangkan satu \textit{node} lama tetap meme
 itulah \textit{virtual node} dipakai.
 
 Kolom terakhir memperlihatkan batas partisi. Pembagian yang rata menurut
-kunci belum tentu rata menurut beban. Pelanggan teratas pada sebaran Zipf ini
+kunci belum tentu rata menurut \textit{load}. Pelanggan teratas pada sebaran Zipf ini
 sendirian membawa sekitar 8,3\% seluruh permintaan, sehingga \textit{node} yang
 memegangnya mencapai 24,3\% sampai 26,9\%, berapa pun cara bagi yang dipakai.
 Kunci panas seperti itu diredam dengan \textit{cache} dan replika baca, bukan
 dengan cara membagi kunci.
 
 Pertanyaan berikutnya, berapa replika, replika baca, dan \textit{shard} yang
-dibutuhkan untuk beban 100 kali lipat. Jawabannya disusun per layanan, karena
+dibutuhkan untuk \textit{load} 100 kali lipat. Jawabannya disusun per layanan, karena
 tiap layanan tumbuh dan dibatasi oleh hal yang berbeda. Listing
 \ref{lst:rencana14} memperlihatkan inti perhitungannya.
 
@@ -541,7 +664,7 @@ bukan harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
 
 \begin{table}[!htb]
   \centering
-  \caption{Rencana kapasitas untuk beban 100 kali lipat, dihitung dari angka
+  \caption{Rencana kapasitas untuk \textit{load} 100 kali lipat, dihitung dari angka
            terukur dan asumsi biaya}
   \label{tab:rencana14}
   \begin{tabularx}{\textwidth}{Xllllll}
@@ -560,7 +683,8 @@ bukan harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
 \end{table}
 
 Tabel itu punya dua konsekuensi praktis. Pertama, layanan pesanan membutuhkan
-lima \textit{shard} walaupun bebannya seperempat beban katalog, karena 540
+lima \textit{shard} walaupun \textit{load} pesanan seperempat \textit{load}
+katalog, karena 540
 tulisan per detik melebihi \textit{budget} satu \textit{node}, yaitu 118,9. Kedua,
 katalog cukup dengan tiga \textit{node} basis data karena 90\% bacaannya dijawab
 \textit{cache}. Tanpa \textit{cache} itu, katalog membutuhkan 21 \textit{node}, dan
@@ -569,7 +693,7 @@ biaya bulanannya naik dari Rp 26,4 juta menjadi Rp 48,0 juta.
 Satu batas lagi diperiksa rencana ini, yaitu koneksi. Tiap replika membuka
 \textit{pool} berisi empat koneksi ke tiap \textit{node} layanannya, sehingga 19
 replika katalog membuka 76 koneksi ke satu \textit{node}. Angka itu masih di bawah
-batas 100. Pada beban 200 kali lipat, jumlahnya menjadi 152, dan di sanalah
+batas 100. Pada \textit{load} 200 kali lipat, jumlahnya menjadi 152, dan di sanalah
 \textit{connection pooler} seperti PgBouncer dari Bab 3 dibutuhkan
 \cite{pgbouncer-features}.
 
@@ -1056,7 +1180,7 @@ tunduk pada aturan UU PDP \cite{uu-pdp-2022}.
 
 \section{Ringkasan}
 
-Penskalaan horizontal bekerja selama pekerjaannya ada di replika. Dari satu
+\textit{Horizontal scaling} bekerja selama pekerjaannya ada di replika. Dari satu
 ke dua replika, \textit{throughput} naik dari 106,8 menjadi 186,6 permintaan
 per detik. Sesudah itu basis data berkapasitas 200 \textit{query} per detik
 menjadi \textit{bottleneck}, dan empat maupun delapan replika berhenti di
@@ -1074,7 +1198,7 @@ Membagi data pun ada harganya. Ketika empat \textit{node} ditambah satu, modulo
 memindahkan 80,2\% kunci, sedangkan \textit{consistent hashing} dengan 100
 titik per \textit{node} memindahkan 20,2\%. Satu titik per \textit{node} tampak lebih hemat
 dengan 2,1\%, tetapi membiarkan satu \textit{node} memegang 49,2\% kunci. Rencana
-kapasitas untuk beban 100 kali lipat membutuhkan 28 replika dan 15 \textit{node} basis
+kapasitas untuk \textit{load} 100 kali lipat membutuhkan 28 replika dan 15 \textit{node} basis
 data, dengan lima \textit{shard} untuk pesanan karena tulisannya tidak dapat
 dibagi ke replika baca, sedangkan \textit{cache} katalog menghemat 18 \textit{node}.
 
@@ -1088,7 +1212,7 @@ memajukan selesainya, dan \textit{cache} kecocokan persis tidak mengenali
 kalimat lain yang bermakna sama. Jarak pun tidak dapat ditawar: 490,1
 milidetik sebelum byte pertama dari Jakarta ke Virginia.
 
-Pesan utama bab ini adalah bahwa tiap teknik penskalaan memindahkan
+Pesan utama bab ini adalah bahwa tiap teknik \textit{scaling} memindahkan
 \textit{bottleneck}, tidak menghapusnya. Rencana yang baik menyebutkan di
 mana \textit{bottleneck} berikutnya akan muncul, berapa biaya
 memindahkannya, dan angka mana yang membuktikannya.

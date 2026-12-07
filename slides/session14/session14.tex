@@ -77,7 +77,7 @@
   showstringspaces=false
 }
 
-\title{\Huge Skalabilitas dan\\ \vspace{10pt} Emerging Web}
+\title{\Huge Scalability dan\\ \vspace{10pt} Emerging Web}
 \subtitle{IF140303 - Pengembangan Aplikasi Web}
 \author{\textbf{Alfa Yohannis}}
 
@@ -99,7 +99,7 @@
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Apa yang terjadi bila\\bebannya naik 100 kali lipat?}}
+  \Huge{\textbf{Apa yang terjadi bila\\load-nya naik 100 kali lipat?}}
 \end{frame}
 
 \section{Tujuan dan Kerangka Bahasan}
@@ -112,11 +112,12 @@
 \begin{frame}{{\Large Tujuan Pembelajaran}}
   \vspace{10pt}
   \begin{itemize}
-    \item Mengukur penskalaan horizontal sampai satu komponen bersama menjadi
+    \item Mengukur \textit{horizontal scaling} sampai satu komponen bersama menjadi
           \textit{bottleneck}, lalu menunjukkan pergeseran
           \textit{bottleneck}-nya dari angka.
-    \item Merancang rencana kapasitas untuk beban 100 kali lipat yang
-          mencakup batas layanan, replikasi, partisi, dan biaya.
+    \item Merancang rencana kapasitas untuk \textit{load} 100 kali lipat yang
+          mencakup \textit{service boundary}, replikasi, partisi, dan
+          biaya.
     \item Membandingkan mode \textit{offline} Progressive Web App (PWA),
           \textit{cold start} \textit{serverless}, dan fitur berbantuan Large
           Language Model (LLM) berdasarkan hasil pengukuran.
@@ -126,16 +127,21 @@
 \begin{frame}{{\Large Dua Jawaban Cepat yang Menyesatkan}}
   \vspace{12pt}
   \begin{itemize}
-    \item Membeli server yang lebih besar ada batasnya, dan satu proses
-          Python yang terkunci Global Interpreter Lock (GIL) tidak memakai
-          core tambahan.
-    \item Memecah aplikasi menjadi banyak layanan menambah jaringan di antara
-          bagian yang dahulu cukup saling memanggil.
+    \itemsep=8pt
+    \item Jawaban pertama: pakai server yang lebih besar. Mesinnya boleh
+          punya 16 \textit{core}, tetapi satu proses Python tetap
+          menjalankan satu baris kode Python pada satu waktu, karena
+          Global Interpreter Lock (GIL) hanya memberi giliran kepada satu
+          \textit{thread}. \textit{Core} sisanya menganggur sampai ada
+          proses lain yang dijalankan di sana.
+    \item Jawaban kedua: pecah aplikasinya menjadi banyak layanan. Begitu
+          dipecah, pemanggilan yang tadinya terjadi di dalam satu proses
+          berubah menjadi permintaan lewat jaringan, dan permintaan lewat
+          jaringan jauh lebih lambat.
   \end{itemize}
   \vspace{10pt}
-  {\small Bab ini menjawab dengan pengukuran: replika ditambah sampai satu
-  komponen bersama penuh, panggilan fungsi diadu dengan panggilan
-  jaringan, dua cara membagi data dibandingkan, lalu seluruhnya disusun menjadi
+  {\small Keduanya bukan jawaban yang keliru, hanya jawaban yang belum
+  diukur. Pertemuan ini mengukur keduanya, lalu menyusun hasilnya menjadi
   satu rencana kapasitas.}
 \end{frame}
 
@@ -143,55 +149,60 @@
   \vspace{10pt}
   \begin{itemize}
     \itemsep=8pt
-    \item Dua minggu pertama tiap semester, ribuan mahasiswa membuka katalog
-          dan memesan buku wajib pada jam yang hampir sama. Sisa tahunnya
-          bebannya biasa saja.
-    \item Pilihan yang tersedia terdengar jelas: menambah server, memecah
-          aplikasi, atau menaruh layanan lebih dekat ke penggunanya. Harganya
-          tidak sama, dan tidak semuanya menolong.
-    \item Pertanyaan yang harus dijawab: bagian mana yang penuh lebih
-          dahulu, dan berapa penambahan yang masih berguna sebelum sia-sia.
+    \item Pada dua minggu pertama tiap semester, ribuan mahasiswa membuka
+          katalog dan memesan buku wajib pada jam yang hampir sama. Di luar
+          dua minggu itu, tokonya sepi seperti biasa.
+    \item Pilihannya terdengar gampang: tambah server, pecah aplikasinya,
+          atau dekatkan layanannya ke mahasiswa. Harga ketiganya berbeda,
+          dan tidak semuanya menolong.
+    \item Yang perlu dijawab lebih dahulu: bagian mana yang penuh paling
+          awal, dan sampai berapa penambahan masih terasa gunanya.
   \end{itemize}
   \vspace{8pt}
-  {\small Pertemuan ini menjawabnya dengan pengukuran, lalu menyusunnya
-  menjadi satu rencana kapasitas untuk beban 100 kali lipat.}
+  {\small Jawabannya diukur di pertemuan ini, lalu disusun menjadi satu
+  rencana kapasitas untuk \textit{load} 100 kali lipat.}
 \end{frame}
 
-\section{Penskalaan Vertikal dan Horizontal}
+\section{Vertical dan Horizontal Scaling}
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Penskalaan Vertikal\\dan Horizontal}}
+  \Huge{\textbf{Vertical Scaling\\dan Horizontal}}
 \end{frame}
 
-\begin{frame}{{\Large Penskalaan Vertikal dan Horizontal}}
-  \vspace{10pt}
+\begin{frame}{{\Large Vertical dan Horizontal Scaling}}
+  \vspace{8pt}
   \begin{itemize}
-    \itemsep=8pt
-    \item \textbf{Penskalaan vertikal} berarti memperbesar satu mesin:
+    \itemsep=6pt
+    \item \textbf{\textit{Vertical scaling}} berarti memperbesar satu mesin:
           \textit{core} lebih banyak, memori lebih besar, \textit{disk} lebih
           cepat.
-    \item \textbf{Penskalaan horizontal} berarti menambah replika, yaitu
-          salinan aplikasi yang sama, lalu membagi permintaan di antaranya.
+    \item \textbf{\textit{Horizontal scaling}} berarti menambah replika, yaitu
+          \textit{copy} aplikasi yang sama, lalu membagi permintaan di
+          antaranya.
   \end{itemize}
-  \vspace{8pt}
+  \vspace{6pt}
+  {\small Analoginya warung: \textit{vertical scaling} mengganti kasirnya
+  dengan yang lebih cepat, \textit{horizontal scaling} membuka kasir kedua.
+  Dapurnya tetap satu.}
+  \vspace{6pt}
+
   Dua contoh:
   \begin{enumerate}
-    \itemsep=4pt
-    \item Satu proses Python yang terkunci \textit{Global Interpreter Lock}
-          tidak memakai \textit{core} tambahan, jadi memperbesar mesinnya
-          tidak menolong.
-    \item Replika hanya menolong bila bagian yang dipakai bersama masih
-          lapang. Begitu basis datanya penuh, replika tambahan hanya
-          memindahkan antrean.
+    \itemsep=3pt
+    \item Satu proses Python yang dibatasi GIL tidak memakai \textit{core}
+          tambahan, jadi memperbesar mesinnya tidak menolong.
+    \item Replika menolong selama bagian bersamanya lapang. Begitu basis
+          datanya penuh, antreannya hanya pindah.
   \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Replika Tanpa State, Satu Basis Data}}
-  \vspace{10pt}
-  {\small Susunan demonya: alat ukur menekan penyeimbang, penyeimbang
-  membagi ke replika yang isinya sama, dan seluruh replika memakai satu
-  basis data tiruan.}
+  \vspace{6pt}
+  {\small Replika di sini satu proses \texttt{layanan.py} yang sama persis,
+  dijalankan beberapa kali dengan port berbeda. Yang direplikasi hanya
+  prosesnya: kodenya satu, basis datanya satu, dan tidak ada data pengguna di
+  dalam proses.}
   \vspace{4pt}
   \centering
   \begin{tikzpicture}[
@@ -201,33 +212,33 @@
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
     \node[kotak, fill=blue!8] (worker) at (0,0) {32 worker\\{\tiny\mdseries closed loop}};
-    \node[kotak, fill=praditagreen!15] (penyeimbang) at (3.0,0) {Penyeimbang\\{\tiny\mdseries port 8110}};
+    \node[kotak, fill=praditagreen!15] (loadbalancer) at (3.0,0) {Load balancer\\{\tiny\mdseries port 8110}};
     \node[kotak, fill=blue!8] (replika1) at (6.2,1.3) {Replika 1\\{\tiny\mdseries port 8111}};
     \node[kotak, fill=blue!8] (replika2) at (6.2,0.1) {Replika 2\\{\tiny\mdseries port 8112}};
     \node[kotak, fill=blue!8] (replika8) at (6.2,-1.5) {Replika 8\\{\tiny\mdseries port 8118}};
     \node at (6.2,-0.6) {$\vdots$};
-    \node[kotak, fill=red!22, minimum height=1.4cm] (basisdata) at (9.6,0) {Basis data\\tiruan\\{\tiny\mdseries 4 koneksi, 20 ms}};
+    \node[kotak, fill=red!22, minimum height=1.4cm] (basisdata) at (9.6,0) {Mock\\database\\{\tiny\mdseries 4 koneksi, 20 ms}};
 
-    \draw[panah] (worker) -- (penyeimbang);
-    \draw[panah] (penyeimbang.east) -- (replika1.west);
-    \draw[panah] (penyeimbang.east) -- (replika2.west);
-    \draw[panah] (penyeimbang.east) -- (replika8.west);
+    \draw[panah] (worker) -- (loadbalancer);
+    \draw[panah] (loadbalancer.east) -- (replika1.west);
+    \draw[panah] (loadbalancer.east) -- (replika2.west);
+    \draw[panah] (loadbalancer.east) -- (replika8.west);
     \draw[panah] (replika1.east) -- (basisdata.west);
     \draw[panah] (replika2.east) -- (basisdata.west);
     \draw[panah] (replika8.east) -- (basisdata.west);
     \node[font=\tiny, gray] at (3.0,-0.75) {bergiliran};
     \node[font=\tiny, gray] at (9.6,-1.05) {paling banyak 200 query/detik};
+    \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, dashed, gray]
+      (0,-2.4) -- (9.6,-2.4);
+    \node[font=\tiny, align=center] at (4.8,-2.7)
+      {lama satu permintaan dihitung di worker, sejak dikirim\\
+       sampai seluruh \textit{response} selesai dibaca};
   \end{tikzpicture}
-
-  \vspace{4pt}
-  {\small Analoginya warung dengan banyak kasir yang mengambil pesanan dari
-  satu dapur. Ketika dapurnya penuh, kasir tambahan hanya memindahkan antrean
-  ke depan dapur.}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Komponen Bersama Berkapasitas Tetap}}
   \vspace{2pt}
-  {\small Basis data tiruannya: tiap \textit{query} mem-\textit{block} satu slot
+  {\small \textit{Mock database}-nya: tiap \textit{query} mem-\textit{block} satu slot
   koneksi selama waktu yang tetap, sehingga kapasitasnya dapat dihitung
   sebelum diukur.}
   \vspace{2pt}
@@ -247,9 +258,10 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}{{\Large Satu sampai Delapan Replika, Diukur}}
   \vspace{2pt}
-  {\small Beban yang sama dikirim ke satu, dua, empat, lalu delapan
-  replika. Efisiensi membandingkan hasilnya dengan harapan ideal, yaitu
-  lipat jumlah replikanya.}
+  {\small \textit{Load} yang sama, 32 \textit{worker}, dikirim ke satu, dua,
+  empat, lalu delapan replika. Detik pertama dibuang sebagai
+  \textit{warmup}, lima detik berikutnya dihitung. Kolom per detik adalah
+  jumlah permintaan seluruh sistem, bukan per replika.}
   \vspace{4pt}
   \centering
   {\footnotesize
@@ -273,17 +285,25 @@ def baca_kesukaan(nomor_pengguna):
   sistem, persis seperti hukum Amdahl.}
 \end{frame}
 
-\begin{frame}{{\Large Dihitung Sebelum Diukur}}
-  \vspace{12pt}
+\begin{frame}{{\Large Membaca Keempat Kolomnya}}
+  \vspace{4pt}
+  {\small
   \begin{itemize}
-    \item Hukum Little: 32 \textit{worker} dibagi 198,2 permintaan per detik
-          sama dengan 0,161 detik. Yang terukur: p50 161,4 ms pada empat
-          maupun delapan replika.
-    \item Nilai p95 satu replika 547,5 ms, hampir dua kali p50-nya, karena
-          32 permintaan berebut satu proses dan giliran GIL tidak adil.
-    \item Begitu antreannya pindah ke basis data, antrean berjalan berurutan
-          dan p95 merapat ke p50: 168,6 lawan 161,4.
-  \end{itemize}
+    \itemsep=4pt
+    \item \textbf{Per detik naik lalu berhenti.} Proses kedua memakai
+          \textit{core} kedua, karena satu proses yang dibatasi GIL hanya
+          memakai satu \textit{core}: 106,8 menjadi 186,6. Pada empat
+          replika, batas 200 \textit{query} per detik tercapai.
+    \item \textbf{p50 turun lalu berhenti.} Hukum Little: yang sedang
+          dikerjakan tetap 32, jadi 32 dibagi 198,2 sama dengan 0,161 detik.
+          Terukur 161,4 ms.
+    \item \textbf{p95 turun mendekati p50.} Pada satu replika, 32 permintaan
+          berebut satu proses dan giliran GIL tidak adil, sehingga p95 547,5
+          ms. Setelah antreannya pindah ke basis data, giliran diberikan satu
+          per satu: 168,6 lawan 161,4.
+    \item \textbf{Efisiensi turun.} Delapan replika seharusnya mencapai 8
+          $\times$ 106,8 = 854,4 per detik, terukur 198,0, yaitu 23\%.
+  \end{itemize}}
 \end{frame}
 
 \begin{frame}{{\Large Bottleneck yang Pindah}}
@@ -309,8 +329,12 @@ def baca_kesukaan(nomor_pengguna):
 
   \vspace{6pt}
   {\small Batas basis data naik menjadi 800 \textit{query} per detik, tetapi
-  delapan replika hanya bekerja 41\%. Laptop Intel Core i9-11900H mencapai 4,9
-  GHz bila satu core bekerja dan melambat bila semuanya bekerja.
+  delapan replika hanya bekerja 41\%. Dua sebabnya: angka 4,9 GHz pada laptop
+  Intel Core i9-11900H berlaku ketika satu \textit{core} bekerja, dan batas
+  daya serta suhu tidak mengizinkan kecepatan itu untuk seluruh \textit{core}
+  sekaligus. Lalu \textit{load balancer}, \textit{mock database}, dan 32
+  \textit{worker} alat ukur memakai \textit{core} yang sama, sehingga delapan
+  replika tidak pernah mendapat delapan \textit{core} penuh.
   \textit{Bottleneck} tidak hilang, hanya pindah.}
 \end{frame}
 
@@ -417,20 +441,27 @@ def baca_kesukaan(nomor_pengguna):
           hanya bila ada alasan terukur, lewat \textit{reverse proxy} atau
           \textit{gateway}.
   \end{itemize}
+  \vspace{6pt}
+  {\small Alasan terukur berarti angkanya sudah dicatat sebelum pemecahan
+  diputuskan. Tiga angka yang biasa dipakai: selisih \textit{load}, misalnya
+  19 replika katalog lawan 4 replika akun; selisih jumlah \textit{deploy}
+  modul itu dibanding seluruh aplikasi dalam rentang waktu yang sama; dan
+  selisih kebutuhan mesin, misalnya memori besar atau sambungan yang terbuka
+  lama seperti pada Bab 13.}
 \end{frame}
 
-\section{Batas Layanan dan Trade-off}
+\section{Service Boundary dan Trade-off}
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Batas Layanan\\dan Trade-off}}
+  \Huge{\textbf{Service Boundary\\dan Trade-off}}
 \end{frame}
 
-\begin{frame}{{\Large Batas Layanan dan Bounded Context}}
+\begin{frame}{{\Large Service Boundary dan Bounded Context}}
   \vspace{10pt}
   \begin{itemize}
     \itemsep=8pt
-    \item \textbf{Batas layanan} adalah garis yang menentukan data dan
+    \item \textbf{\textit{Service boundary}} adalah garis yang menentukan data dan
           keputusan mana yang dimiliki satu layanan.
     \item \textbf{\textit{Bounded context}} berarti batas itu mengikuti batas
           makna: satu kata yang sama boleh berarti berbeda di dua layanan,
@@ -442,8 +473,9 @@ def baca_kesukaan(nomor_pengguna):
     \itemsep=4pt
     \item Kata buku di layanan katalog berarti judul yang dicari, sedangkan
           di layanan pesanan berarti baris yang dibayar.
-    \item Harga tayang dimiliki katalog, sedangkan harga saat dibeli dimiliki
-          pesanan, dan keduanya memang tidak selalu sama.
+    \item \textit{Display price}, yaitu harga yang tampil di katalog,
+          dimiliki layanan katalog, sedangkan harga saat dibeli dimiliki
+          layanan pesanan, dan keduanya memang tidak selalu sama.
   \end{enumerate}
 \end{frame}
 
@@ -458,7 +490,8 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     \textbf{Layanan} & \textbf{Arti "buku"} & \textbf{Data yang dimilikinya} \\
     \hline
-    katalog & judul yang dicari dan dibaca & judul, sinopsis, harga tayang \\
+    katalog & judul yang dicari dan dibaca & judul, sinopsis,
+      \textit{display price} \\
     \hline
     pesanan & baris pesanan yang dibayar & harga saat dibeli, jumlah, status \\
     \hline
@@ -467,7 +500,7 @@ def baca_kesukaan(nomor_pengguna):
   \end{tabularx}}
 
   \vspace{6pt}
-  {\small Batas layanan mengikuti batas makna, yang disebut \textit{bounded
+  {\small \textit{Service boundary} mengikuti batas makna, yang disebut \textit{bounded
   context}, bukan batas tabel. Sistem juga cenderung meniru jalur komunikasi
   tim yang membuatnya.}
 \end{frame}
@@ -509,20 +542,24 @@ def baca_kesukaan(nomor_pengguna):
 \begin{frame}{{\Large Partisi dan Consistent Hashing}}
   \vspace{10pt}
   \begin{itemize}
-    \itemsep=8pt
-    \item \textbf{Partisi} berarti memecah data menjadi beberapa bagian, dan
-          tiap bagian disimpan satu \textit{node}.
+    \itemsep=6pt
+    \item \textbf{Partisi}, disebut juga \textbf{\textit{shard}}, adalah
+          sebagian baris satu tabel yang disimpan di \textit{node} sendiri,
+          dengan \textit{primary} sendiri. Baris mana masuk ke mana
+          ditentukan satu kolom, yaitu kunci partisi.
     \item \textbf{\textit{Consistent hashing}} adalah cara memilih
           \textit{node} yang membuat penambahan \textit{node} hanya
-          memindahkan sebagian kecil data, bukan hampir semuanya.
+          memindahkan sebagian kecil data.
   \end{itemize}
-  \vspace{8pt}
+  \vspace{6pt}
   Dua contoh:
   \begin{enumerate}
-    \itemsep=4pt
+    \itemsep=3pt
+    \item Pesanan dibagi lima \textit{shard} menurut nomor pesanan, sehingga
+          lima \textit{node} menerima tulisan sekaligus. Katalog cukup satu
+          \textit{shard}, karena tulisannya hanya 48 per detik.
     \item Dengan modulo, menambah satu \textit{node} memindahkan hampir
-          seluruh kunci, karena pembaginya berubah.
-    \item Dengan \textit{consistent hashing}, yang pindah hanya kunci di
+          seluruh kunci. Dengan \textit{consistent hashing}, hanya kunci di
           satu potongan lingkaran.
   \end{enumerate}
 \end{frame}
@@ -559,6 +596,28 @@ def baca_kesukaan(nomor_pengguna):
   induk: membuka loket kelima memindahkan hampir semua mahasiswa.
   \textit{Consistent hashing} hanya memindahkan kunci di busur
   \textit{node} baru.}
+\end{frame}
+
+\begin{frame}{{\Large Satu Kunci, Ditelusuri sampai Selesai}}
+  \vspace{4pt}
+  {\small Posisi dihitung \texttt{partisi.py} dengan SHA-256, lalu dinyatakan
+  sebagai persen putaran lingkaran, yaitu nilai hash dibagi $2^{64}$. Empat
+  \textit{node} dengan satu titik menempati 39,4\%, 70,4\%, 83,4\%, dan
+  90,1\%. Urutannya ditentukan hash nama \textit{node}, jadi node-3 ada
+  sebelum node-2.}
+  \vspace{4pt}
+  \begin{enumerate}
+    \itemsep=3pt
+    \item Kunci \texttt{pelanggan-000002} jatuh di 66,0\%. Pemiliknya titik
+          pertama searah putaran sesudahnya, yaitu node-1 di 70,4\%.
+    \item Node-4 ditambahkan, titiknya jatuh di 85,5\%, di antara node-3 dan
+          node-2. Kunci di 66,0\% tidak bergerak.
+    \item Yang pindah hanya kunci di busur 83,4\% sampai 85,5\%, seluruhnya
+          dari node-2 ke node-4, misalnya \texttt{pelanggan-000041} di
+          85,4\%.
+    \item Busur itu 2,2\% lingkaran, dan 2.069 dari 100.000 kunci jatuh di
+          sana. Itulah asal angka 2,1\% di tabel berikutnya.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{{\Large Empat Node Menjadi Lima, Dihitung}}
@@ -598,7 +657,7 @@ def baca_kesukaan(nomor_pengguna):
   melebihi satu \textit{node} harus dipartisi.}
 \end{frame}
 
-\begin{frame}{{\Large Rencana untuk Beban 100 Kali Lipat}}
+\begin{frame}{{\Large Rencana untuk Load 100 Kali Lipat}}
   \vspace{6pt}
   \centering
   {\footnotesize
@@ -753,8 +812,9 @@ def baca_kesukaan(nomor_pengguna):
 \begin{frame}[fragile]{{\Large Jaringan Dulu, Copy Bila Gagal}}
   \vspace{16pt}
   {\small Aturan yang dipakai \textit{service worker} untuk data katalog:
-  mencoba jaringan lebih dahulu, dan memakai \textit{copy} tersimpan hanya
-  ketika permintaannya gagal.}
+  permintaannya dikirim ke server lebih dahulu, dan \textit{copy} di
+  \textit{cache} dipakai hanya ketika pengiriman itu gagal, misalnya ketika
+  servernya mati atau tidak ada sambungan internet.}
   \vspace{2pt}
 \begin{lstlisting}[language=TypeScript]
 async function jaringanLebihDahulu(permintaan) {
@@ -997,7 +1057,7 @@ async function jaringanLebihDahulu(permintaan) {
           menghilangkannya.
     \item Memecah layanan mengubah pemanggilan fungsi menjadi permintaan
           jaringan, dan selisih biayanya berorde ribuan kali.
-    \item Batas layanan yang baik mengikuti batas makna, bukan batas tabel,
+    \item \textit{Service boundary} yang baik mengikuti batas makna, bukan batas tabel,
           dan pilihan saat jaringan terputus selalu menukar satu hal dengan
           hal lain.
     \item Cara membagi data menentukan berapa banyak yang harus pindah saat
@@ -1005,7 +1065,7 @@ async function jaringanLebihDahulu(permintaan) {
     \item Jarak, \textit{cold start}, dan pemanggilan model bahasa tidak
           dapat ditawar dengan kode, hanya dapat diatur letak dan
           jadwalnya.
-    \item Tiap teknik penskalaan memindahkan \textit{bottleneck}, tidak
+    \item Tiap teknik \textit{scaling} memindahkan \textit{bottleneck}, tidak
           menghapusnya.
   \end{itemize}
 \end{frame}
@@ -1033,7 +1093,7 @@ google-chrome --version
 \end{lstlisting}
   \vspace{2pt}
   {\small Skrip pengukur menyalakan dan mematikan sendiri proses yang
-  diukurnya. \texttt{ukur-skala.py} sengaja membebani, tetapi hanya proses
+  diukurnya. \texttt{ukur-scaling.py} sengaja memberi \textit{load} berat, tetapi hanya proses
   sendiri di 127.0.0.1.}
 \end{frame}
 
@@ -1041,7 +1101,7 @@ google-chrome --version
 
 \begin{frame}{\hfill}
   \centering
-  \Huge{\textbf{Latihan 1 dan 2:\\Penskalaan dan Partisi}}
+  \Huge{\textbf{Latihan 1 dan 2:\\Scaling dan Partisi}}
 \end{frame}
 
 \begin{frame}[fragile]{{\Large Dua Kapasitas Basis Data}}
@@ -1051,8 +1111,8 @@ google-chrome --version
   basis data.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]
-python3 ukur-skala.py
-JUMLAH_KONEKSI=16 python3 ukur-skala.py
+python3 ukur-scaling.py
+JUMLAH_KONEKSI=16 python3 ukur-scaling.py
 
 # Keluarannya, baris 4 dan 8 replika saja, 4 lalu 16 koneksi:
 #   Replika  Permintaan/detik   p50 ms   p95 ms  Efisiensi
@@ -1095,7 +1155,7 @@ python3 partisi.py
 
 \begin{frame}[fragile]{{\Large Rencana Kapasitas dari Angka Sendiri}}
   \vspace{2pt}
-  {\small Latihan ini menyusun rencana untuk beban 100 kali lipat memakai
+  {\small Latihan ini menyusun rencana untuk \textit{load} 100 kali lipat memakai
   angka hasil pengukuran sendiri, bukan angka dari buku ini.}
   \vspace{2pt}
 \begin{lstlisting}[language=bash]

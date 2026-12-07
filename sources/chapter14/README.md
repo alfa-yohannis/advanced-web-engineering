@@ -1,8 +1,8 @@
 # Sumber Bab 14
 
-Bahan latihan evolusi arsitektur: penskalaan horizontal sampai bottleneck-nya
+Bahan latihan evolusi arsitektur: horizontal scaling sampai bottleneck-nya
 pindah, biaya memecah satu proses menjadi layanan, dua cara mempartisi data,
-dan rencana kapasitas untuk beban 100 kali lipat. Ditambah tiga eksperimen
+dan rencana kapasitas untuk load 100 kali lipat. Ditambah tiga eksperimen
 teknologi *emerging*: mode offline Progressive Web App, cold start fungsi
 serverless, dan fitur berbantuan LLM. Seluruhnya Python pustaka standar,
 tanpa Docker dan tanpa npm. Pengukuran mode offline membutuhkan Google Chrome
@@ -10,15 +10,15 @@ atau Chromium.
 
 | File | Kegunaan |
 | --- | --- |
-| `basis_data_tiruan.py` | Basis data tiruan berkapasitas tetap di port 8119, yaitu komponen bersama yang tidak ikut bertambah ketika replika ditambah |
+| `mock_database.py` | Mock database berkapasitas tetap di port 8119, yaitu komponen bersama yang tidak ikut bertambah ketika replika ditambah |
 | `layanan.py` | Satu replika layanan rekomendasi tanpa *state*, port-nya dari *environment* `PORT` |
-| `penyeimbang.py` | Penyeimbang beban *round robin* di port 8110, daftar replikanya dari *environment* `REPLIKA` |
+| `load_balancer.py` | Load balancer *round robin* di port 8110, daftar replikanya dari *environment* `REPLIKA` |
 | `pengukur.py` | Alat ukur bersama: menyalakan proses, menunggu port, mematikan proses, dan menghitung persentil |
-| `ukur-skala.py` | Mengukur permintaan per detik, p50, p95, dan efisiensi pada 1, 2, 4, dan 8 replika |
+| `ukur-scaling.py` | Mengukur permintaan per detik, p50, p95, dan efisiensi pada 1, 2, 4, dan 8 replika |
 | `panggilan-jaringan.py` | Membandingkan panggilan fungsi di dalam proses dengan panggilan HTTP ke proses lain |
-| `partisi.py` | Membandingkan modulo dengan *consistent hashing*: kunci yang pindah dan beban node terberat |
-| `rencana.json` | Angka masukan rencana kapasitas: beban tiap layanan, kapasitas hasil Latihan 1, dan asumsi biaya |
-| `rencana-kapasitas.py` | Menghitung replika, replika baca, shard, koneksi, dan biaya bulanan untuk beban berlipat |
+| `partisi.py` | Membandingkan modulo dengan *consistent hashing*: kunci yang pindah dan load node terberat |
+| `rencana.json` | Angka masukan rencana kapasitas: load tiap layanan, kapasitas hasil Latihan 1, dan asumsi biaya |
+| `rencana-kapasitas.py` | Menghitung replika, replika baca, shard, koneksi, dan biaya bulanan untuk load berlipat |
 | `aplikasi.py` | Katalog sebagai Progressive Web App di port 8120, beserta penghitung permintaan di `/statistik` |
 | `statis/index.html`, `statis/aplikasi.js` | Kerangka halaman dan pemuat katalognya |
 | `statis/sw.js` | *Service worker*: kerangka dari *cache* lebih dahulu, data dari jaringan lebih dahulu |
@@ -31,8 +31,8 @@ atau Chromium.
 | `asisten.py` | Fitur berbantuan LLM di port 8121: memegang kunci API, mengalirkan jawaban, dan *cache* kecocokan persis |
 | `ukur-llm.py` | Mengukur token pertama, jawaban selesai, token yang dibayar, dan *cache* dari sisi browser |
 
-Port yang dipakai: 8110 untuk penyeimbang, 8111 sampai 8118 untuk replika,
-8119 untuk basis data tiruan, 8120 untuk Progressive Web App, 8121 untuk
+Port yang dipakai: 8110 untuk load balancer, 8111 sampai 8118 untuk replika,
+8119 untuk mock database, 8120 untuk Progressive Web App, 8121 untuk
 asisten, dan 8122 untuk model tiruan.
 
 ## Menjalankan
@@ -42,8 +42,8 @@ kecuali bagian LLM:
 
 ```bash
 cd sources/chapter14
-python3 ukur-skala.py
-JUMLAH_KONEKSI=16 python3 ukur-skala.py
+python3 ukur-scaling.py
+JUMLAH_KONEKSI=16 python3 ukur-scaling.py
 python3 panggilan-jaringan.py
 python3 partisi.py
 python3 rencana-kapasitas.py
@@ -74,7 +74,7 @@ dari WSL.
 
 ## Catatan etika
 
-`ukur-skala.py` sengaja membebani, tetapi yang dibebaninya hanya proses yang
+`ukur-scaling.py` sengaja memberi load berat, tetapi yang diberi load hanya proses yang
 dinyalakannya sendiri di 127.0.0.1. Seluruh alat ukur lain bersifat mengamati.
 Tidak ada satu pun skrip di direktori ini yang boleh diarahkan ke sistem milik
 orang lain. Angka *throughput* bergantung pada jumlah *core* dan batas daya

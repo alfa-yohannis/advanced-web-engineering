@@ -9,7 +9,7 @@ Pengukuran di bab ini hanya diarahkan ke proses yang dinyalakan sendiri di
 127.0.0.1.
 
 Modul ini diimpor, bukan dijalankan langsung:
-    python3 ukur-skala.py
+    python3 ukur-scaling.py
 """
 
 import os

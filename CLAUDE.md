@@ -38,7 +38,11 @@ sebagai satu suara.
   `\textit{history}`, `\textit{lock}`, `\textit{ready time}`,
   `\textit{shift}`, `\textit{job}`, `\textit{block}`,
   `\textit{hold}`, `\textit{delay}`, `\textit{skip}`,
-  `\textit{throttle}`, `\textit{enforce}`,
+  `\textit{throttle}`, `\textit{enforce}`, `\textit{scalability}`,
+  `\textit{vertical scaling}`, `\textit{horizontal scaling}`,
+  `\textit{scaling}`, `\textit{load}`, `\textit{load balancer}`,
+  `\textit{mock database}`, `\textit{service boundary}`,
+  `\textit{display price}`,
   bukan kolam,
   pemutus sirkuit, pengulangan, balapan, sumber kebenaran, pemanggilan,
   kunci-nilai, dimampatkan, papan pemantauan, jaringan pertemanan,
@@ -55,7 +59,9 @@ sebagai satu suara.
   digeser dalam arti menunda waktu siap, pekerjaan dalam arti satuan
   kerja di antrean, menahan dan ditahan dan tertahan dalam arti
   menghalangi pekerjaan lain, ditegakkan, alamat dalam arti
-  \textit{endpoint},
+  \textit{endpoint}, skalabilitas, penskalaan vertikal, penskalaan
+  horizontal, penskalaan, beban, penyeimbang beban, basis data tiruan,
+  batas layanan, harga tayang,
   batasan
   dalam arti \textit{constraint} basis data, atau rentang dalam arti
   \textit{range} pada query dan penyimpanan. Judul slide dan
@@ -68,6 +74,9 @@ sebagai satu suara.
   ke tabel **Daftar Singkatan** di `README.md`.
 - Nama berkas, perintah, header, dan potongan kode inline memakai `\texttt{}`.
   Jalur berkas memakai `\berkas{}` (aman untuk garis bawah dan pemenggalan).
+  Isi `\berkas{}` bersifat verbatim, sehingga garis bawah di dalamnya ditulis
+  biasa: `\berkas{mock_database.py}`, bukan `\berkas{mock\_database.py}`,
+  karena bentuk kedua mencetak \ ikut terlihat.
 - Garis bawah di luar `lstlisting` wajib di-escape: `\texttt{time\_namelookup}`.
 
 ## 2. Struktur bab

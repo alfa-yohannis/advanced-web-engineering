@@ -220,7 +220,7 @@ produksi. Yang ditirukan hanya sifat yang menentukan cara menulis
 \textit{consumer}, dan sifat terpentingnya ada pada Listing
 \ref{lst:ambil13}: \textit{job} yang diambil tidak langsung hilang.
 
-\begin{lstlisting}[style=PythonStyle, caption={Job yang diambil hanya disembunyikan sementara, tersedia di \berkas{sources/chapter13/job\_queue.py}}, label={lst:ambil13}]
+\begin{lstlisting}[style=PythonStyle, caption={Job yang diambil hanya disembunyikan sementara, tersedia di \berkas{sources/chapter13/job_queue.py}}, label={lst:ambil13}]
 def ambil(sekarang):
   """Mengambil satu job yang sudah waktunya dikerjakan.
 
@@ -260,7 +260,7 @@ bermasalah justru dibanjiri percobaan baru, tepat ketika ia paling butuh
 kesempatan untuk pulih. Karena itu jeda antarpercobaan dibuat berlipat, dan
 caranya satu baris, seperti pada Listing \ref{lst:backoff13}.
 
-\begin{lstlisting}[style=PythonStyle, caption={Jeda yang berlipat dua tiap percobaan, tersedia di \berkas{sources/chapter13/job\_queue.py}}, label={lst:backoff13}]
+\begin{lstlisting}[style=PythonStyle, caption={Jeda yang berlipat dua tiap percobaan, tersedia di \berkas{sources/chapter13/job_queue.py}}, label={lst:backoff13}]
 def jeda_backoff(percobaan):
   """Menghitung jeda sebelum percobaan berikutnya, berlipat dua tiap kali.
 

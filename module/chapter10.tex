@@ -93,7 +93,7 @@ Bearer \dots} menyatakan sifat tersebut.
 Listing \ref{lst:isi-token10} membuka satu token dari demo bab ini, bagian
 per bagian.
 
-\begin{lstlisting}[language=bash, caption={Isi satu token yang sudah didekode, tersedia di \berkas{sources/chapter10/token\_sederhana.py}}, label={lst:isi-token10}]
+\begin{lstlisting}[language=bash, caption={Isi satu token yang sudah didekode, tersedia di \berkas{sources/chapter10/token_sederhana.py}}, label={lst:isi-token10}]
 curl -s -X POST \
   "http://127.0.0.1:8070/masuk?cara=token&nama=budi&sandi=budi123"
 
@@ -126,7 +126,7 @@ aplikasi yang sama dengan penerbitnya.
 Listing \ref{lst:token10} memperlihatkan pemeriksaannya. Dua hal diperiksa
 sekaligus, yaitu \textit{signature} dan masa berlakunya.
 
-\begin{lstlisting}[style=PythonStyle, caption={Memeriksa \textit{signature} dan masa berlaku, tersedia di \berkas{sources/chapter10/token\_sederhana.py}}, label={lst:token10}]
+\begin{lstlisting}[style=PythonStyle, caption={Memeriksa \textit{signature} dan masa berlaku, tersedia di \berkas{sources/chapter10/token_sederhana.py}}, label={lst:token10}]
 def periksa(token):
   """Memeriksa signature dan masa berlaku, lalu mengembalikan isinya.
 

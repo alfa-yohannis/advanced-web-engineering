@@ -1,15 +1,15 @@
-"""Penyeimbang beban round robin di depan sejumlah replika layanan.
+"""Load balancer round robin di depan sejumlah replika layanan.
 
 Tiap permintaan diteruskan ke replika berikutnya secara bergiliran. Daftar
 port replikanya dibaca dari environment REPLIKA, misalnya "8111,8112,8113",
 sehingga jumlah replika diubah tanpa menyentuh kode.
 
-Penyeimbang ini tidak menyimpan apa pun tentang pengguna. Ia dapat bekerja
+Load balancer ini tidak menyimpan apa pun tentang pengguna. Ia dapat bekerja
 seperti itu hanya karena replikanya tanpa state: replika mana pun sanggup
 melayani permintaan mana pun.
 
-Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-skala.py:
-    REPLIKA=8111,8112 python3 penyeimbang.py
+Pemakaian (dari sources/chapter14), biasanya dinyalakan ukur-scaling.py:
+    REPLIKA=8111,8112 python3 load_balancer.py
 """
 
 import itertools
@@ -88,9 +88,9 @@ class PenanganPenyeimbang(BaseHTTPRequestHandler):
 
 
 def main():
-  """Menyalakan penyeimbang beban sampai dihentikan dengan Ctrl+C."""
+  """Menyalakan load balancer sampai dihentikan dengan Ctrl+C."""
   server = ThreadingHTTPServer((HOST, PORT), PenanganPenyeimbang)
-  print(f"Penyeimbang di http://{HOST}:{PORT}/, "
+  print(f"Load balancer di http://{HOST}:{PORT}/, "
         f"{len(DAFTAR_PORT_REPLIKA)} replika: {DAFTAR_PORT_REPLIKA}", flush=True)
   server.serve_forever()
 

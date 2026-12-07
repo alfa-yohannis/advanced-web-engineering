@@ -108,7 +108,7 @@ cacat tertangkap.
 
 \begin{enumerate}
   \item Ukur \textit{coverage} \berkas{harga.py} untuk seluruh
-        \berkas{test\_harga.py}, lalu ukur lagi tanpa pengujian batas,
+        \berkas{test_harga.py}, lalu ukur lagi tanpa pengujian batas,
         seperti pada Listing \ref{lst:c6-lat2-jalan}.
   \item Ubah \texttt{>=} menjadi \texttt{>} pada \texttt{hitung\_diskon} di
         \berkas{harga.py}. Ini disebut mutasi.
@@ -143,7 +143,7 @@ coverage report --include="harga.py"
     \hline
     \textbf{Suite} & \textbf{Coverage} & \textbf{Sesudah mutasi} & \textbf{Gagal} \\
     \hline
-    Seluruh \berkas{test\_harga.py} & 100\% & tertangkap & 1 \\
+    Seluruh \berkas{test_harga.py} & 100\% & tertangkap & 1 \\
     \hline
     Tanpa pengujian batas & 100\% & lolos & 0 \\
     \hline
@@ -158,7 +158,7 @@ coverage report --include="harga.py"
     \hline
     \textbf{Suite} & \textbf{Coverage} & \textbf{Sesudah mutasi} & \textbf{Gagal} \\
     \hline
-    Seluruh \berkas{test\_harga.py} & \dots & \dots & \dots \\
+    Seluruh \berkas{test_harga.py} & \dots & \dots & \dots \\
     \hline
     Tanpa pengujian batas & \dots & \dots & \dots \\
     \hline
@@ -278,7 +278,7 @@ Latihan ini memasang seluruh pengukuran di atas sebagai satu \textit{gate} yang
         mengganti \texttt{n\_plus\_1=True} menjadi \texttt{n\_plus\_1=False}
         di \berkas{sources/chapter06/aplikasi.py}. Jalankan ulang
         \textit{gate}-nya, lalu catat pemeriksaan mana yang kini dilanggar.
-  \item Sesuaikan pengujian di \berkas{sources/chapter06/test\_kontrak.py}
+  \item Sesuaikan pengujian di \berkas{sources/chapter06/test_kontrak.py}
         yang masih mengharapkan jumlah \textit{query} lama: harapannya diubah
         menjadi \texttt{QUERY\_JALUR\_SEHAT}, dan baris \texttt{jumlah\_item}
         yang tidak terpakai lagi dihapus. Jalankan ulang \textit{gate}-nya,

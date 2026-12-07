@@ -1,9 +1,9 @@
-"""Menyusun rencana kapasitas untuk beban berlipat dari angka hasil pengukuran.
+"""Menyusun rencana kapasitas untuk load berlipat dari angka hasil pengukuran.
 
 Rencananya dihitung per layanan, karena tiap layanan tumbuh dan dibatasi oleh
 hal yang berbeda. Untuk tiap layanan dihitung empat hal:
 
-    replika      berapa replika aplikasi yang dibutuhkan beban sasaran
+    replika      berapa replika aplikasi yang dibutuhkan load sasaran
     replikasi    berapa replika baca basis data untuk query baca yang lolos cache
     partisi      berapa shard yang dibutuhkan query tulis, yang tidak dapat
                  dibagi ke replika baca
@@ -38,14 +38,14 @@ def baca_rencana(jalur_file):
 
 
 def hitung_layanan(layanan, rencana):
-  """Menghitung kebutuhan satu layanan pada beban sasaran.
+  """Menghitung kebutuhan satu layanan pada load sasaran.
 
   Query baca yang lolos cache dibagi ke replika baca. Query tulis tidak dapat
   dibagi seperti itu, karena tiap tulisan harus masuk ke satu primary. Bila
   tulisannya melebihi budget satu node, datanya harus dipartisi menjadi
   beberapa shard, masing-masing dengan primary sendiri.
   """
-  target_rps = layanan["beban_puncak_rps"] * rencana["kelipatan_beban"]
+  target_rps = layanan["load_puncak_rps"] * rencana["kelipatan_load"]
   utilisasi = rencana["utilisasi_maksimum"]
   budget_replika_rps = rencana["kapasitas_replika_rps"] * utilisasi
   budget_node_qps = rencana["kapasitas_node_basis_data_qps"] * utilisasi
@@ -79,7 +79,7 @@ def hitung_layanan(layanan, rencana):
 
 def cetak_rencana(daftar_hasil, rencana):
   """Mencetak kebutuhan tiap layanan, pemeriksaan koneksi, dan totalnya."""
-  print(f"  Beban {rencana['kelipatan_beban']} kali lipat, utilisasi maksimum "
+  print(f"  Load {rencana['kelipatan_load']} kali lipat, utilisasi maksimum "
         f"{rencana['utilisasi_maksimum'] * PERSEN:.0f}%\n")
   print(f"  {'Layanan':<{LEBAR_NAMA}} {'Target':>6} {'Replika':>7} "
         f"{'Baca/s':>7} {'Tulis/s':>7} {'Shard':>5} {'Node BD':>7} "

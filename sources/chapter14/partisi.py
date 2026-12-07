@@ -84,7 +84,7 @@ def bagian_terberat(daftar_node, daftar_bobot, jumlah_node):
 
 
 def nilai_cara(cara, daftar_nilai, bobot_zipf):
-  """Menghitung kunci yang pindah dan beban node terberat untuk satu cara."""
+  """Menghitung kunci yang pindah dan load node terberat untuk satu cara."""
   sebelum = petakan(cara, JUMLAH_NODE_AWAL, daftar_nilai)
   sesudah = petakan(cara, JUMLAH_NODE_AKHIR, daftar_nilai)
   pindah = sum(1 for lama, baru in zip(sebelum, sesudah) if lama != baru)

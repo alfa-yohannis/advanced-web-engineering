@@ -1,6 +1,6 @@
 {
-  "keterangan": "Rencana kapasitas toko buku kampus untuk beban 100 kali lipat. Kapasitas replika dan basis data diambil dari hasil Latihan 1, sedangkan biaya hanyalah asumsi contoh, bukan harga penyedia mana pun.",
-  "kelipatan_beban": 100,
+  "keterangan": "Rencana kapasitas toko buku kampus untuk load 100 kali lipat. Kapasitas replika dan basis data diambil dari hasil Latihan 1, sedangkan biaya hanyalah asumsi contoh, bukan harga penyedia mana pun.",
+  "kelipatan_load": 100,
   "utilisasi_maksimum": 0.6,
   "kapasitas_replika_rps": 106.8,
   "kapasitas_node_basis_data_qps": 198.2,
@@ -11,21 +11,21 @@
   "layanan": [
     {
       "nama": "katalog",
-      "beban_puncak_rps": 12,
+      "load_puncak_rps": 12,
       "rasio_tulis": 0.02,
       "query_per_permintaan": 2,
       "hit_ratio_cache": 0.9
     },
     {
       "nama": "pesanan",
-      "beban_puncak_rps": 3,
+      "load_puncak_rps": 3,
       "rasio_tulis": 0.6,
       "query_per_permintaan": 3,
       "hit_ratio_cache": 0.0
     },
     {
       "nama": "akun",
-      "beban_puncak_rps": 2,
+      "load_puncak_rps": 2,
       "rasio_tulis": 0.1,
       "query_per_permintaan": 1,
       "hit_ratio_cache": 0.5
