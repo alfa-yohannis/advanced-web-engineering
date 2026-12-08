@@ -147,18 +147,30 @@ mengirim permintaan berikutnya. Detik pertama dibuang sebagai
 \textit{warmup}, lalu lima detik berikutnya dihitung. Keempat kolomnya
 dibaca begini:
 \begin{enumerate}
-  \item Kolom per detik adalah jumlah permintaan yang selesai di seluruh
-        sistem dibagi lima detik, bukan angka per replika. Baris terakhir,
-        198,0 permintaan per detik dari delapan replika, berarti tiap
-        replika hanya menyelesaikan sekitar 24,8 permintaan per detik.
-  \item Kolom p50 dan p95 adalah lama satu permintaan diukur di
-        \textit{worker}, sejak permintaan dikirim ke port 8110 sampai
-        seluruh \textit{response} selesai dibaca. Antrean di
+  \item Kolom per detik berarti jumlah pasangan permintaan dan
+        \textit{response} yang selesai ditangani dalam satu detik.
+        Hitungannya dilakukan di alat ukur, bukan di replika maupun di
+        \textit{load balancer}: satu permintaan dicatat ketika
+        \textit{response}-nya selesai dibaca dengan status 200, dan hanya
+        bila saat selesainya jatuh di dalam jendela lima detik itu. Jumlahnya
+        lalu dibagi lima. Angkanya untuk seluruh sistem, bukan per replika:
+        baris terakhir, 198,0 permintaan per detik dari delapan replika,
+        berarti tiap replika hanya menyelesaikan sekitar 24,8 permintaan per
+        detik.
+  \item Kolom p50 dan p95 adalah lama satu pasangan permintaan dan
+        \textit{response} dalam milidetik (ms), diukur di \textit{worker},
+        sejak permintaan dikirim ke port 8110 sampai seluruh
+        \textit{response} selesai dibaca. Antrean di
         \textit{load balancer}, di replika, dan di basis data semuanya ikut
-        terhitung.
-  \item Kolom efisiensi adalah \textit{throughput} dibagi jumlah replika
-        kali \textit{throughput} satu replika, sehingga 100\% berarti tiap
-        replika tambahan bekerja sepenuhnya.
+        terhitung. Nilai p50 adalah nilai tengahnya, yaitu setengah
+        permintaan selesai lebih cepat daripada angka itu. Nilai p95 adalah
+        lama permintaan ketika hanya 5\% permintaan yang lebih lambat,
+        sehingga kolom itu memperlihatkan pengalaman terburuk yang masih
+        sering terjadi.
+  \item Kolom efisiensi adalah hasil yang dicapai dibagi hasil ideal, yaitu
+        \textit{throughput} dibagi jumlah replika kali \textit{throughput}
+        satu replika. Nilai 100\% berarti tiap replika tambahan bekerja
+        penuh, dan 50\% berarti separuh kemampuannya terbuang.
 \end{enumerate}
 
 \begin{table}[!htb]
