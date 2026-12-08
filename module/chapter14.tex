@@ -538,6 +538,18 @@ pernah bermasalah.
 Cara itu disebut modulo. \textit{Consistent hashing} menghindarinya dengan
 menaruh tiap \textit{node} pada sejumlah titik di satu lingkaran hash, lalu tiap kunci
 menjadi milik titik pertama sesudah posisinya \cite{karger1997consistent}.
+
+Dua hal perlu disepakati sebelum lingkaran itu dibaca. Pertama, fungsi hash
+mengubah teks apa pun menjadi satu bilangan berukuran tetap. Teks yang sama
+selalu memberi bilangan yang sama, dan teks yang berbeda sedikit memberi
+bilangan yang jauh berbeda, sehingga kunci tidak menumpuk di satu tempat.
+Fungsi yang dipakai di sini Secure Hash Algorithm 256 bit (SHA-256), dan dari
+32 byte keluarannya hanya delapan byte pertama yang diambil, yaitu satu
+bilangan 64 bit. Kedua, lingkarannya bukan gambar mesin, melainkan seluruh
+bilangan yang mungkin keluar dari fungsi itu: 0 di puncak, membesar searah
+jarum jam sampai $2^{64}-1$, lalu bertemu 0 lagi. Posisi dinyatakan sebagai
+persen putaran, sehingga 0 persen dan 100 persen adalah titik yang sama.
+
 Gambar \ref{fig:lingkaran14} memperlihatkan akibatnya: \textit{node} baru hanya
 mengambil kunci di busur sebelum titiknya, sedangkan kunci lain tidak
 bergerak.
@@ -592,10 +604,16 @@ menempati 39,4\%, 70,4\%, 83,4\%, dan 90,1\%. Urutannya ditentukan hash nama
 \textit{node}, bukan nomornya, sehingga node-3 berada sebelum node-2.
 Langkahnya begini:
 \begin{enumerate}
-  \item Kunci \texttt{pelanggan-000002} menghasilkan posisi 66,0\%.
-        Pemiliknya titik pertama searah putaran sesudahnya, yaitu node-1 di
-        70,4\%.
-  \item \textit{Node} kelima ditambahkan. Titiknya jatuh di 85,5\%, yaitu di
+  \item Kunci \texttt{pelanggan-000002} di-SHA-256, dan delapan byte pertama
+        ringkasannya \texttt{a8ef445ca29087f1}. Dibaca sebagai bilangan 64
+        bit, nilainya 12.173.023.482.460.801.009, dan dibagi $2^{64}$
+        hasilnya 66,0\%. Kunci tetangganya, \texttt{pelanggan-000001},
+        menghasilkan \texttt{65a8013bb31baee8} atau 39,7\%, sehingga dua
+        nomor berurutan berakhir berjauhan. Tidak ada rumus pendek dari nama
+        kunci ke persennya, hanya hitungan ini, dan hitungan ini memberi
+        hasil yang sama pada tiap komputer. Pemilik kunci di 66,0\% adalah
+        titik pertama searah putaran sesudahnya, yaitu node-1 di 70,4\%.
+  \item \textit{Node} kelima ditambahkan. Titiknya menempati 85,5\%, yaitu di
         antara node-3 di 83,4\% dan node-2 di 90,1\%. Kunci
         \texttt{pelanggan-000002} tidak bergerak, karena titik pertama
         sesudah 66,0\% tetap node-1.
@@ -603,7 +621,7 @@ Langkahnya begini:
         semuanya berpindah dari node-2 ke node-4. Contohnya
         \texttt{pelanggan-000041} di 85,4\%.
   \item Lebar busur itu 2,2\% dari lingkaran, dan 2.069 dari 100.000 kunci
-        jatuh di sana. Itulah asal angka 2,1\% pada baris
+        berada di sana. Itulah asal angka 2,1\% pada baris
         \textit{consistent hashing} satu titik di Tabel \ref{tab:partisi14}.
 \end{enumerate}
 
@@ -643,7 +661,7 @@ Dua contoh dari tabel itu:
 
 Baris tengah memuat kejanggalan. Satu titik per \textit{node} hanya memindahkan 2,1\%
 kunci, jauh di bawah ideal, dan angka sekecil itu justru tanda buruk. Titik
-tunggal \textit{node} baru kebetulan jatuh di busur yang sempit, sehingga \textit{node} itu
+tunggal \textit{node} baru kebetulan menempati busur yang sempit, sehingga \textit{node} itu
 hampir tidak membawa kunci apa pun, sedangkan satu \textit{node} lama tetap memegang
 49,2\% kunci. Banyak titik per \textit{node} meratakan panjang busur, dan karena
 itulah \textit{virtual node} dipakai.

@@ -257,24 +257,19 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Arti Keempat Kolomnya}}
-  \vspace{6pt}
-  {\small Tiap baris mengirim \textit{load} yang sama, 32 \textit{worker},
-  lalu diukur lima detik sesudah satu detik \textit{warmup} dibuang.}
-  \vspace{6pt}
+  \vspace{10pt}
   {\small
   \begin{itemize}
-    \itemsep=4pt
+    \itemsep=6pt
     \item \textbf{Per detik}: jumlah pasangan permintaan dan
-          \textit{response} yang selesai ditangani dalam satu detik,
-          dihitung di alat ukur untuk seluruh sistem, bukan per replika.
+          \textit{response} yang selesai ditangani dalam satu detik, untuk
+          seluruh sistem, bukan per replika.
     \item \textbf{p50 ms}: lama satu pasangan permintaan dan
-          \textit{response} dalam milidetik (ms), dihitung di alat ukur sejak
-          permintaan dikirim sampai \textit{response}-nya selesai dibaca,
-          lalu diambil nilai tengahnya. Setengah permintaan lebih cepat
-          daripada angka itu.
-    \item \textbf{p95 ms}: lama permintaan ketika hanya 5\% permintaan yang
-          lebih lambat. Kolom ini memperlihatkan pengalaman terburuk yang
-          masih sering terjadi, bukan kejadian langka.
+          \textit{response} dalam milidetik (ms), dihitung sejak permintaan
+          dikirim sampai \textit{response}-nya selesai dibaca, lalu diambil
+          nilai tengahnya.
+    \item \textbf{p95 ms}: lama permintaan ketika hanya 5\% yang lebih
+          lambat, yaitu pengalaman terburuk yang masih sering terjadi.
     \item \textbf{Efisiensi}: hasil yang dicapai dibagi hasil ideal, yaitu
           jumlah replika kali hasil satu replika. Nilai 100\% berarti tiap
           replika tambahan bekerja penuh.
@@ -282,15 +277,15 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Satu sampai Delapan Replika, Diukur}}
-  \vspace{4pt}
-  {\small \textit{Load} yang sama dikirim ke satu, dua, empat, lalu delapan
-  replika, dengan basis data berkapasitas 200 \textit{query} per detik.}
-  \vspace{4pt}
-  \centering
-  {\footnotesize
+  \vspace{2pt}
+  {\small \textit{Load} yang sama, 32 \textit{worker}, dikirim ke satu, dua,
+  empat, lalu delapan replika. Tiap baris diukur lima detik, sesudah satu
+  detik \textit{warmup} dibuang.\par}
+  \vspace{6pt}
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
     \hline
-    \textbf{Replika} & \textbf{Per detik} & \textbf{p50 ms} & \textbf{p95 ms} & \textbf{Efisiensi} \\
+    \textbf{Replika, 4 koneksi} & \textbf{Per detik} & \textbf{p50 ms} & \textbf{p95 ms} & \textbf{Efisiensi} \\
     \hline
     1 & 106,8 & 286,1 & 547,5 & 100\% \\
     \hline
@@ -300,7 +295,7 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     8 & 198,0 & 161,4 & 168,9 & 23\% \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Dari empat ke delapan replika, \textit{throughput} tidak bergerak:
@@ -331,13 +326,11 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}{{\Large Bottleneck yang Pindah}}
   \vspace{2pt}
-  {\small Pengukuran yang sama diulang dengan kapasitas basis data
-  dinaikkan empat kali lipat, dari 4 koneksi menjadi 16. Arti kolomnya sama
-  seperti tabel sebelumnya, dan efisiensinya dibandingkan dengan baris satu
-  replika pengukuran ini sendiri, yaitu 105,0 per detik.}
-  \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\small Pengukuran yang sama dengan kapasitas basis data empat kali
+  lipat. Arti kolomnya sama, dan efisiensinya dibandingkan dengan baris satu
+  replika tabel ini sendiri, 105,0 per detik.\par}
+  \vspace{6pt}
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
     \textbf{Replika, 16 koneksi} & \textbf{Per detik} & \textbf{p50 ms} & \textbf{Efisiensi} \\
@@ -350,15 +343,14 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     8 & 347,8 & 87,4 & 41\% \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Batas basis data naik menjadi 800 \textit{query} per detik, tetapi
-  delapan replika hanya bekerja 41\%. Dua sebabnya: 4,9 GHz pada laptop Intel
-  Core i9-11900H berlaku ketika satu \textit{core} bekerja, dan batas daya
-  serta suhu tidak mengizinkannya untuk seluruh \textit{core} sekaligus. Lalu
-  \textit{load balancer}, \textit{mock database}, dan alat ukur memakai
-  \textit{core} yang sama. \textit{Bottleneck} tidak hilang, hanya pindah.}
+  delapan replika hanya bekerja 41\%. Angka 4,9 GHz pada laptop Intel Core
+  i9-11900H berlaku ketika satu \textit{core} bekerja, dan \textit{load
+  balancer}, \textit{mock database}, serta alat ukur memakai \textit{core}
+  yang sama. \textit{Bottleneck} tidak hilang, hanya pindah.}
 \end{frame}
 
 \section{Modular Monolith dan Microservices}
@@ -428,11 +420,12 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}{{\Large Sepuluh Panggilan Harga, Diukur}}
   \vspace{2pt}
-  {\small Sepuluh kali menanyakan harga, dengan tiga cara memanggil yang
-  berbeda, pada mesin yang sama.}
+  {\small Satu halaman pesanan menanyakan harga sepuluh kali, dengan tiga cara
+  memanggil, 1.000 halaman tiap cara. p50 dan p95 adalah lama satu halaman
+  dalam milidetik, jadi sepuluh panggilan sekaligus. Kolom kali lipat
+  membandingkan p50 tiap baris dengan p50 baris pertama.\par}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
     \textbf{Cara} & \textbf{p50 ms} & \textbf{p95 ms} & \textbf{Kali lipat} \\
@@ -443,12 +436,13 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     HTTP, sambungan baru tiap kali & 3,1831 & 3,8629 & 2.701 \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Seluruhnya di 127.0.0.1, jaringan terbaik yang mungkin. Kolom kali
   lipat berubah jauh antarpengukuran karena penyebutnya amat kecil. Yang tetap
-  adalah ordenya: ribuan kali.}
+  adalah ordenya: ribuan kali. Dibagi sepuluh, satu panggilan HTTP memakan
+  0,144 milidetik lawan 0,00012 milidetik untuk satu panggilan fungsi.}
 \end{frame}
 
 \begin{frame}{{\Large Mengapa Tetap Dipecah}}
@@ -471,88 +465,6 @@ def baca_kesukaan(nomor_pengguna):
   modul itu dibanding seluruh aplikasi dalam rentang waktu yang sama; dan
   selisih kebutuhan mesin, misalnya memori besar atau sambungan yang terbuka
   lama seperti pada Bab 13.}
-\end{frame}
-
-\section{Service Boundary dan Trade-off}
-
-\begin{frame}{\hfill}
-  \centering
-  \Huge{\textbf{Service Boundary\\dan Trade-off}}
-\end{frame}
-
-\begin{frame}{{\Large Service Boundary dan Bounded Context}}
-  \vspace{10pt}
-  \begin{itemize}
-    \itemsep=8pt
-    \item \textbf{\textit{Service boundary}} adalah garis yang menentukan data dan
-          keputusan mana yang dimiliki satu layanan.
-    \item \textbf{\textit{Bounded context}} berarti batas itu mengikuti batas
-          makna: satu kata yang sama boleh berarti berbeda di dua layanan,
-          asal masing-masing jelas.
-  \end{itemize}
-  \vspace{8pt}
-  Dua contoh:
-  \begin{enumerate}
-    \itemsep=4pt
-    \item Kata buku di layanan katalog berarti judul yang dicari, sedangkan
-          di layanan pesanan berarti baris yang dibayar.
-    \item \textit{Display price}, yaitu harga yang tampil di katalog,
-          dimiliki layanan katalog, sedangkan harga saat dibeli dimiliki
-          layanan pesanan, dan keduanya memang tidak selalu sama.
-  \end{enumerate}
-\end{frame}
-
-\begin{frame}{{\Large Satu Istilah, Tiga Arti}}
-  \vspace{2pt}
-  {\small Kata buku dibaca tiga layanan, dan tiap layanan memaksudkan hal
-  yang berbeda beserta data yang dimilikinya sendiri.}
-  \vspace{4pt}
-  \centering
-  {\footnotesize
-  \begin{tabularx}{\textwidth}{lYY}
-    \hline
-    \textbf{Layanan} & \textbf{Arti "buku"} & \textbf{Data yang dimilikinya} \\
-    \hline
-    katalog & judul yang dicari dan dibaca & judul, sinopsis,
-      \textit{display price} \\
-    \hline
-    pesanan & baris pesanan yang dibayar & harga saat dibeli, jumlah, status \\
-    \hline
-    akun & riwayat milik seorang pengguna & daftar keinginan, ulasan \\
-    \hline
-  \end{tabularx}}
-
-  \vspace{6pt}
-  {\small \textit{Service boundary} mengikuti batas makna, yang disebut \textit{bounded
-  context}, bukan batas tabel. Sistem juga cenderung meniru jalur komunikasi
-  tim yang membuatnya.}
-\end{frame}
-
-\begin{frame}{{\Large Pilihan Menurut CAP dan PACELC}}
-  \vspace{2pt}
-  {\small Empat keadaan yang memaksa memilih, dua ketika jaringannya
-  terputus dan dua ketika normal, beserta akibatnya bagi pengguna.}
-  \vspace{4pt}
-  \centering
-  {\footnotesize
-  \begin{tabularx}{\textwidth}{llY}
-    \hline
-    \textbf{Keadaan jaringan} & \textbf{Yang dipilih} & \textbf{Akibat bagi pengguna} \\
-    \hline
-    terputus & konsistensi & tulisan ditolak atau ditunda sampai pulih \\
-    \hline
-    terputus & ketersediaan & tulisan diterima, \textit{conflict} diselesaikan kemudian \\
-    \hline
-    normal & \textit{latency} & dibaca dari replika terdekat, mungkin \textit{stale} \\
-    \hline
-    normal & konsistensi & dibaca dari \textit{primary}, lebih lambat \\
-    \hline
-  \end{tabularx}}
-
-  \vspace{6pt}
-  {\small CAP (Consistency, Availability, Partition tolerance) untuk dua baris
-  pertama, Partition, Availability, Consistency, Else, Latency, Consistency (PACELC) untuk dua baris terakhir. Stok saat pembayaran memilih
-  konsistensi, katalog memilih ketersediaan.}
 \end{frame}
 
 \section{Partisi dan Rencana Kapasitas}
@@ -588,65 +500,121 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Lingkaran Hash}}
-  \vspace{12pt}
-  {\small Seluruh kunci dipetakan ke satu lingkaran, dan tiap \textit{node}
-  memegang busur di depannya.\par}
-  \vspace{4pt}
+  \vspace{6pt}
+  {\small Lingkarannya bukan gambar mesin, melainkan seluruh bilangan yang
+  mungkin keluar dari fungsi hash: 0 di puncak, membesar searah jarum jam
+  sampai $2^{64}-1$, lalu bertemu 0 lagi. Posisinya dinyatakan sebagai persen
+  putaran, sehingga 0\% dan 100\% titik yang sama.\par}
+  \vspace{2pt}
   \centering
   \begin{tikzpicture}[
     font=\scriptsize,
     titik/.style={circle, draw, minimum size=0.55cm, inner sep=0pt, font=\scriptsize\bfseries},
     panah/.style={-{Stealth[length=2mm]}, thick}
   ]
-    \draw[thick, gray] (0,0) circle (1.7cm);
-    \draw[line width=3pt, orange!60] (100:1.7cm) arc (100:155:1.7cm);
-    \node[titik, fill=blue!8] at (20:1.7cm) {A};
-    \node[titik, fill=blue!8] at (100:1.7cm) {B};
-    \node[titik, fill=blue!8] at (210:1.7cm) {C};
-    \node[titik, fill=blue!8] at (300:1.7cm) {D};
-    \node[titik, fill=orange!12] at (155:1.7cm) {E};
-    \foreach \sudut in {40, 70, 125, 140, 180, 240, 270, 330, 355} {
-      \fill[gray] (\sudut:1.7cm) circle (1.3pt);
-    }
-    \node[font=\tiny, align=left, anchor=west] at (2.4,0.6) {titik abu-abu: kunci};
-    \node[font=\tiny, align=left, anchor=west] at (2.4,0.1) {kunci milik titik pertama};
-    \node[font=\tiny, align=left, anchor=west] at (2.4,-0.25) {searah putaran sesudahnya};
-    \node[font=\tiny, align=left, anchor=west, orange!80!black] at (2.4,-0.75) {busur jingga: diambil node E};
+    \begin{scope}[shift={(-0.6,0)}]
+      \draw[thick, gray] (0,0) circle (1.5cm);
+      \draw[line width=3pt, orange!60] (100:1.5cm) arc (100:155:1.5cm);
+      \node[titik, fill=blue!8] at (20:1.5cm) {A};
+      \node[titik, fill=blue!8] at (100:1.5cm) {B};
+      \node[titik, fill=blue!8] at (210:1.5cm) {C};
+      \node[titik, fill=blue!8] at (300:1.5cm) {D};
+      \node[titik, fill=orange!12] at (155:1.5cm) {E};
+      \foreach \sudut in {40, 70, 125, 140, 180, 240, 270, 330, 355} {
+        \fill[gray] (\sudut:1.5cm) circle (1.3pt);
+      }
+      \node[font=\tiny, gray] at (90:1.95cm) {0\%};
+      \node[font=\tiny, gray] at (0:1.95cm) {25\%};
+      \node[font=\tiny, gray] at (270:1.95cm) {50\%};
+      \node[font=\tiny, gray] at (180:1.95cm) {75\%};
+      \draw[panah, gray] (65:1.95cm) arc (65:35:1.95cm);
+    \end{scope}
+    \node[font=\tiny, align=left, anchor=west] at (1.9,0.6) {titik abu-abu: kunci};
+    \node[font=\tiny, align=left, anchor=west] at (1.9,0.1) {huruf: titik milik node};
+    \node[font=\tiny, align=left, anchor=west] at (1.9,-0.3) {kunci menjadi milik titik};
+    \node[font=\tiny, align=left, anchor=west] at (1.9,-0.62) {node pertama sesudahnya};
+    \node[font=\tiny, align=left, anchor=west, orange!80!black] at (1.9,-1.1) {busur jingga: diambil node E};
   \end{tikzpicture}
+\end{frame}
 
+\begin{frame}{{\Large Fungsi Hash dan SHA-256}}
+  \vspace{8pt}
+  {\small
+  \begin{itemize}
+    \itemsep=6pt
+    \item \textbf{Fungsi hash} mengubah teks apa pun menjadi satu bilangan
+          berukuran tetap. Teks yang sama selalu memberi bilangan yang sama,
+          teks yang berbeda sedikit memberi bilangan yang jauh berbeda.
+    \item \textbf{SHA-256}, Secure Hash Algorithm 256 bit, adalah salah satu
+          fungsi hash itu. Keluarannya 32 byte, dan di sini cukup delapan
+          byte pertamanya, satu bilangan 64 bit.
+  \end{itemize}
+  \vspace{6pt}
+  Dua contoh:
+  \begin{enumerate}
+    \itemsep=3pt
+    \item \texttt{pelanggan-000001} menempati 39,7\% putaran,
+          \texttt{pelanggan-000002} di 66,0\%. Nomornya berurutan, posisinya
+          berjauhan.
+    \item \texttt{hash()} bawaan Python tidak dipakai, karena nilainya diacak
+          ulang tiap proses dinyalakan, sehingga pemilik satu kunci berubah
+          tiap \textit{restart}.
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{{\Large Dari Nama Kunci ke Posisi di Lingkaran}}
   \vspace{4pt}
-  {\small Modulo seperti loket uang kuliah yang dibagi menurut sisa bagi nomor
-  induk: membuka loket kelima memindahkan hampir semua mahasiswa.
-  \textit{Consistent hashing} hanya memindahkan kunci di busur
-  \textit{node} baru.}
+  {\small Empat langkah yang sama untuk dua kunci, dihitung
+  \texttt{partisi.py}.\par}
+  \vspace{6pt}
+  {\centering\scriptsize
+  \begin{tabularx}{\textwidth}{Xrr}
+    \hline
+    \textbf{Langkah} & \textbf{\texttt{pelanggan-000001}} & \textbf{\texttt{pelanggan-000002}} \\
+    \hline
+    SHA-256, diambil delapan byte pertama & \texttt{65a8013bb31baee8} & \texttt{a8ef445ca29087f1} \\
+    \hline
+    dibaca sebagai bilangan 64 bit & 7.325.106.149.837.745.896 & 12.173.023.482.460.801.009 \\
+    \hline
+    dibagi $2^{64}$ = 18.446.744.073.709.551.616 & 0,3971 & 0,6599 \\
+    \hline
+    dikali 100, posisinya di lingkaran & 39,7\% & 66,0\% \\
+    \hline
+  \end{tabularx}\par}
+
+  \vspace{6pt}
+  {\small Langkah pertama itulah yang membuat hasilnya tidak dapat ditebak:
+  SHA-256 mengaduk seluruh byte teksnya berulang kali, sehingga nomor 1 dan
+  nomor 2 berakhir berjauhan. Tidak ada rumus pendek dari nama kunci ke
+  persennya, hanya hitungan ini, dan hitungan ini memberi hasil yang sama
+  pada tiap komputer.}
 \end{frame}
 
 \begin{frame}{{\Large Satu Kunci, Ditelusuri sampai Selesai}}
   \vspace{4pt}
-  {\small Posisi dihitung \texttt{partisi.py} dengan SHA-256, lalu dinyatakan
-  sebagai persen putaran lingkaran, yaitu nilai hash dibagi $2^{64}$. Empat
-  \textit{node} dengan satu titik menempati 39,4\%, 70,4\%, 83,4\%, dan
-  90,1\%. Urutannya ditentukan hash nama \textit{node}, jadi node-3 ada
-  sebelum node-2.}
+  {\small Posisi titik \textit{node} dihitung dengan cara yang sama, dari
+  hash nama \textit{node}-nya. Empat \textit{node} satu titik menempati
+  39,4\%, 70,4\%, 83,4\%, dan 90,1\%, berurut menurut hash namanya, bukan
+  nomornya.\par}
   \vspace{4pt}
+  {\small
   \begin{enumerate}
     \itemsep=3pt
-    \item Kunci \texttt{pelanggan-000002} jatuh di 66,0\%. Pemiliknya titik
-          pertama searah putaran sesudahnya, yaitu node-1 di 70,4\%.
-    \item Node-4 ditambahkan, titiknya jatuh di 85,5\%, di antara node-3 dan
+    \item Kunci \texttt{pelanggan-000002} di 66,0\% menjadi milik titik
+          pertama sesudahnya, yaitu node-1 di 70,4\%.
+    \item Node-4 ditambahkan, titiknya di 85,5\%, di antara node-3 dan
           node-2. Kunci di 66,0\% tidak bergerak.
     \item Yang pindah hanya kunci di busur 83,4\% sampai 85,5\%, seluruhnya
           dari node-2 ke node-4, misalnya \texttt{pelanggan-000041} di
           85,4\%.
-    \item Busur itu 2,2\% lingkaran, dan 2.069 dari 100.000 kunci jatuh di
-          sana. Itulah asal angka 2,1\% di tabel berikutnya.
-  \end{enumerate}
+    \item Busur itu 2,2\% lingkaran, dan 2.069 dari 100.000 kunci berada
+          di sana. Itulah asal angka 2,1\% di tabel berikutnya.
+  \end{enumerate}}
 \end{frame}
 
 \begin{frame}{{\Large Empat Node Menjadi Lima, Dihitung}}
   \vspace{6pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
     \textbf{Cara} & \textbf{Kunci pindah} & \textbf{Terberat, kunci} & \textbf{Terberat, permintaan} \\
@@ -657,7 +625,7 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     \textit{consistent hashing}, 100 titik & 20,2\% & 21,2\% & 26,9\% \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Satu titik per \textit{node} hanya memindahkan 2,1\%, dan itu tanda
@@ -682,8 +650,7 @@ def baca_kesukaan(nomor_pengguna):
 
 \begin{frame}{{\Large Rencana untuk Load 100 Kali Lipat}}
   \vspace{6pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Yllllll}
     \hline
     \textbf{Layanan} & \textbf{Target/s} & \textbf{Replika} & \textbf{Baca/s} & \textbf{Tulis/s} & \textbf{\textit{Node} data} & \textbf{Juta Rp} \\
@@ -696,7 +663,7 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     \textbf{Jumlah} & & \textbf{28} & & & \textbf{15} & \textbf{26,4} \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Pesanan butuh lima \textit{shard} karena 540 tulisan per detik
@@ -735,10 +702,9 @@ def baca_kesukaan(nomor_pengguna):
 \begin{frame}{{\Large Jarak Tidak Dapat Ditawar dengan Kode}}
   \vspace{2pt}
   {\small Waktu tempuh terbaik yang mungkin dari Jakarta ke empat wilayah
-  server, dihitung dari jaraknya, bukan diukur dari jaringan nyata.}
+  server, dihitung dari jaraknya, bukan diukur dari jaringan nyata.\par}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
     \textbf{Wilayah server} & \textbf{Jarak} & \textbf{RTT minimum} & \textbf{Tiga RTT} \\
@@ -751,7 +717,7 @@ def baca_kesukaan(nomor_pengguna):
     \hline
     Virginia, Amerika Serikat & 16.338 km & 163,4 ms & 490,1 ms \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Dihitung dari Jakarta dengan cahaya di serat optik sekitar 200.000
@@ -861,10 +827,9 @@ async function jaringanLebihDahulu(permintaan) {
   \vspace{2pt}
   {\small Halaman yang sama dibuka empat kali: dua kali dengan server
   hidup, dua kali sesudah servernya dimatikan, pada profil browser lama dan
-  profil baru.}
+  profil baru.\par}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylllll}
     \hline
     \textbf{Kunjungan} & \textbf{Server} & \textbf{Buku} & \textbf{Sumber} & \textbf{Tampil ms} & \textbf{Ke server} \\
@@ -877,7 +842,7 @@ async function jaringanLebihDahulu(permintaan) {
     \hline
     4, profil baru & \textit{down} & 0 & gagal & - & 0 \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small \textit{Service worker} hanya melindungi pengguna yang pernah datang.
@@ -916,10 +881,9 @@ async function jaringanLebihDahulu(permintaan) {
 \begin{frame}{{\Large Kapan WebAssembly Layak Dipakai}}
   \vspace{2pt}
   {\small Tiga keadaan yang layak dan tiga yang tidak, dibaca berpasangan
-  per baris.}
+  per baris.\par}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{YY}
     \hline
     \textbf{Layak} & \textbf{Tidak layak} \\
@@ -930,7 +894,7 @@ async function jaringanLebihDahulu(permintaan) {
     \hline
     pekerjaan yang sama di browser dan di server & halaman yang harus tampil secepat mungkin pada kunjungan pertama \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Wasm tidak menyentuh Document Object Model (DOM) secara langsung, dan
@@ -940,10 +904,9 @@ async function jaringanLebihDahulu(permintaan) {
 \begin{frame}{{\Large Tiga Cara Memanggil, Diukur}}
   \vspace{2pt}
   {\small Fungsi yang sama dipanggil tiga cara: prosesnya sudah hidup,
-  prosesnya dibangun lagi, dan lewat jaringan.}
+  prosesnya dibangun lagi, dan lewat jaringan.\par}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Ylll}
     \hline
     \textbf{Cara} & \textbf{p50 ms} & \textbf{p95 ms} & \textbf{Kali lipat} \\
@@ -954,7 +917,7 @@ async function jaringanLebihDahulu(permintaan) {
     \hline
     \textit{cold start}, dengan dependensi & 105,565 & 118,585 & 8.911 \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small Analoginya laboratorium yang dimatikan ketika kosong. Pekerjaan
@@ -1017,8 +980,7 @@ async function jaringanLebihDahulu(permintaan) {
 
 \begin{frame}{{\Large Empat Skenario Pertanyaan, Diukur}}
   \vspace{6pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Yllll}
     \hline
     \textbf{Skenario} & \textbf{Token pertama ms} & \textbf{Selesai ms} & \textbf{Token dibayar} & \textbf{\textit{Cache}} \\
@@ -1031,7 +993,7 @@ async function jaringanLebihDahulu(permintaan) {
     \hline
     \textit{streaming}, kalimat lain & 602,0 & 3.000,2 & 127 & MISS \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{6pt}
   {\small \textit{Streaming} menyembunyikan \textit{latency}, tidak
@@ -1041,8 +1003,7 @@ async function jaringanLebihDahulu(permintaan) {
 
 \begin{frame}{{\Large Lima Risiko Menurut OWASP}}
   \vspace{4pt}
-  \centering
-  {\footnotesize
+  {\centering\footnotesize
   \begin{tabularx}{\textwidth}{lY}
     \hline
     \textbf{Risiko} & \textbf{Cara meredam} \\
@@ -1057,7 +1018,7 @@ async function jaringanLebihDahulu(permintaan) {
     \hline
     LLM10 Unbounded Consumption & batasi token dan pasang \textit{rate limiting} \\
     \hline
-  \end{tabularx}}
+  \end{tabularx}\par}
 
   \vspace{4pt}
   {\small Daftar dari Open Worldwide Application Security Project (OWASP)

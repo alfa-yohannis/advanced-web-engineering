@@ -376,6 +376,7 @@ Video masuk ke playlist "Advanced Web Engineering (Rekayasa Web Lanjut)". Tautan
 | RFC | Request for Comments |
 | RPC | Remote Procedure Call |
 | RTT | Round-Trip Time |
+| SHA-256 | Secure Hash Algorithm 256 bit |
 | SLI / SLO | Service Level Indicator / Service Level Objective |
 | SPA | Single-Page Application |
 | SQL | Structured Query Language |
