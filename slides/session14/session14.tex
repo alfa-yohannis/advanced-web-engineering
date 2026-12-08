@@ -116,8 +116,7 @@
           \textit{bottleneck}, lalu menunjukkan pergeseran
           \textit{bottleneck}-nya dari angka.
     \item Merancang rencana kapasitas untuk \textit{load} 100 kali lipat yang
-          mencakup \textit{service boundary}, replikasi, partisi, dan
-          biaya.
+          mencakup replikasi, partisi, dan biaya.
     \item Membandingkan mode \textit{offline} Progressive Web App (PWA),
           \textit{cold start} \textit{serverless}, dan fitur berbantuan Large
           Language Model (LLM) berdasarkan hasil pengukuran.
@@ -475,13 +474,16 @@ def baca_kesukaan(nomor_pengguna):
 \end{frame}
 
 \begin{frame}{{\Large Partisi dan Consistent Hashing}}
-  \vspace{10pt}
+  \vspace{8pt}
+  {\small
   \begin{itemize}
-    \itemsep=6pt
+    \itemsep=5pt
     \item \textbf{Partisi}, disebut juga \textbf{\textit{shard}}, adalah
           sebagian baris satu tabel yang disimpan di \textit{node} sendiri,
           dengan \textit{primary} sendiri. Baris mana masuk ke mana
-          ditentukan satu kolom, yaitu kunci partisi.
+          ditentukan satu kolom, yaitu kunci partisi. Di demo ini kuncinya
+          nomor pelanggan toko buku, \texttt{pelanggan-000001} sampai
+          \texttt{pelanggan-100000}, satu untuk tiap pelanggan.
     \item \textbf{\textit{Consistent hashing}} adalah cara memilih
           \textit{node} yang membuat penambahan \textit{node} hanya
           memindahkan sebagian kecil data.
@@ -490,13 +492,13 @@ def baca_kesukaan(nomor_pengguna):
   Dua contoh:
   \begin{enumerate}
     \itemsep=3pt
-    \item Pesanan dibagi lima \textit{shard} menurut nomor pesanan, sehingga
-          lima \textit{node} menerima tulisan sekaligus. Katalog cukup satu
-          \textit{shard}, karena tulisannya hanya 48 per detik.
+    \item Pesanan dibagi lima \textit{shard} menurut nomor pesanan, jadi
+          lima \textit{node} menerima \textit{write} sekaligus. Katalog cukup satu
+          \textit{shard}.
     \item Dengan modulo, menambah satu \textit{node} memindahkan hampir
           seluruh kunci. Dengan \textit{consistent hashing}, hanya kunci di
           satu potongan lingkaran.
-  \end{enumerate}
+  \end{enumerate}}
 \end{frame}
 
 \begin{frame}{{\Large Lingkaran Hash}}
@@ -565,7 +567,8 @@ def baca_kesukaan(nomor_pengguna):
 \begin{frame}{{\Large Dari Nama Kunci ke Posisi di Lingkaran}}
   \vspace{4pt}
   {\small Empat langkah yang sama untuk dua kunci, dihitung
-  \texttt{partisi.py}.\par}
+  \texttt{partisi.py}. Persen itu dipakai untuk satu hal: menentukan
+  \textit{node} mana yang menyimpan kunci tersebut.\par}
   \vspace{6pt}
   {\centering\scriptsize
   \begin{tabularx}{\textwidth}{Xrr}
@@ -590,25 +593,53 @@ def baca_kesukaan(nomor_pengguna):
   pada tiap komputer.}
 \end{frame}
 
-\begin{frame}{{\Large Satu Kunci, Ditelusuri sampai Selesai}}
+\begin{frame}{{\Large Posisi Node dari Hash Namanya}}
   \vspace{4pt}
-  {\small Posisi titik \textit{node} dihitung dengan cara yang sama, dari
-  hash nama \textit{node}-nya. Empat \textit{node} satu titik menempati
-  39,4\%, 70,4\%, 83,4\%, dan 90,1\%, berurut menurut hash namanya, bukan
-  nomornya.\par}
+  {\small Yang di-hash bukan nomor \textit{node}-nya, melainkan nama
+  titiknya, \texttt{node-<nomor>-titik-<nomor titik>}. Langkahnya sama
+  persis dengan kunci pelanggan tadi.\par}
+  \vspace{6pt}
+  {\centering\scriptsize
+  \begin{tabularx}{\textwidth}{Xll}
+    \hline
+    \textbf{Teks yang di-hash} & \textbf{Delapan byte pertama} & \textbf{Posisi} \\
+    \hline
+    \texttt{node-0-titik-0} & \texttt{64fb664ff5ca1c44} & 39,4\% \\
+    \hline
+    \texttt{node-1-titik-0} & \texttt{b41c900eb6753cd4} & 70,4\% \\
+    \hline
+    \texttt{node-3-titik-0} & \texttt{d56fd66f32b790e4} & 83,4\% \\
+    \hline
+    \texttt{node-4-titik-0} & \texttt{daf876c84740edf9} & 85,5\% \\
+    \hline
+    \texttt{node-2-titik-0} & \texttt{e6b80314cd5bb574} & 90,1\% \\
+    \hline
+  \end{tabularx}\par}
+
+  \vspace{6pt}
+  {\small Tabelnya diurutkan menurut posisi, bukan menurut nomor
+  \textit{node}, sehingga node-3 muncul sebelum node-2. Posisi tiap titik
+  hanya bergantung pada namanya, jadi menambah node-4 tidak menggeser titik
+  \textit{node} lama sedikit pun.}
+\end{frame}
+
+\begin{frame}{{\Large Dari Persen ke Node Penyimpannya}}
+  \vspace{4pt}
+  {\small Aturannya satu: kunci menjadi milik titik \textit{node} berikutnya
+  searah putaran.\par}
   \vspace{4pt}
   {\small
   \begin{enumerate}
     \itemsep=3pt
-    \item Kunci \texttt{pelanggan-000002} di 66,0\% menjadi milik titik
-          pertama sesudahnya, yaitu node-1 di 70,4\%.
-    \item Node-4 ditambahkan, titiknya di 85,5\%, di antara node-3 dan
-          node-2. Kunci di 66,0\% tidak bergerak.
-    \item Yang pindah hanya kunci di busur 83,4\% sampai 85,5\%, seluruhnya
-          dari node-2 ke node-4, misalnya \texttt{pelanggan-000041} di
-          85,4\%.
-    \item Busur itu 2,2\% lingkaran, dan 2.069 dari 100.000 kunci berada
-          di sana. Itulah asal angka 2,1\% di tabel berikutnya.
+    \item Keempat \textit{node} menempati 39,4\%, 70,4\%, 83,4\%, dan
+          90,1\%. Kunci di 66,0\% melewati node-0 di 39,4\% karena titik itu
+          di belakangnya, lalu berhenti di node-1 di 70,4\%.
+    \item Artinya tiap \textit{node} memiliki busur dari titik sebelumnya
+          sampai titiknya sendiri: node-1 memiliki 39,4\% sampai 70,4\%.
+    \item Node-4 ditambahkan di 85,5\%, memotong busur node-2. Kunci di
+          66,0\% tidak bergerak.
+    \item Yang pindah hanya 2.069 dari 100.000 kunci, yaitu yang berada di
+          83,4\% sampai 85,5\%, dan itulah 2,1\% di tabel berikutnya.
   \end{enumerate}}
 \end{frame}
 
@@ -633,27 +664,105 @@ def baca_kesukaan(nomor_pengguna):
   membawa sekitar 8,3\% permintaan, berapa pun cara baginya.}
 \end{frame}
 
+\begin{frame}{{\Large Angka Masukan Rencana Kapasitas}}
+  \vspace{4pt}
+  {\small \textit{Load} puncak/s berarti permintaan yang datang pada saat
+  tersibuk hari ini, bukan kemampuan sistem melayaninya. Angkanya dicatat
+  dari produksi di \texttt{rencana.json}.\par}
+  \vspace{6pt}
+  {\centering\footnotesize
+  \begin{tabularx}{\textwidth}{Yllll}
+    \hline
+    \textbf{Layanan} & \textbf{\textit{Load} puncak/s} & \textbf{\textit{Write}} & \textbf{\textit{Query}/permintaan} & \textbf{\textit{Hit ratio cache}} \\
+    \hline
+    katalog & 12 & 2\% & 2 & 90\% \\
+    \hline
+    pesanan & 3 & 60\% & 3 & 0\% \\
+    \hline
+    akun & 2 & 10\% & 1 & 50\% \\
+    \hline
+  \end{tabularx}\par}
+
+  \vspace{6pt}
+  {\small \textit{Write} 2\% berarti dua dari seratus permintaan mengubah data.
+  \textit{Hit ratio cache} 90\% berarti sembilan dari sepuluh
+  \textit{query read} dijawab \textit{cache} dan tidak sampai ke basis
+  data.
+
+  \vspace{4pt}
+  Kemampuan sistemnya angka yang lain, dari pengukuran tadi: 106,8 permintaan
+  per detik tiap replika dan 198,2 \textit{query} per detik tiap
+  \textit{node}. Yang dipakai merencana hanya 60\%, yaitu 64,1 dan 118,9.}
+\end{frame}
+
 \begin{frame}[fragile]{{\Large Inti Rencana Kapasitas}}
   \vspace{2pt}
 \begin{lstlisting}[style=PythonStyle]
   replika = math.ceil(target_rps / budget_replika_rps)
-  shard = max(1, math.ceil(tulis_qps / budget_node_qps))
-  replika_baca_per_shard = math.ceil(baca_qps / shard / budget_node_qps)
-  node_basis_data = shard * (1 + replika_baca_per_shard)
+  shard = max(1, math.ceil(write_qps / budget_node_qps))
+  read_replica_per_shard = math.ceil(read_qps / shard / budget_node_qps)
+  node_basis_data = shard * (1 + read_replica_per_shard)
 \end{lstlisting}
   \vspace{4pt}
-  {\small Tiap \textit{budget} hanya 60\% dari kapasitas terukur, yaitu 106,8
-  permintaan per detik per replika dan 198,2 \textit{query} per detik per
-  \textit{node}. Replika baca menolong pembacaan, sedangkan tulisan yang
-  melebihi satu \textit{node} harus dipartisi.}
+  {\small \textit{Read replica} menolong \textit{query read}, sedangkan
+  \textit{write} yang melebihi satu \textit{node} harus dipartisi menjadi
+  \textit{shard}.
+
+  \vspace{4pt}
+  Mengapa \textit{budget}-nya hanya 60\% dari kapasitas terukur. Pertama,
+  antrean memanjang cepat ketika utilisasi mendekati penuh, sehingga p95
+  meledak sebelum kapasitasnya benar-benar habis, seperti terlihat pada tabel
+  pertama pertemuan ini. Kedua, satu \textit{node} tetap boleh mati: tiga
+  \textit{node} pada 60\% menjadi dua \textit{node} pada 90\% ketika satu
+  mati, masih terlayani, sedangkan tiga \textit{node} pada 100\% langsung
+  kewalahan.}
+\end{frame}
+
+\begin{frame}{{\Large Katalog, Dihitung Penuh}}
+  \vspace{4pt}
+  {\small Sembilan langkah dari \textit{load} puncak sampai biaya, memakai
+  angka masukan tadi.\par}
+  \vspace{4pt}
+  {\centering\scriptsize
+  \begin{tabularx}{\textwidth}{Xll}
+    \hline
+    \textbf{Kolom} & \textbf{Hitungannya} & \textbf{Hasil} \\
+    \hline
+    Target/s & 12 $\times$ 100 & 1.200 \\
+    \hline
+    \textit{Query}/s & 1.200 $\times$ 2 & 2.400 \\
+    \hline
+    \textit{Read}/s & 2.400 $\times$ 98\% $\times$ 10\% & 235,2 \\
+    \hline
+    \textit{Write}/s & 2.400 $\times$ 2\% & 48,0 \\
+    \hline
+    Replika & 1.200 / 64,1, dibulatkan ke atas & 19 \\
+    \hline
+    \textit{Shard} & 48,0 / 118,9, paling sedikit 1 & 1 \\
+    \hline
+    \textit{Read replica} tiap \textit{shard} & 235,2 / 118,9, dibulatkan ke atas & 2 \\
+    \hline
+    \textit{Node} data & 1 $\times$ (1 primary + 2 \textit{read replica}) & 3 \\
+    \hline
+    Juta Rp & 19 $\times$ Rp 0,3 juta + 3 $\times$ Rp 1,2 juta & 9,3 \\
+    \hline
+  \end{tabularx}\par}
+
+  \vspace{4pt}
+  {\small Baris terakhir adalah sewa bulanannya: 19 replika seharga Rp 300.000
+  ditambah 3 \textit{node} basis data seharga Rp 1,2 juta. \textit{Node} basis
+  data empat kali lebih mahal karena menyimpan data dan cadangannya. Kedua
+  harga itu asumsi contoh di \texttt{rencana.json}.}
 \end{frame}
 
 \begin{frame}{{\Large Rencana untuk Load 100 Kali Lipat}}
-  \vspace{6pt}
+  \vspace{4pt}
+  {\small Hitungan yang sama untuk ketiga layanan.\par}
+  \vspace{4pt}
   {\centering\footnotesize
   \begin{tabularx}{\textwidth}{Yllllll}
     \hline
-    \textbf{Layanan} & \textbf{Target/s} & \textbf{Replika} & \textbf{Baca/s} & \textbf{Tulis/s} & \textbf{\textit{Node} data} & \textbf{Juta Rp} \\
+    \textbf{Layanan} & \textbf{Target/s} & \textbf{Replika} & \textbf{\textit{Read}/s} & \textbf{\textit{Write}/s} & \textbf{\textit{Node} data} & \textbf{Juta Rp} \\
     \hline
     katalog & 1.200 & 19 & 235,2 & 48,0 & 3 & 9,3 \\
     \hline
@@ -666,7 +775,7 @@ def baca_kesukaan(nomor_pengguna):
   \end{tabularx}\par}
 
   \vspace{6pt}
-  {\small Pesanan butuh lima \textit{shard} karena 540 tulisan per detik
+  {\small Pesanan butuh lima \textit{shard} karena 540 \textit{write} per detik
   melebihi 118,9. Tanpa \textit{cache}, katalog butuh 21 \textit{node} dan
   biayanya naik ke Rp 48,0 juta. Biaya per \textit{node} hanya asumsi
   contoh.}

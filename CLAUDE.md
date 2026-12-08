@@ -42,7 +42,8 @@ sebagai satu suara.
   `\textit{vertical scaling}`, `\textit{horizontal scaling}`,
   `\textit{scaling}`, `\textit{load}`, `\textit{load balancer}`,
   `\textit{mock database}`, `\textit{service boundary}`,
-  `\textit{display price}`,
+  `\textit{display price}`, `\textit{read}`, `\textit{write}`,
+  `\textit{query read}`, `\textit{query write}`, `\textit{read replica}`,
   bukan kolam,
   pemutus sirkuit, pengulangan, balapan, sumber kebenaran, pemanggilan,
   kunci-nilai, dimampatkan, papan pemantauan, jaringan pertemanan,
@@ -61,7 +62,8 @@ sebagai satu suara.
   menghalangi pekerjaan lain, ditegakkan, alamat dalam arti
   \textit{endpoint}, skalabilitas, penskalaan vertikal, penskalaan
   horizontal, penskalaan, beban, penyeimbang beban, basis data tiruan,
-  batas layanan, harga tayang,
+  batas layanan, harga tayang, pembacaan dan bacaan dan tulisan dan
+  penulisan dalam arti operasi basis data, replika baca,
   batasan
   dalam arti \textit{constraint} basis data, atau rentang dalam arti
   \textit{range} pada query dan penyimpanan. Judul slide dan

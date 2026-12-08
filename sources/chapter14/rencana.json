@@ -12,21 +12,21 @@
     {
       "nama": "katalog",
       "load_puncak_rps": 12,
-      "rasio_tulis": 0.02,
+      "rasio_write": 0.02,
       "query_per_permintaan": 2,
       "hit_ratio_cache": 0.9
     },
     {
       "nama": "pesanan",
       "load_puncak_rps": 3,
-      "rasio_tulis": 0.6,
+      "rasio_write": 0.6,
       "query_per_permintaan": 3,
       "hit_ratio_cache": 0.0
     },
     {
       "nama": "akun",
       "load_puncak_rps": 2,
-      "rasio_tulis": 0.1,
+      "rasio_write": 0.1,
       "query_per_permintaan": 1,
       "hit_ratio_cache": 0.5
     }

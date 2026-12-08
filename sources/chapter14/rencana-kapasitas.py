@@ -4,9 +4,9 @@ Rencananya dihitung per layanan, karena tiap layanan tumbuh dan dibatasi oleh
 hal yang berbeda. Untuk tiap layanan dihitung empat hal:
 
     replika      berapa replika aplikasi yang dibutuhkan load sasaran
-    replikasi    berapa replika baca basis data untuk query baca yang lolos cache
-    partisi      berapa shard yang dibutuhkan query tulis, yang tidak dapat
-                 dibagi ke replika baca
+    replikasi    berapa read replica basis data untuk query baca yang lolos cache
+    partisi      berapa shard yang dibutuhkan query write, yang tidak dapat
+                 dibagi ke read replica
     biaya        biaya bulanan dari jumlah replika dan node basis data
 
 Setiap komponen hanya boleh dipakai sampai utilisasi_maksimum dari
@@ -40,9 +40,9 @@ def baca_rencana(jalur_file):
 def hitung_layanan(layanan, rencana):
   """Menghitung kebutuhan satu layanan pada load sasaran.
 
-  Query baca yang lolos cache dibagi ke replika baca. Query tulis tidak dapat
-  dibagi seperti itu, karena tiap tulisan harus masuk ke satu primary. Bila
-  tulisannya melebihi budget satu node, datanya harus dipartisi menjadi
+  Query read yang lolos cache dibagi ke read replica. Query tulis tidak dapat
+  dibagi seperti itu, karena tiap write harus masuk ke satu primary. Bila
+  write-nya melebihi budget satu node, datanya harus dipartisi menjadi
   beberapa shard, masing-masing dengan primary sendiri.
   """
   target_rps = layanan["load_puncak_rps"] * rencana["kelipatan_load"]
@@ -50,14 +50,14 @@ def hitung_layanan(layanan, rencana):
   budget_replika_rps = rencana["kapasitas_replika_rps"] * utilisasi
   budget_node_qps = rencana["kapasitas_node_basis_data_qps"] * utilisasi
   query_rps = target_rps * layanan["query_per_permintaan"]
-  baca_qps = (query_rps * (1 - layanan["rasio_tulis"])
+  read_qps = (query_rps * (1 - layanan["rasio_write"])
               * (1 - layanan["hit_ratio_cache"]))
-  tulis_qps = query_rps * layanan["rasio_tulis"]
+  write_qps = query_rps * layanan["rasio_write"]
 
   replika = math.ceil(target_rps / budget_replika_rps)
-  shard = max(1, math.ceil(tulis_qps / budget_node_qps))
-  replika_baca_per_shard = math.ceil(baca_qps / shard / budget_node_qps)
-  node_basis_data = shard * (1 + replika_baca_per_shard)
+  shard = max(1, math.ceil(write_qps / budget_node_qps))
+  read_replica_per_shard = math.ceil(read_qps / shard / budget_node_qps)
+  node_basis_data = shard * (1 + read_replica_per_shard)
   # Tiap replika aplikasi membuka satu pool ke tiap node basis data
   # layanannya, sehingga satu node menerima koneksi dari seluruh replika.
   koneksi_per_node = replika * rencana["koneksi_per_replika"]
@@ -68,8 +68,8 @@ def hitung_layanan(layanan, rencana):
       "nama": layanan["nama"],
       "target_rps": target_rps,
       "replika": replika,
-      "baca_qps": baca_qps,
-      "tulis_qps": tulis_qps,
+      "read_qps": read_qps,
+      "write_qps": write_qps,
       "shard": shard,
       "node_basis_data": node_basis_data,
       "koneksi_per_node": koneksi_per_node,
@@ -82,12 +82,12 @@ def cetak_rencana(daftar_hasil, rencana):
   print(f"  Load {rencana['kelipatan_load']} kali lipat, utilisasi maksimum "
         f"{rencana['utilisasi_maksimum'] * PERSEN:.0f}%\n")
   print(f"  {'Layanan':<{LEBAR_NAMA}} {'Target':>6} {'Replika':>7} "
-        f"{'Baca/s':>7} {'Tulis/s':>7} {'Shard':>5} {'Node BD':>7} "
+        f"{'Read/s':>7} {'Write/s':>7} {'Shard':>5} {'Node BD':>7} "
         f"{'Juta Rp':>7}")
   for hasil in daftar_hasil:
     print(f"  {hasil['nama']:<{LEBAR_NAMA}} {hasil['target_rps']:>6.0f} "
-          f"{hasil['replika']:>7} {hasil['baca_qps']:>7.1f} "
-          f"{hasil['tulis_qps']:>7.1f} {hasil['shard']:>5} "
+          f"{hasil['replika']:>7} {hasil['read_qps']:>7.1f} "
+          f"{hasil['write_qps']:>7.1f} {hasil['shard']:>5} "
           f"{hasil['node_basis_data']:>7} "
           f"{hasil['biaya_rupiah'] / RUPIAH_PER_JUTA:>7.1f}")
   print()

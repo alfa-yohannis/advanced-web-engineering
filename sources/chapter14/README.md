@@ -18,7 +18,7 @@ atau Chromium.
 | `panggilan-jaringan.py` | Membandingkan panggilan fungsi di dalam proses dengan panggilan HTTP ke proses lain |
 | `partisi.py` | Membandingkan modulo dengan *consistent hashing*: kunci yang pindah dan load node terberat |
 | `rencana.json` | Angka masukan rencana kapasitas: load tiap layanan, kapasitas hasil Latihan 1, dan asumsi biaya |
-| `rencana-kapasitas.py` | Menghitung replika, replika baca, shard, koneksi, dan biaya bulanan untuk load berlipat |
+| `rencana-kapasitas.py` | Menghitung replika, read replica, shard, koneksi, dan biaya bulanan untuk load berlipat |
 | `aplikasi.py` | Katalog sebagai Progressive Web App di port 8120, beserta penghitung permintaan di `/statistik` |
 | `statis/index.html`, `statis/aplikasi.js` | Kerangka halaman dan pemuat katalognya |
 | `statis/sw.js` | *Service worker*: kerangka dari *cache* lebih dahulu, data dari jaringan lebih dahulu |

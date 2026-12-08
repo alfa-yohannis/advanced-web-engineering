@@ -472,9 +472,9 @@ pengguna.
     \hline
     \textbf{Keadaan jaringan} & \textbf{Yang dipilih} & \textbf{Akibat bagi pengguna} \\
     \hline
-    terputus & konsistensi & tulisan ditolak atau ditunda sampai pulih \\
+    terputus & konsistensi & \textit{write} ditolak atau ditunda sampai pulih \\
     \hline
-    terputus & ketersediaan & tulisan diterima, \textit{conflict} diselesaikan kemudian \\
+    terputus & ketersediaan & \textit{write} diterima, \textit{conflict} diselesaikan kemudian \\
     \hline
     normal & \textit{latency} & dibaca dari replika terdekat, mungkin \textit{stale} \\
     \hline
@@ -496,10 +496,11 @@ Pilihannya ditentukan per data, bukan per sistem. Dua contoh kasus nyata:
 
 \section{Partisi Data dan Rencana Kapasitas}
 
-Replikasi menolong pembacaan, karena tiap replika baca dapat menjawab
-\textit{query} baca. Penulisan tidak tertolong dengan cara yang sama, karena
-tiap tulisan harus masuk ke satu \textit{primary}. Ketika tulisan melebihi kapasitas
-satu \textit{node}, datanya harus dibagi menjadi beberapa partisi, disebut juga
+Replikasi menolong \textit{query read}, karena tiap \textit{read replica}
+dapat menjawabnya. \textit{Query write} tidak tertolong dengan cara yang
+sama, karena tiap \textit{write} harus masuk ke satu \textit{primary}.
+Ketika \textit{write} melebihi kapasitas satu \textit{node}, datanya harus
+dibagi menjadi beberapa partisi, disebut juga
 \textit{shard} \cite{kleppmann2017ddia}.
 
 \textit{Shard} adalah sebagian baris dari satu tabel yang disimpan di
@@ -507,17 +508,18 @@ satu \textit{node}, datanya harus dibagi menjadi beberapa partisi, disebut juga
 masuk ke \textit{shard} mana ditentukan satu kolom yang disebut kunci partisi.
 Seluruh \textit{shard} memakai susunan tabel yang sama, sehingga yang terbagi
 datanya, bukan rancangannya. Karena tiap \textit{shard} punya
-\textit{primary} sendiri, lima \textit{shard} menerima tulisan pada lima
-\textit{node} sekaligus, dan di situlah kapasitas tulis bertambah. Dua
+\textit{primary} sendiri, lima \textit{shard} menerima \textit{write} pada
+lima \textit{node} sekaligus, dan di situlah kapasitas \textit{write}
+bertambah. Dua
 contoh dari toko buku kampus:
 \begin{enumerate}
   \item Tabel pesanan dibagi lima \textit{shard} menurut nomor pesanan. Dua
         pesanan yang berbeda umumnya jatuh di \textit{shard} berbeda,
         sehingga keduanya ditulis bersamaan tanpa saling menunggu.
   \item Tabel katalog tidak dibagi sama sekali, cukup satu \textit{shard},
-        karena tulisannya hanya 48 per detik pada rencana di seksi ini.
-        Bacaannya diperbesar dengan replika baca, bukan dengan
-        \textit{shard}.
+        karena \textit{write}-nya hanya 48 per detik pada rencana di seksi
+        ini. \textit{Query read}-nya diperbesar dengan \textit{read
+        replica}, bukan dengan \textit{shard}.
 \end{enumerate}
 
 Harga pembagian itu muncul pada \textit{query} yang melintasi
@@ -670,27 +672,32 @@ Kolom terakhir memperlihatkan batas partisi. Pembagian yang rata menurut
 kunci belum tentu rata menurut \textit{load}. Pelanggan teratas pada sebaran Zipf ini
 sendirian membawa sekitar 8,3\% seluruh permintaan, sehingga \textit{node} yang
 memegangnya mencapai 24,3\% sampai 26,9\%, berapa pun cara bagi yang dipakai.
-Kunci panas seperti itu diredam dengan \textit{cache} dan replika baca, bukan
+Kunci panas seperti itu diredam dengan \textit{cache} dan \textit{read
+replica}, bukan
 dengan cara membagi kunci.
 
-Pertanyaan berikutnya, berapa replika, replika baca, dan \textit{shard} yang
+Pertanyaan berikutnya, berapa replika, \textit{read replica}, dan
+\textit{shard} yang
 dibutuhkan untuk \textit{load} 100 kali lipat. Jawabannya disusun per layanan, karena
 tiap layanan tumbuh dan dibatasi oleh hal yang berbeda. Listing
 \ref{lst:rencana14} memperlihatkan inti perhitungannya.
 
-\begin{lstlisting}[style=PythonStyle, caption={Replika, \textit{shard}, dan replika baca dari angka terukur, tersedia di \berkas{sources/chapter14/rencana-kapasitas.py}}, label={lst:rencana14}]
+\begin{lstlisting}[style=PythonStyle, caption={Replika, \textit{shard}, dan \textit{read replica} dari angka terukur, tersedia di \berkas{sources/chapter14/rencana-kapasitas.py}}, label={lst:rencana14}]
   replika = math.ceil(target_rps / budget_replika_rps)
-  shard = max(1, math.ceil(tulis_qps / budget_node_qps))
-  replika_baca_per_shard = math.ceil(baca_qps / shard / budget_node_qps)
-  node_basis_data = shard * (1 + replika_baca_per_shard)
+  shard = max(1, math.ceil(write_qps / budget_node_qps))
+  read_replica_per_shard = math.ceil(read_qps / shard / budget_node_qps)
+  node_basis_data = shard * (1 + read_replica_per_shard)
 \end{lstlisting}
 
 Tiap \textit{budget} hanya 60\% dari kapasitas terukur. Sisanya adalah ruang
 untuk lonjakan dan untuk \textit{node} yang \textit{down}, sehingga rencananya tidak bergantung
 pada keadaan yang serba lancar. Kapasitas satu replika, 106,8 permintaan per
 detik, dan kapasitas satu \textit{node} basis data, 198,2 \textit{query} per detik,
-diambil dari Tabel \ref{tab:skala14}. Biaya per \textit{node} hanyalah asumsi contoh,
-bukan harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
+diambil dari Tabel \ref{tab:skala14}. Biaya bulanannya dihitung dari dua
+harga sewa, yaitu Rp 300.000 per replika dan Rp 1,2 juta per \textit{node}
+basis data, sehingga katalog dengan 19 replika dan 3 \textit{node} basis
+data menjadi Rp 9,3 juta sebulan. Kedua harga itu asumsi contoh, bukan
+harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
 
 \begin{table}[!htb]
   \centering
@@ -699,7 +706,7 @@ bukan harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
   \label{tab:rencana14}
   \begin{tabularx}{\textwidth}{Xllllll}
     \hline
-    \textbf{Layanan} & \textbf{Target/s} & \textbf{Replika} & \textbf{Baca/s} & \textbf{Tulis/s} & \textbf{\textit{Node} basis data} & \textbf{Juta Rp} \\
+    \textbf{Layanan} & \textbf{Target/s} & \textbf{Replika} & \textbf{\textit{Read}/s} & \textbf{\textit{Write}/s} & \textbf{\textit{Node} basis data} & \textbf{Juta Rp} \\
     \hline
     katalog & 1.200 & 19 & 235,2 & 48,0 & 3 & 9,3 \\
     \hline
@@ -714,9 +721,10 @@ bukan harga penyedia mana pun. Tabel \ref{tab:rencana14} memuat hasilnya.
 
 Tabel itu punya dua konsekuensi praktis. Pertama, layanan pesanan membutuhkan
 lima \textit{shard} walaupun \textit{load} pesanan seperempat \textit{load}
-katalog, karena 540
-tulisan per detik melebihi \textit{budget} satu \textit{node}, yaitu 118,9. Kedua,
-katalog cukup dengan tiga \textit{node} basis data karena 90\% bacaannya dijawab
+katalog, karena 540 \textit{write}
+per detik melebihi \textit{budget} satu \textit{node}, yaitu 118,9. Kedua,
+katalog cukup dengan tiga \textit{node} basis data karena 90\%
+\textit{query read}-nya dijawab
 \textit{cache}. Tanpa \textit{cache} itu, katalog membutuhkan 21 \textit{node}, dan
 biaya bulanannya naik dari Rp 26,4 juta menjadi Rp 48,0 juta.
 
@@ -1229,8 +1237,9 @@ memindahkan 80,2\% kunci, sedangkan \textit{consistent hashing} dengan 100
 titik per \textit{node} memindahkan 20,2\%. Satu titik per \textit{node} tampak lebih hemat
 dengan 2,1\%, tetapi membiarkan satu \textit{node} memegang 49,2\% kunci. Rencana
 kapasitas untuk \textit{load} 100 kali lipat membutuhkan 28 replika dan 15 \textit{node} basis
-data, dengan lima \textit{shard} untuk pesanan karena tulisannya tidak dapat
-dibagi ke replika baca, sedangkan \textit{cache} katalog menghemat 18 \textit{node}.
+data, dengan lima \textit{shard} untuk pesanan karena \textit{write}-nya
+tidak dapat dibagi ke \textit{read replica}, sedangkan \textit{cache}
+katalog menghemat 18 \textit{node}.
 
 Teknologi yang sedang tumbuh memindahkan masalah yang sama ke tempat baru.
 \textit{Service worker} menampilkan delapan buku dalam 31 milidetik ketika
